@@ -2,11 +2,11 @@
 
 > 何时读：游戏更新时复查被整文件覆盖的原版文件；新增或撤回同路径覆盖时。不必读：只改本 MOD 自有文件。重新生成：`python tools/lookup/vanilla_overrides.py`（见 [tools.md](../references/tools.md)）。
 
-对照 Victoria 3 1.15.1，Steam build 26591675。文件夹从 MOD 根目录或原版 `game/` 起算，拼上文件名即可定位双方文件。
+对照 Victoria 3 1.15.2，Steam build 26763837。文件夹从 MOD 根目录或原版 `game/` 起算，拼上文件名即可定位双方文件。
 
 本表用于复查整文件覆盖。新增、撤回同路径覆盖，或完成版本迁移时，按源目录中的运行文件与本机原版重新比对，并同步技能副本。独立文件中的 `REPLACE:` 按覆盖的定义另行比对；例如秀全的通用选人条件对应 `common/scripted_triggers/00_ep2_victoria_scripted_triggers.txt` 中的 `character_is_valid_for_events`。
 
-## 科举投票制涉及的单条原版覆盖（1.15.1）
+## 科举投票制涉及的单条原版覆盖（1.15.2 已核：四个原版对象在 1.15.2 均未改动）
 
 | 原版文件 | 单条覆盖键 | MOD 文件 | 复查内容 |
 | --- | --- | --- | --- |
@@ -15,9 +15,9 @@
 | `common/amendments/00_amendments_historical_04.txt` | `amendment_electoral_clientelism`、`amendment_tradition_of_free_elections` | `common/amendments/nesnd_keju_voting_overrides.txt` | 两条适用法律清单分别加入科举 |
 | `common/scripted_triggers/00_ep2_victoria_scripted_triggers.txt` | `country_is_abolishing_bakufu` | `common/scripted_triggers/nesnd_keju_voting.txt` | 废除幕府的颁布判断加入科举 |
 
-## AI 触发器的单条原版覆盖（1.15.1，2026-11-14 由整文件覆盖改来）
+## AI 触发器的单条原版覆盖（1.15.2 已核，2026-11-14 由整文件覆盖改来）
 
-原版 `common/scripted_triggers/00_ai_triggers.txt` 不再整文件覆盖。MOD 文件 `common/scripted_triggers/ce_ai_triggers.txt` 用 `REPLACE:` 只替换下面 4 个键，原版其余 71 个触发器照常加载。版本更新时，把这 4 个键与新原版逐条比对，再把 MOD 的改动合并进去。
+原版 `common/scripted_triggers/00_ai_triggers.txt` 不再整文件覆盖。MOD 文件 `common/scripted_triggers/ce_ai_triggers.txt` 用 `REPLACE:` 只替换下面 4 个键，原版其余 71 个触发器照常加载。版本更新时，把这 4 个键与新原版逐条比对，再把 MOD 的改动合并进去。1.15.2 只改了 `has_je_conquest_reason`（加俄国 `ecumenical_question_var` 一项），已合入。
 
 | 单条覆盖键 | 与原版的差异 |
 | --- | --- |
@@ -26,7 +26,17 @@
 | `has_je_conquest_reason` | 昭昭天命加南北大垣两州；阿拉斯加改为 `nesnd_is_aixue_state`；加勃利 |
 | `has_je_subjugation_reason` | 加勃利 |
 
-## 内容有改动（184 个）
+## 其他用 `REPLACE:` 覆盖、1.15.2 原版改过的对象（2026-11-19 迁移时逐个比对）
+
+| 原版对象（文件） | MOD 文件 | 1.15.2 的处理 |
+| --- | --- | --- |
+| `subject_type_tributary`、`_dominion`、`_protectorate`、`_puppet`（`common/subject_types/00_subject_types.txt`） | `common/subject_types/ce_subject_types.txt` | 原版删去 `breaks_if_subject_not_protected`，MOD 同删 |
+| `company_foochow_arsenal`（`common/company_types/00_companies_china.txt`） | `common/company_types/nesnd_fujian_company_location_overrides.txt` | 原版 `possible` 加「福建已并入」，MOD 照加，州为北福建 |
+| `je_the_eastern_border_treaty_of_beijing`、`_russia_chuguchak_protocol`、`_treaty_of_aigun`（`common/scripted_buttons/04_russia_buttons.txt`） | `common/scripted_buttons/nesnd_rus_regional_compat.txt` | 合入 `scope:donor_scope ?=` 与事件值降为 5；`possible` 两边都改，保留 MOD |
+| `je_tp_tsar_gendarme_of_europe`（`common/journal_entries/08_tsarpoints.txt`） | `common/journal_entries/CE_08_tsar_gendarme_disabled.txt` | MOD 已停用，原版只改地图配色，不跟 |
+| `je_great_game_control`（`common/journal_entries/00_player_objectives_great_game.txt`） | `common/journal_entries/nesnd_disable_great_game.txt` | MOD 为停用空壳，不跟 |
+
+## 内容有改动（195 个）
 
 | 文件夹 | 文件名 |
 | --- | --- |
@@ -76,6 +86,8 @@
 | `common/scripted_effects` | `00_dynamic_state_names_europe.txt`、`00_victoria_ep2_scripted_effects.txt` |
 | `common/scripted_triggers` | `00_geography_triggers.txt`、`00_scripted_triggers.txt` |
 | `common/strategic_regions` | `east_asia_strategic_regions.txt`、`europe_strategic_regions.txt`、`north_america_strategic_regions.txt`、`west_south_asia_strategic_regions.txt` |
+| `common/travel_network` | `naval_network.txt` |
+| `common/war_goal_types` | `03_conquer_state.txt`、`21_return_state.txt` |
 | `events` | `1848.txt`、`alaska_events.txt`、`character_events.txt`、`colonial_administration_events.txt`、`commander_events.txt` |
 | `events` | `crime_events.txt`、`dei_breakup.txt`、`fascism_events.txt`、`ig_leaders.txt`、`ig_suppression_events.txt` |
 | `events` | `italian_unification.txt`、`manifest_destiny_events.txt`、`meiji_restoration.txt`、`movement_events.txt`、`native_resettlement.txt` |
@@ -89,10 +101,13 @@
 | `events/russia_events` | `ip5_communism_events.txt` |
 | `events/soi_events` | `00_ep1_caucasus_events.txt`、`00_ep1_kazakh_events.txt`、`00_lobbies_events_03.txt`、`00_lobbies_events_04.txt` |
 | `events/tech_events` | `war_crimes_events.txt` |
-| `gfx/map/map_object_data` | `generated_map_object_locators_city.txt`、`generated_map_object_locators_farm.txt`、`generated_map_object_locators_mine.txt`、`generated_map_object_locators_port.txt`、`generated_map_object_locators_wood.txt` |
+| `gfx/map/map_object_data` | `fortification_locators.txt`、`generated_map_object_locators_city.txt`、`generated_map_object_locators_farm.txt`、`generated_map_object_locators_mine.txt`、`generated_map_object_locators_port.txt` |
+| `gfx/map/map_object_data` | `generated_map_object_locators_wood.txt` |
 | `gfx/map/spline_network` | `spline_network.splnet` |
 | `gfx/map/spline_network/military_route_graphics` | `02_railroad_vehicles.txt` |
 | `gui` | `culture_panel.gui` |
+| `map_data` | `adjacencies.csv`、`default.map`、`heightmap.png`、`packed_heightmap.png`、`province_terrains.txt` |
+| `map_data` | `provinces.png`、`rivers.png` |
 | `map_data/state_regions` | `00_west_europe.txt`、`05_north_america.txt`、`08_middle_east.txt`、`09_central_asia.txt`、`11_east_asia.txt` |
 | `map_data/state_regions` | `12_indonesia.txt`、`13_australasia.txt`、`14_siberia.txt`、`15_russia.txt` |
 
@@ -102,7 +117,7 @@
 | --- | --- |
 | `common/scripted_progress_bars` | `scripted_progress_bars.md` |
 
-## 与原版逐字节相同的同路径副本（4 个）
+## 与原版逐字节相同的同路径副本（6 个）
 
 | 文件夹 | 文件名 |
 | --- | --- |
@@ -110,3 +125,4 @@
 | `common/history/characters` | `net - netherlands.txt` |
 | `common/journal_entries` | `journal_entries.md` |
 | `common/scripted_buttons` | `scripted_buttons.md` |
+| `map_data` | `heightmap.heightmap`、`indirection_heightmap.png` |

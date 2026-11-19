@@ -24,7 +24,7 @@
 
 条约预检与创建的商品字段（`good` / `goods`）见[原生条约、供给和援助](native-treaty-aid.md)，1.15.0 已核。
 
-### 战争目标被作废：先查 settings，再查 valid〔1.15.1，2026-11-18 存档证据；去掉设置后的效果待实机确认〕
+### 战争目标被作废：先查 settings，再查 valid〔1.15.1，2026-11-18 存档证据；去掉设置后的效果待实机确认。`war_goal_types.md` 的引文 1.15.2 已核〕
 
 - 现象：议和界面“索取的战争目标”里少了一方的目标。解码存档（tools/logs-saves 的 Rakaly）后，在 `war_goal_manager` 里找到该 `type`，会看到 `status=discarded`。目标一旦作废就不会恢复，复测必须重新开战。
 - 作废有两层检查。一层是脚本 `valid`；另一层是引擎按 `settings` 做的代码检查（GAME `common/war_goal_types/war_goal_types.md`：valid 是 “in addition to some basic validation code-side”）。代码检查不过，`valid` 写得再宽也照样作废。所以先核对 settings 里每一项都与原版同类目标一致，再去查 valid。
@@ -50,9 +50,9 @@
 
 ## 加载期要求与说明的数据上下文
 
-〔1.15.1 已核：2026-11-12 本机 error.log 与 GAME 源码〕
+〔1.15.1 已核：2026-11-12 本机 error.log 与 GAME 源码；本节引用的 GAME 行（`ai_regional_objectives_l_english.yml:5`、`agitators_4_l_simp_chinese.yml:238`、`00_tutorial.txt:871`、`ip2_misc_01_l_english.yml:497`）1.15.2 已核，报错行为未在 1.15.2 复测〕
 
-- 数据函数的单引号参数中引用本地化键须写 `$键|q$`。写成 `$键$` 会在游戏加载时报 `missing required quote-escaping`。〔1.15.1 已核〕本体 `localization/english/ai_regional_objectives_l_english.yml:5` 用 `Concept('concept_claim', '$concept_claims|q$')`；字面文字可直接写在单引号内，见 `localization/simp_chinese/agitators_4_l_simp_chinese.yml:238` 的 `Concept('concept_pop', '人群')`。工作台 `tools/loc_link_check.py` 目前不检查该转义。
+- 数据函数的单引号参数中引用本地化键须写 `$键|q$`。写成 `$键$` 会在游戏加载时报 `missing required quote-escaping`。〔报错 1.15.1 已核；本体写法 1.15.2 已核〕本体 `localization/english/ai_regional_objectives_l_english.yml:5` 用 `Concept('concept_claim', '$concept_claims|q$')`；字面文字可直接写在单引号内，见 `localization/simp_chinese/agitators_4_l_simp_chinese.yml:238` 的 `Concept('concept_pop', '人群')`。工作台 `tools/loc_link_check.py` 目前不检查该转义。
 - `variable_list_size`：script_docs 写 `{ name = X target >= Y }`，引擎读不进 `target`（`Failed to read 'target' for 'variable_list_size'`），条件结果不可靠。另一个已启用 MOD 写 `value <= 15`，本 MOD 已改为 `value = …`，是否生效以下次 error.log 为准。
 - `.type` 能从建筑、法律等多种对象取类型（`docs/event_targets.log` 的 `### type`）。写成 `currently_enacting_law.type = { is_same_law_group_as = … }` 时，引擎按 building_type 解析，报 `Inconsistent trigger scopes (building_type vs. law_type)`。把 `.type` 放到被比较的一边：`law_type:law_tenant_farmers = { is_same_law_group_as = root.currently_enacting_law.type }`（GAME `00_tutorial.txt:871`）。
 - 事件正文没有 Date 上下文，`[Date.GetString]` 报 `No context supplied … 'Date'`。原版只在代码提供日期的冷却提示里用它，事件正文用 `[TimeKeeper.GetCurrentDate.GetString]`（GAME `ip2_misc_01_l_english.yml:497` 等）。
@@ -95,6 +95,19 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 
 - 停用contextless日志仍在最终覆盖中明确 `should_be_involved = { always = no }`；保留关闭条件。优先检查最后生效定义，早期文件有字段不代表最终覆盖仍有。
 
+### 效果 `conclude_journal_entry`〔1.15.2 新增；出处为本机 `binaries/victoria3.exe` 内嵌的效果说明，原版脚本无用例，script_docs 尚未重导出，未实机〕
+
+- 写法：`conclude_journal_entry = { type = <日志键> outcome = <结局的 effect_header 键> hidden = yes }`，在国家作用域执行。引擎按 `effect_header` 找该日志的常规结局并以它结束；`hidden = yes` 跳过 `on_journal_entry_concluded`。
+- 该国没有这个日志时报 `Country '<国>' has no journal entry '<键>' to conclude`。原版只给了效果本地化（`common/effect_localization/00_journal_effects_loc.txt` 的 `CONCLUDE_JOURNAL_ENTRY*`）。
+- 结局要写 `effect_header` 才能被它选中；没写 `effect_header` 的结局（包括 `hidden invalid_outcome`）用它选不到，属推断。
+- 与**控制台命令** `conclude_journal_entry <日志键> <结局序号>` 不是一回事：控制台按结局序号，只作用于玩家国家，不允许 invalid 与 timeout 结局；1.15.1 起就有。脚本效果按 `effect_header` 键，作用于当前国家作用域。
+
+## 1.15.2 移除或改写的接口〔1.15.2 已核：本机 GAME 与 1.15.1 基线对比〕
+
+- 附属国类型的 `breaks_if_subject_not_protected` 已删，原版全部类型都去掉了它，`on_diplo_play_subject_released`、`on_diplo_play_subject_released_overlord` 及两条通知同时删除。宗主在博弈中不保护附属国就解除关系的规则不复存在，没有替代键。
+- 法律组的 `affected_by_regime_change = yes/no` 改为 `regime_change_min_progressiveness_difference = <数>`：政体更迭只在双方该组法律的进步度差不小于此数时强加持有者的法律；不写或为 0 即不强加（`common/law_groups/00_laws.txt` 文件头注释）。原全局 define `WAR_GOAL_REGIME_CHANGE_MIN_LAW_PROGRESSIVENESS_DIFFERENCE = 50` 删去，原版权力结构各组改写 50，经济制度、贸易政策 25，工会 75。
+- 原版新增 `regime_change_target_allowed_trigger`（`common/scripted_triggers/00_scripted_triggers.txt` 末尾），政体更迭目标与强制政体更迭外交行动都调用它；整文件覆盖该文件时必须带上。
+
 ## 军事单位
 
 〔部分核：1.15.0 `00_military_formations_europe.txt` 等仍用 `ship_type:`〕
@@ -117,6 +130,6 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 
 在战争作用域里写 `diplomatic_play ?= prev.var:<存的博弈>` 会报 "Invalid right side during comparison 'var'"，每次求值都报，触发器按假处理。要判断“它应召的那场博弈还在打、它还在和吴打仗”，改为 `var:<博弈> = { is_war = yes }` 加 `has_war_with = c:USM`（`nesnd_jingnan_may_receive_rebel_journal`）。`change_variable` 作用在尚不存在的变量上会报 "Variable not of the 'value' scope type. Type: empty"，改动丢失，先 `set_variable` 为 0。
 
-## on_action 是否由引擎触发〔1.15.1，2026-11-17〕
+## on_action 是否由引擎触发〔1.15.1，2026-11-17；「原版没有 `on_weekly_pulse_country`」1.15.2 已核，`docs/on_actions.log` 仍是 1.15.0 导出〕
 
 `on_weekly_pulse_country` 不是引擎事件：`docs/on_actions.log` 标为 "From Code: No"，原版也没有它，挂在上面的效果从不执行。国家级最短的引擎脉冲是 `on_monthly_pulse_country`；需要每周跑的，挂在日志的 `on_weekly_pulse` 里。南朝战后收尾（`nesnd_south_holdout_weekly`）因此从未运行，2026-11-17 改挂月度脉冲。挂新钩子前在 `docs/on_actions.log` 查它的 From Code；`tools/check/static_lints.py --checks deadhook` 会列出挂在非引擎 on_action 上、又没有别处触发的钩子。

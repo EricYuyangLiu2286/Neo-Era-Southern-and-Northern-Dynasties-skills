@@ -2,7 +2,7 @@
 
 > 何时读：要让某国 AI 在某段时期更进取、更克制、必然推进某步、或对某类国家集体敌视；写 `ai_chance`、`ai_strategy`、秘密目标、条约 AI 时。不必读：只写玩家按钮、AI 不会遇到的内容。
 
-依据：1.15.1 原版。完整出处、六条玩家说法的核实结论见 `WORK/research/2026-11-14-ai-tendency/report.md`。下文 `DS` = `GAME/common/ai_strategies/00_default_strategy.txt`，`ASV` = `GAME/common/script_values/ai_script_values.txt`，`NAI` = `GAME/common/defines/00_ai.txt`。
+依据：1.15.1 原版。1.15.2 改了 DS、ASV、NAI（DS 在 2488 行后多 19 行，附属国价值改按州价值计算），下文行号与数值未在 1.15.2 复核，用前按对象名查当前 GAME。完整出处、六条玩家说法的核实结论见 `WORK/research/2026-11-14-ai-tendency/report.md`。下文 `DS` = `GAME/common/ai_strategies/00_default_strategy.txt`，`ASV` = `GAME/common/script_values/ai_script_values.txt`，`NAI` = `GAME/common/defines/00_ai.txt`。
 
 ## 1. 先懂四个量
 

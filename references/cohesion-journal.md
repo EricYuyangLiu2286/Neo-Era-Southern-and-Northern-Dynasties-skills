@@ -2,7 +2,7 @@
 
 > 何时读：新建或修改“团结条 + 按团结高低转化 Pop 文化”的日志。不必读：只有团结条、只加减修正、不转化文化的日志（如奥斯曼「国家团结度」），按 journal-state.md 写。
 
-现有三例（1.15.1）：日本 `nesnd_jp_cohesion`、西秦 `nesnd_qe1_unity_journal`、唐衣大食 `nesnd_per_unity_journal`。
+现有三例（1.15.2 已核）：日本 `nesnd_jp_cohesion`、西秦 `nesnd_qe1_unity_journal`、唐衣大食 `nesnd_per_unity_journal`。
 
 ## 1. 结构
 
