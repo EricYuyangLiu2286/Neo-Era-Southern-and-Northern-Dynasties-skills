@@ -26,13 +26,17 @@
 | `has_je_conquest_reason` | 昭昭天命加南北大垣两州；阿拉斯加改为 `nesnd_is_aixue_state`；加勃利 |
 | `has_je_subjugation_reason` | 加勃利 |
 
+## 开局数据不跟原版（作者 2026-11-19）
+
+`common/history/` 下的同路径副本（开局建筑、国家开局设置、城市中心生产方式、开局贸易）承载 MOD 的架空格局。版本更新时原版改了这些文件，**不合入原版的开局数据**，只合入其中的机制性改动（例如对新机制必需的写法）。开局贸易 `common/history/trade/00_historical_trade.txt` 全部注释、保留空的 `TRADE = { }`，不能删，删了原版表会加载。其余同路径文件（on_action、触发器、AI、意识形态、建筑定义、事件等）照常三方合并。
+
 ## 其他用 `REPLACE:` 覆盖、1.15.2 原版改过的对象（2026-11-19 迁移时逐个比对）
 
 | 原版对象（文件） | MOD 文件 | 1.15.2 的处理 |
 | --- | --- | --- |
 | `subject_type_tributary`、`_dominion`、`_protectorate`、`_puppet`（`common/subject_types/00_subject_types.txt`） | `common/subject_types/ce_subject_types.txt` | 原版删去 `breaks_if_subject_not_protected`，MOD 同删 |
 | `company_foochow_arsenal`（`common/company_types/00_companies_china.txt`） | `common/company_types/nesnd_fujian_company_location_overrides.txt` | 原版 `possible` 加「福建已并入」，MOD 照加，州为北福建 |
-| `je_the_eastern_border_treaty_of_beijing`、`_russia_chuguchak_protocol`、`_treaty_of_aigun`（`common/scripted_buttons/04_russia_buttons.txt`） | `common/scripted_buttons/nesnd_rus_regional_compat.txt` | 合入 `scope:donor_scope ?=` 与事件值降为 5；`possible` 两边都改，保留 MOD |
+| `je_the_eastern_border_treaty_of_beijing`、`_russia_chuguchak_protocol`、`_treaty_of_aigun`（`common/scripted_buttons/04_russia_buttons.txt`） | `common/scripted_buttons/nesnd_rus_regional_compat.txt` | 合入 `scope:donor_scope ?=` 与事件值降为 5；`possible` 两边都改，保留 MOD。所属日志 `je_the_eastern_border`（`common/journal_entries/nesnd_rus_regional_compat.txt`）作者 2026-11-19 定为停用，按钮不出现 |
 | `je_tp_tsar_gendarme_of_europe`（`common/journal_entries/08_tsarpoints.txt`） | `common/journal_entries/CE_08_tsar_gendarme_disabled.txt` | MOD 已停用，原版只改地图配色，不跟 |
 | `je_great_game_control`（`common/journal_entries/00_player_objectives_great_game.txt`） | `common/journal_entries/nesnd_disable_great_game.txt` | MOD 为停用空壳，不跟 |
 
