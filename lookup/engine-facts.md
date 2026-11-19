@@ -52,6 +52,7 @@
 
 〔1.15.1 已核：2026-11-12 本机 error.log 与 GAME 源码〕
 
+- 数据函数的单引号参数中引用本地化键须写 `$键|q$`。写成 `$键$` 会在游戏加载时报 `missing required quote-escaping`。〔1.15.1 已核〕本体 `localization/english/ai_regional_objectives_l_english.yml:5` 用 `Concept('concept_claim', '$concept_claims|q$')`；字面文字可直接写在单引号内，见 `localization/simp_chinese/agitators_4_l_simp_chinese.yml:238` 的 `Concept('concept_pop', '人群')`。工作台 `tools/loc_link_check.py` 目前不检查该转义。
 - `variable_list_size`：script_docs 写 `{ name = X target >= Y }`，引擎读不进 `target`（`Failed to read 'target' for 'variable_list_size'`），条件结果不可靠。另一个已启用 MOD 写 `value <= 15`，本 MOD 已改为 `value = …`，是否生效以下次 error.log 为准。
 - `.type` 能从建筑、法律等多种对象取类型（`docs/event_targets.log` 的 `### type`）。写成 `currently_enacting_law.type = { is_same_law_group_as = … }` 时，引擎按 building_type 解析，报 `Inconsistent trigger scopes (building_type vs. law_type)`。把 `.type` 放到被比较的一边：`law_type:law_tenant_farmers = { is_same_law_group_as = root.currently_enacting_law.type }`（GAME `00_tutorial.txt:871`）。
 - 事件正文没有 Date 上下文，`[Date.GetString]` 报 `No context supplied … 'Date'`。原版只在代码提供日期的冷却提示里用它，事件正文用 `[TimeKeeper.GetCurrentDate.GetString]`（GAME `ip2_misc_01_l_english.yml:497` 等）。
