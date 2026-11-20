@@ -12,6 +12,7 @@
 | `deploy.bat force` | 版本号不一致时，在你输入 `DELETE` 后仍然部署。只在用户明确指示时使用 |
 
 - 部署只读源目录，不改源目录里的任何文件（版本号文件与 `update_record.json` 除外，二者已列入 `.git/info/exclude`）。
+- 部署不提交。`check` 和 `deploy` 结束时都会列出源目录里尚未提交到 Git 的文件，并标出哪些已经原样在 MOD 文件夹里（已部署、未提交）；`update_record.json` 的每条记录带 `uncommitted_files`（2026-11-20 起）。它只提醒，不因未提交而停止。任务做完并部署后提交本任务的文件，规矩见源目录 `AGENTS.md`「提交」一节；提醒要原样转告作者。
 - 白名单的唯一标准是游戏或启动器加载本 MOD 时会不会读取。新增一种文件类型，先确认会被读取，再加 `include`；判断不了的写 `doubt`，不部署。
 - 每次预览和部署的完整清单写在 `WORK/reports/deploy-logs/`。
 - 读 error.log 前先跑 `check`，记下当时的部署版本号，报告里写明日志对应哪个版本号。
