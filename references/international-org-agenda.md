@@ -11,7 +11,7 @@ common 下 E=scripted_effects、T=scripted_triggers、V=script_values。各建 n
 | E register、enact | 登记交回 §6 上下文；通过时在提案国根执行。 |
 | E candidates、ai_docket | 提案国收 AI=yes（自主）或 no（玩家／法定）。调用方备 agenda_author、清 agenda_candidates；叶添加国家或战争。ai_docket 列自主议题。 |
 | E signature_context、note_opposition、settlement_text、after_result | 签署对象、反对、结算说明、后果／回执。有内容才写正文，空叶登记。after_result 的 RECEIPTS=no 在提案国处理后果，yes 在结算上下文发回执。 |
-| V ai_offer、ai_adjust | 提案国给候选评分；投票国给表决加减分；无加减为 0。interval 的 ai_offer 走零兜底。 |
+| V ai_offer、ai_adjust | 提案国给候选评分；投票国给表决加减分；无加减为 0。每种议题在 D(ai_offer) 中都有具名行。interval 显式登记值为 0 的叶，其 ai_docket 叶保持空。 |
 | V 十六个属性 | lane、territorial、importance、cost、dedupe、targetless、statutory、priority、extra_request、aid_ballot、state_payload、war_payload、ui_category、ui_offer_detail、ui_grant_state、side_taking；零值也登记。 |
 
 D(side_taking) 随属性分发。卡尔斯为 1，其余为 0；站队见组织页 §3。
@@ -27,7 +27,7 @@ K=sanction 为原行，换 censure 为新行；除组织调整分，文件均为
 |---|---|
 | E D(register/enact/after_result/candidates/describe/settlement_text/signature_context/note_opposition) 各一行 | 外壳 `else_if = { limit = { $KIND$ ?= flag:K } 操作 }`。依次为 `A(register) = { ORG = $ORG$ }`；`scope:agenda_proposer = { A(enact) = { ORG = $ORG$ } }`；`A(after_result) = yes`；`A(candidates) = { AI = $AI$ }`；`custom_tooltip_no_bullet = nesnd_agenda_K_desc`；后三项分别 `A(对应后缀) = yes`。 |
 | E D(ai_docket)、D(ui_catalogue) | 前者直接 `A(ai_docket) = yes`；后者在期望顺序加 `nesnd_org_agenda_ui_collect = { VISIT = $VISIT$ TOPIC = K }`。这里 TOPIC 是裸名。 |
-| T D(still_valid/can_file/offer_shown/territory_at_peace/ui_state_terms) 各一行 | 外壳 `trigger_else_if = { limit = { $KIND$ ?= flag:K } A(对应后缀) = 实参 }`。依次传 `{ TARGET = $TARGET$ }`、`{ ORG = $ORG$ TARGET = $TARGET$ }`、`{ TARGET = $TARGET$ }`、yes、yes。前三者未知为否；territory_at_peace 兜底为真，ui_state_terms 无额外条件。 |
+| T D(still_valid/can_file/offer_shown/territory_at_peace/ui_state_terms) 各一行 | 外壳 `trigger_else_if = { limit = { $KIND$ ?= flag:K } A(对应后缀) = 实参 }`。依次传 `{ TARGET = $TARGET$ }`、`{ ORG = $ORG$ TARGET = $TARGET$ }`、`{ TARGET = $TARGET$ }`、yes、yes。offer_shown 叶若读取成员或保护状态，调用方还须传 ORG，包含按对象国查看的两处窗口显示调用。前三者未知为否；territory_at_peace 兜底为真，ui_state_terms 无额外条件。 |
 | V D(ai_offer) 和第 5 节十六个 D(属性)，各一行 | `else_if = { limit = { scope:agenda_kind ?= flag:K } value = A(对应后缀) }`。无匹配时为 0。 |
 | V/nesnd_congress 的 nesnd_congress_agenda_ai_adjust | 同形，value = A(ai_adjust)。 |
 
@@ -46,7 +46,7 @@ common/customizable_localization/nesnd_org_registry.txt 的九个 nesnd_org_agen
 | harmed | 制裁选 nesnd_congress.9.sanctions；谴责选新键 nesnd_agenda_censure_harmed，用于提案通知。 |
 
 localization/{english,simp_chinese}/nesnd_congress_l_<语言>.yml 两边都写 nesnd_agenda_K 本名、_desc、_ballot、_passed、_category 五键；制裁另有 _recipient。按实际用途添 _terms、_button_desc、_considering_tt 等。提案／结果分别读 congress_target／congress_result_target。
-窗口按 D(ui_catalogue) 排序：ui_category 0 隐藏、1 外交、2 经济、3 援助。窗口、界面脚本、草稿、日志按钮额外改 0 处。
+窗口按 D(ui_catalogue) 排序：ui_category 0 隐藏、1 外交、2 经济、3 援助。有对象且沿用已有预览方式的普通议题，窗口、界面脚本、草稿和日志按钮额外改 0 处。目录开放的无对象议题须核对按议题起草、按对象国起草、预览与会场席位四条路径。按议题起草用 D(offer_shown) 重查时效，再直接预览。按对象国起草的显示和执行入口排除无对象案。传给 file 的本国占位只供接口使用。
 
 ## 9　两个实例
 **制裁 sanction。** E 的 register 见 §6；enact 给对象发 je_nesnd_$ORG$_sanctions，核对 resolution 与 agenda_serial，失败置 org_enact_result_$ORG$=3。candidates 取存活外国，AI 另要求 infamous 及关系至多 poor。ai_docket 加 flag:sanction；四个后果／说明叶为空。T 的五叶见 §7，still_valid 排除自己、要求对象存活。V 的 ai_offer=nesnd_congress_sanction_offer，ai_adjust 按对象恶名、关系差加分；lane=4、importance=2、ui_category=2，cost 引 nesnd_congress_sanction_cost（0），其余为 0。
@@ -84,3 +84,14 @@ localization/{english,simp_chinese}/nesnd_congress_l_<语言>.yml 两边都写 n
 | AI 何时想递、怎样投 | candidates(AI)、ai_docket、ai_offer、ai_adjust |
 | 常设还是哪桩事务，在哪条通道、如何呈现 | category、lane、importance、ui_category、describe、九项文字选择 |
 | 去重、法定、优先、无对象或紧急？存地区／战争？和平失败时站队？ | dedupe、statutory、targetless、priority、extra_request、state_payload、war_payload、aid_ballot、territorial、ui_grant_state、ui_offer_detail、side_taking |
+
+## 15　需要引擎钩子的议题
+
+| 安放位置 | 写法与核对方法 |
+|---|---|
+| 集体防御的 enact 和 on_play | enact 在对象国写带期限的保护变量，同时添加同期限的可见修正。组织的 on_diplomatic_play_started 回调将 ORG 传给议题 on_play。在外交博弈根，检查 initiator 为非成员、target 为当前受保护成员。 |
+| 增援与通知 | 在议题叶绑定 <组织>_side_play、side_ally、side_opponent、side_kind。每个候选国绑定 side_candidate，调用 nesnd_org_flow_join_side(ORG,NOTICE)。这个效果和 nesnd_org_flow_side_eligible 共管入场与逐国豁免，两边的回执都在确认本方已有该国后发。通知按保存在此次通知的议题旗标取名。 |
+| 和平令的发起限制 | enact 写唯一带期限的组织全局变量。先查能追加到所有博弈类型的成对条件。1.15.2 使用单条 REPLACE:can_start_diplomatic_plays_against，检查发起者和 scope:target_country 的现时成员资格。把本体版本和原规则位置写在文件头。新版本剔除包装及新增条件后，逐字节对比原规则。 |
+| 正式投票弃权 | D(register) 先清 agenda_abstention_policy。需要额外弃权的叶才交回策略值，1 同时读战事与负债，2 只读战事。正式发票取额外权重 E，先按 E/(W+E) 抽取，再让余票沿用表决事件的原三项权重 W。签署和审议各走原入口。 |
+| 提案与表决的输入 | 若提案分依赖全体成员，candidates(AI,ORG) 在提案国根依本次名单计算、保存分数，下一次先清再算。若表决分依赖成员，登记层 vote_context 按 ORG 调议题的 bind_vote。无参的数值叶只读本次快照。 |
+| 离线与实机 | 先从递案、核票、通过跑到生效和到期，并分别从发起者／目标方向测试。普通发起规则不保证约束引擎的脚本建局。支持者能否退出、通知插值和到期显示用实机核对。 |

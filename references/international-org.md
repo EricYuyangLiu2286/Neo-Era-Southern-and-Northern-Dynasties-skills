@@ -2,7 +2,7 @@
 何时读：改会期、表决、政策或接新组织。不必读：其他日志或纯文字。
 
 ## 1　从哪里读
-目录相对 MOD 根。效果、触发器、数值在 common/ 下： scripted_effects、scripted_triggers、script_values。新增议题见[接口与实例](international-org-agenda.md)（§5–11）；当前清单见 §13。和平令与集体防御尚未实现。
+目录相对 MOD 根。效果、触发器、数值在 common/ 下： scripted_effects、scripted_triggers、script_values。新增议题见[接口与实例](international-org-agenda.md)（§5–11）；当前清单见 §13。集体防御和和平令的引擎接线见议题页 §15。
 
 ## 2　文件归属
 窗口 → 显示／入口 → 调度 → 会期／表决 → 登记 → 议题 → 发出物。跨层写变量调用所属层。
@@ -22,7 +22,7 @@
 会场周／月／年脉冲调用 nesnd_org_flow_weekly、monthly、yearly，传 ORG=congress；管推进、成立转介、年度收付。
 nesnd_org_open_sitting、nesnd_org_flow_select_agenda、nesnd_org_flow_progress_sitting 管 recess → review → voting；按紧急事项、程序事项、重要问题、一般议案（urgent/procedure/important/general，1–4）办理。待议名单存持有者：提案国、入会／违约国或会场（名义案）。record_now 指原案卷。
 flow_settle_agenda 计票、记结果、执行、算关系、归档、发回执、调结果钩子，再推进。flow_deadline_reached、flow_withdraw_pending 办逾期和撤回。
-启用 side_taking 的议题（卡尔斯）由 nesnd_org_tally 调 nesnd_org_record_side_ballot：否决、拒签、逾期未签时在提案国存 side_target、side_serial、side_yes／side_no，默认五年。签署通过清旧记录，新案替换旧案。on_diplomatic_play_started 调 nesnd_org_flow_side_taking，按双方及资格加支持者，加入成功发 side_joined。会场 nesnd_cw_display_describe 和事件 .1 按常量显示 side_notice。
+启用 side_taking 的议题（卡尔斯）由 nesnd_org_tally 调 nesnd_org_record_side_ballot：否决、拒签、逾期未签时在提案国存 side_target、side_serial、side_kind、side_yes／side_no，默认五年。签署通过清旧记录，新案替换旧案。on_diplomatic_play_started 调 nesnd_org_flow_side_taking，由公用 nesnd_org_flow_join_side 按双方及资格加支持者，确认入场才发 side_joined。组织回调随后调用集体防御的 on_play 叶。会场 nesnd_cw_display_describe 和事件 .1 按常量显示 side_notice。
 
 ## 4　从界面或事件发命令
 六入口均为国家根，带 nesnd_org_ 前缀、收 ORG。
@@ -41,11 +41,11 @@ league 需改公用层和议题效果／触发器 0 处。各文件全量换名�
 
 | 对照文件（同目录） | 新组织提供的定义／接法 |
 |---|---|
-| common/scripted_effects/nesnd_congress | nesnd_league_{default_motion,fill_docket,fallback_chair,monthly_referrals,request_peace,snapshot_result_context,clear_voter_context,close_result_context}。政策覆盖列案、补位、转介和结果；地方剧情可用空效果。 |
+| common/scripted_effects/nesnd_congress | nesnd_league_{default_motion,fill_docket,fallback_chair,monthly_referrals,request_peace,snapshot_result_context,clear_voter_context,close_result_context}。政策覆盖列案、补位、转介和结果。采用表决站队的组织另在外交政策文件提供 nesnd_league_side_record_kind，读取提案国保存的议题旗标。旧存档缺旗标时按本组织当时开放的议题恢复。 |
 | common/scripted_triggers/nesnd_congress | eligible、show_member_journal、parent_play_open、can_challenge、target_holds_chair，均带新组织前缀。 |
 | common/script_values/nesnd_congress_tuning、nesnd_congress | 后缀见下，调用用 nesnd_$ORG$_<名字>。 |
 | common/journal_entries/nesnd_congress、nesnd_congress_measures；common/on_actions/nesnd_congress | je_nesnd_league 会场与 je_nesnd_league_{sanctions,aid,demand,aid_economic,aid_civil} 五个措施日志、组织成立、到期、席位继承。on_monthly_pulse、on_revolution_start/end、on_secession_start/end、on_diplo_play_start、on_diplo_play_war_start、on_diplomatic_play_started、on_state_owner_change、on_civil_war_won 用原名订阅。例如 on_monthly_pulse = { on_actions = { nesnd_league_start } }。订阅项只写名字；其效果调用带参公共接口时才传 ORG = league。 |
-| events/nesnd_congress；common/messages、static_modifiers、scripted_progress_bars、named_colors 的 nesnd_congress* | 事件 nesnd_league.{1,2,4,5,6,7,8,9,11}；组织通知 ballot_annulled、returned、review_open、side_joined，修正 request_cost、sanction、aid、aid_economic、aid_civil，秩序条 order_bar 和地图色 map_*。 |
+| events/nesnd_congress；common/messages、static_modifiers、scripted_progress_bars、named_colors 的 nesnd_congress* | 事件 nesnd_league.{1,2,4,5,6,7,8,9,11}；组织通知 ballot_annulled、returned、review_open、side_joined、collective_joined，修正 request_cost、sanction、aid、aid_economic、aid_civil、collective_defence，秩序条 order_bar 和地图色 map_*。 |
 | common/diplomatic_actions、diplomatic_plays、war_goal_types 中的 nesnd_congress | nesnd_league_apply、dp_nesnd_league_challenge、wg_nesnd_league_challenge。 |
 | common/scripted_effects、scripted_triggers、script_values、scripted_guis、customizable_localization 的 nesnd_congress_window；common/scripted_buttons/nesnd_congress、decisions/nesnd_congress_voting | 新建 league 的显示、草稿、界面命令、日志按钮和打开窗口决议。 |
 | gui/nesnd_congress_window.gui、gui/journal_entry_widgets/nesnd_congress_entry.gui、gui/scripted_widgets/nesnd_congress_window.txt；data_binding/nesnd_cw_display.txt | 注册新窗口及日志控件。data_binding/nesnd_league_window_display.txt 的宏名例如 nesnd_league_window_display_kind_now(Prefix)，GUI 调它时实参为 'nesnd_league_'（变量前缀）。 |
@@ -53,9 +53,9 @@ league 需改公用层和议题效果／触发器 0 处。各文件全量换名�
 
 花括号逐项展开。
 
-计算值：votes order_value dues_{per_vote,after_raise,after_lower} monthly_dues rebate_share aid_grant two_aid_costs levy_{after_raise,after_lower} monthly_dues_total relation_loss anticipated_votes motion_importance days_before_last_week signature_balance ai_balance agenda_ai_adjust side_{ai_adjust,weak_threshold,war_weight,debt_weight,weak_weight,regular_weight,abstain_chance} ballot_balance。
+计算值：votes order_value dues_{per_vote,after_raise,after_lower} monthly_dues rebate_share aid_grant two_aid_costs levy_{after_raise,after_lower} monthly_dues_total relation_loss anticipated_votes motion_importance days_before_last_week signature_balance ai_balance agenda_ai_adjust side_{ai_adjust,weak_threshold,war_weight,debt_weight,weak_weight,regular_weight,abstain_chance} motion_abstain_{weight,chance} ballot_balance。
 
-调校值：application_years challenge_army_threshold interval_{years,chair,pending,sanctions} founding_months review_{days,great_power} vote_{days,positive_low,positive_middle,positive_high,negative_low,negative_middle,negative_high} wait_sessions ai_lane_limit extra_{cost_years,cooldown_years,influence} own_motion direct_benefit concession indirect_loss keeping_faith polish_position relation_{factor,loss_1,loss_2,loss_3} leader_{base,relation_factor} protect_partner offer_{national,peace,assistance} retry_penalty sanction_{term,offer,infamy_support,poor_support,cost,threshold} claim_{radical_share,exchange_years,exchange_core,exchange_outer,exchange_polish_supporter,exchange_polish_opponent} migration_share aid_{parent_ally,parent_poor,cost,grant_fraction,years,heavy_debt,low_sol,low_fund_vote} guarantee_years migration_cooldown_years starting_fund dues_{base,increment,great_power_votes,other_votes,income_cap} rebate_fraction levy_{min,max,cut_surplus,raise_vote,raise_shortfall,lower_vote,lower_shortfall} cordial_{vote_2,vote_3} side_{taking_years,alliance,friendly,war_abstain,debt_abstain,weak_abstain,debt_threshold,weak_ratio}。
+调校值：application_years challenge_army_threshold interval_{years,chair,pending,sanctions} founding_months review_{days,great_power} vote_{days,positive_low,positive_middle,positive_high,negative_low,negative_middle,negative_high} wait_sessions ai_lane_limit extra_{cost_years,cooldown_years,influence} own_motion direct_benefit concession indirect_loss keeping_faith polish_position relation_{factor,loss_1,loss_2,loss_3} leader_{base,relation_factor} protect_partner offer_{national,peace,assistance} retry_penalty sanction_{term,offer,infamy_support,poor_support,cost,threshold} claim_{radical_share,exchange_years,exchange_core,exchange_outer,exchange_polish_supporter,exchange_polish_opponent} migration_share aid_{parent_ally,parent_poor,cost,grant_fraction,years,heavy_debt,low_sol,low_fund_vote} guarantee_years migration_cooldown_years starting_fund dues_{base,increment,great_power_votes,other_votes,income_cap} rebate_fraction levy_{min,max,cut_surplus,raise_vote,raise_shortfall,lower_vote,lower_shortfall} cordial_{vote_2,vote_3} side_{taking_years,alliance,friendly,war_abstain,debt_abstain,weak_abstain,debt_threshold,weak_ratio} collective_{defence_years,offer,alliance,friendly,claim,war,hostile,weak_ratio} peace_order_{years,offer_threat,offer_weak,weak_ratio,vote_dispute,vote_peace,war_abstain}。
 
 数值不收 ORG。组织评分与调用者放本组织数值文件。议题数值允许引用纯调校常量；基金、制裁、上次被拒的对象等状态先由 nesnd_org_bind_offer_history、nesnd_org_agenda_vote_context 和族触发器按 ORG 绑定。
 

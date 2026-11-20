@@ -105,7 +105,7 @@ def check(root):
                 for k in names.split(', '):declared[k]=tuple() if args=='none' else tuple(args.split(', '))
         actual={k:v[1] for k,v in rows.items()}
         if declared!=actual:problems.append(f'{name}: contract {len(declared)} / actual {len(rows)}')
-        if hook!='ai_offer' and set(rows)!=kinds:problems.append(f'{name}: missing {sorted(kinds-set(rows))}')
+        if set(rows)!=kinds:problems.append(f'{name}: missing {sorted(kinds-set(rows))}')
         for k,(leaf,args) in rows.items():
             d=defs.get((path.split('/')[1],leaf))
             if hook=='describe':continue
@@ -132,7 +132,6 @@ def check(root):
             patterns.setdefault(args,line)
         if hook=='ai_offer':
             active={k for k in kinds if (d:=defs.get(('scripted_effects',routes['ai_docket']['rows'].get(k,('',()))[0]))) and 'add_to_local_variable_list' in d[1]}
-            if set(rows)!=kinds-{'interval'}:problems.append(f'{name}: expected a named score for every kind except interval')
             # Existing behavior is a contract, while new topic membership remains extensible.
             established_active = set('aid_civil aid_economic aid_military ceasefire claim_exchange kars levy_lower levy_raise mazovia poland_guarantee poland_migration poland_sanction rhine_withdrawal sanction'.split())
             established_inactive = set('admission breach claim poland_land interval'.split())
