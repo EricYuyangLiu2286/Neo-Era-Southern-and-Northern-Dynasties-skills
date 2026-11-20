@@ -139,3 +139,12 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 ## on_action 是否由引擎触发〔1.15.1，2026-11-17；「原版没有 `on_weekly_pulse_country`」1.15.2 已核，`docs/on_actions.log` 仍是 1.15.0 导出〕
 
 `on_weekly_pulse_country` 不是引擎事件：`docs/on_actions.log` 标为 "From Code: No"，原版也没有它，挂在上面的效果从不执行。国家级最短的引擎脉冲是 `on_monthly_pulse_country`；需要每周跑的，挂在日志的 `on_weekly_pulse` 里。南朝战后收尾（`nesnd_south_holdout_weekly`）因此从未运行，2026-11-17 改挂月度脉冲。挂新钩子前在 `docs/on_actions.log` 查它的 From Code；`tools/check/static_lints.py --checks deadhook` 会列出挂在非引擎 on_action 上、又没有别处触发的钩子。
+
+## 名单、显示时钟和作用域〔Victoria 3 1.15.2〕
+
+| 接口 | 引擎的表现 | 我们的改法 |
+|---|---|---|
+| 名单长度 | 空名单可以不存在。直接求长度报 `global_variable_list_size trigger [ Could not find list from read name flag nesnd_congress_urgent_pending ]`（run8-F5-T5/短局/error.1.log 第 313 行，run9-F6/分类.json 的留存记录中为 0）。 | 求长度前先查名单存在。判断空或未满时要允许名单不存在，有项时先要求存在。全局名单这一改法已在 F6 首轮实机证实。 |
+| 日志条目的限时变量 | `GetVarTimeRemaining` 读取会场日志的 30 天时钟，3 月 10 日显示 4 月 9 日，3 月 17 日显示 4 月 16 日。两次读数都是 30 天。见 run9-F6/05a-开会.jpg、05b-审议暂停前.jpg。 | 设时钟时把同期限的显示变量写到日志所属国，文字从 `.GetJournalEntry.GetCountry.MakeScope` 读取。改法待实机证实。 |
+| 临时和已保存的作用域同名 | `Trying to add the temporary target 'agenda_record' which has the same name as a permanent target`（run9-F6/error.1.log 第 1 行）。表决事件显示期间重复求值会重复报错。 | 给临时绑定独立的名字，或由调用处直接传入要读的记录。按实际调用者检查每个读点。改法待实机证实。 |
+| 对象相等比较 | `Left side and right side during comparison were of different types (left was 'country', right was 'journal_entry')`（run9-F6/error.log 第 390–397 行）。 | 在默认议案分支写名义提案标记。需要比较可能由国家或日志持有的两项记录时，比较唯一登记号。改法待实机证实。 |
