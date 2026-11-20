@@ -62,6 +62,12 @@
 - 脚本与本地化缺 UTF-8 BOM 时，加载报 `should be in utf8-bom encoding`（仍会读取）。原版纹章文件 BOM 混用，引擎不报。
 - 可见结局缺 `color`、日志类型写了 `possible`（任何条件）就挡住 `add_journal_entry`：见 [journal-display.md §4](../references/journal-display.md)。
 
+### 名单长度、效果期限和窗口容器〔Victoria 3 1.15.2〕
+
+- `variable_list_size`、`global_variable_list_size` 和 `local_variable_list_size` 的比较项写 `value`，保留所需比较符。例为 `variable_list_size = { name = nesnd_restoration_enemy_land value = var:nesnd_restoration_land_count }`。同版实机对全局、局部名单分别报 `Failed to read 'target' for 'global_variable_list_size'` 和 `Failed to read 'target' for 'local_variable_list_size'`。triggers.log 的 `target` 与引擎不符。可核正式源提交 3cb9862 的 common/scripted_triggers/nesnd_american_restoration.txt 第 184 行、common/scripted_effects/nesnd_europe_america.txt 第 142 行。
+- `set_variable`、`trigger_event` 等效果的期限写数字或已定义的脚本数值名。本体 common/journal_entries/06_lusosphere.txt 第 226 行为 `set_variable = { name = completed_uk_var days = short_modifier_time }`。期限直接写块式算式时报 `error reading time duration (list end expected)`，写变量引用时报 `Named value not found: global_var:nesnd_congress_interval: global_var:nesnd_congress_interval`。固定算式可提为命名脚本数值；有限的可选年数可在分支中分别写数字。
+- GUI 的 `container` 或 `flowcontainer` 不能直接以 `hbox` 或 `vbox` 为子控件。实机原文为 `A (flow)container (gui/nesnd_congress_window.gui:151) can't have an hbox/vbox (gui/nesnd_congress_window.gui:168) as a direct child.` 动态名单可参照本体 gui/add_wargoal_panel.gui 第 32–35 行的 `dynamicgridbox`，以及已实机显示的选国名单（副本提交 41cf249，gui/nesnd_congress_window.gui 第 473–480 行）。逐项布局放在 `item` 内。
+
 ## 人物、IG 与文化
 
 〔1.15.0 已核：`ig_clout`、`ig_approval` 在 triggers.log:8546–8553；`building_barrack` 在 `05_military.txt:3`〕
