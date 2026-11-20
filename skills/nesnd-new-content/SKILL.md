@@ -19,3 +19,7 @@ description: 为 NESND（Neo-Era Southern and Northern Dynasties）维多利亚3
 
 - 按主题挑对应文件：nesnd-victoria3 技能的 `lookup/topics.md`。
 - 玩家看到的文字使用 nesnd-player-writing 技能。
+
+| 需要 | 选读 |
+|---|---|
+| 国际组织、大陆会议、新增议题 | nesnd-victoria3 技能的 references/international-org.md |

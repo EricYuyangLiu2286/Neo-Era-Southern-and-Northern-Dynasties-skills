@@ -6,6 +6,7 @@
 
 | 主题 | 做法（references/） | 查表（lookup/） |
 |---|---|---|
+| 国际组织、大陆会议、新增议题 | [国际组织与大陆会议](../references/international-org.md) | — |
 | 日志、事件、按钮、进度条 | [journal-state](../references/journal-state.md)、[journal-display](../references/journal-display.md)、[script-safety](../references/script-safety.md) | [journal-ui](../lookup/journal-ui.md)、[engine-syntax](../lookup/engine-syntax.md) |
 | 文化团结度日志（团结条 + 人口文化转化）：新建或修改时读 | [cohesion-journal](../references/cohesion-journal.md) | — |
 | 语法、作用域、覆盖原版 | [script-safety](../references/script-safety.md) | [engine-syntax](../lookup/engine-syntax.md)、[engine-facts](../lookup/engine-facts.md) |

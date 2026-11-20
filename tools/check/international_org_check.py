@@ -1,0 +1,315 @@
+"""Read-only international-organization inventory and structural gates.
+
+Usage: python -B tools/check/international_org_check.py ROOT
+ROOT is an unpacked mod tree, with common/, events/, gui/, localization/.
+Writes Markdown to stdout only; exit 0 = all gates pass, 1 = findings,
+2 = invalid input. This checks structure, not engine execution or gameplay.
+"""
+from __future__ import annotations
+import argparse
+from collections import Counter, defaultdict
+from pathlib import Path
+import re
+import sys
+import _international_org_structure as structure
+import _international_org_boundaries as boundaries
+from _international_org_inventory import load
+
+# Stable public interface schema. Topic membership comes from register, never
+# from a fixed topic count. Removing an entire dispatcher must also fail.
+REQUIRED = {
+    'scripted_effects': 'register enact candidates describe signature_context note_opposition after_result settlement_text ai_docket ui_catalogue',
+    'scripted_triggers': 'can_file still_valid offer_shown territory_at_peace ui_state_terms',
+    'script_values': 'ai_offer lane territorial importance cost dedupe targetless statutory priority extra_request aid_ballot state_payload war_payload ui_category ui_offer_detail ui_grant_state',
+}
+
+def arguments(text, start):
+    """Split one call, respecting nested calls, quoted literals and commas."""
+    depth = 0
+    quote = None
+    pieces = []
+    for i in range(start, len(text)):
+        ch = text[i]
+        if quote:
+            if ch == quote and text[i-1] != '\\':
+                quote = None
+        elif ch in "'\"":
+            quote = ch
+        elif ch == '(':
+            depth += 1
+        elif ch == ')' and not depth:
+            return pieces + [text[start:i].strip()], i + 1
+        elif ch == ')':
+            depth -= 1
+        elif ch == ',' and not depth:
+            pieces.append(text[start:i].strip())
+            start = i + 1
+    raise ValueError('Unclosed call')
+
+def category(expr):
+    if re.fullmatch(r"[A-Za-z_]\w*(?:\((?:'[^']*'|\w+)?\))?(?:\.\w+(?:\((?:'[^']*'|\w+)?\))?)*\.MakeScope", expr):
+        return '对象.MakeScope'
+    match = re.match(r'(MakeScopeFlag|MakeScopeBool|MakeScopeValue)\s*\(', expr)
+    if match:
+        args, end = arguments(expr, match.end())
+        if end == len(expr) and len(args) == 1 and args[0]:
+            if match[1]=='MakeScopeFlag' and args[0]=='Scope.GetFlagName':return '旗标名单.MakeScopeFlag'
+            if match[1] != 'MakeScopeFlag' or re.fullmatch(r"'[A-Za-z_]\w*'", args[0]):
+                return match[1]
+    return '不合规'
+
+def ui_scope_calls(text):
+    for match in re.finditer(r'\bAddScope\s*\(', text):
+        args, _ = arguments(text, match.end())
+        assert len(args) == 2 and re.fullmatch(r"'\w+'", args[0]), args
+        yield text.count('\n', 0, match.start()) + 1, args[0][1:-1], args[1], category(args[1])
+
+
+def table(headers, rows):
+    def cell(x): return str(x).replace('|', '&#124;').replace('\n','<br>')
+    return '| '+' | '.join(headers)+' |\n|'+'---|'*len(headers)+'\n'+'\n'.join('| '+' | '.join(map(cell,row))+' |' for row in rows)
+
+
+def run(root):
+    inv=load(root)
+    data=structure.sources(root)
+    routes=structure.collect(data)
+    kinds=set(routes.get('register',{}).get('rows',{}))
+    if not kinds: raise ValueError('common/scripted_effects/nesnd_org_registry.txt:1 missing register dispatcher')
+    gates=defaultdict(list)
+    def issue(gate,loc,message): gates[gate].append(f'{loc} {message}')
+    def location(name):
+        d=inv.DEFS.get(name)
+        return f'{d.file}:{d.start}' if d else 'common/scripted_effects/nesnd_org_registry.txt:1'
+    gates['登记集合、叶契约、议题分支与界面边界']
+    for msg in structure.check(root):
+        # Legacy checks mention definitions; add a source anchor to every item.
+        name=next((x for x in re.findall(r'nesnd_\w+',msg) if x in inv.DEFS),None)
+        issue('登记集合、叶契约、议题分支与界面边界',location(name) if not re.search(r'\.[a-z]+:\d+',msg) else '',msg)
+    gates['完整接口与议题文件']
+    for folder,hooks in REQUIRED.items():
+        path=f'common/{folder}/nesnd_org_registry.txt'
+        for hook in hooks.split():
+            if hook not in routes or routes[hook]['path']!=path:
+                issue('完整接口与议题文件',path+':1','missing dispatcher '+hook)
+    if 'ai_adjust' not in routes:
+        issue('完整接口与议题文件','common/script_values/nesnd_congress.txt:1','missing organization ai_adjust dispatcher')
+    for kind in sorted(kinds):
+        for folder in ('scripted_effects','scripted_triggers','script_values'):
+            p=f'common/{folder}/nesnd_agenda_{kind}.txt'
+            if p not in data: issue('完整接口与议题文件',p+':1','missing topic file')
+    for p in data:
+        match=re.search(r'/nesnd_agenda_(.+)\.txt$',p)
+        if match and not match[1].startswith('family_') and match[1] not in kinds:
+            issue('完整接口与议题文件',p+':1','topic has no register row')
+    result=boundaries.scan(data)
+    gates['公用层组织名、国家与通知作用域']
+    gates['议题数值组织绑定']
+    gates['会期表决互调与核心层方向']
+    gates['变量单层写入']
+    # Preserve precise locations instead of reporting only the old aggregate counts.
+    for p,s in data.items():
+        folder=p.split('/')[1];stem=Path(p).stem
+        generic=stem.startswith(('nesnd_org_','nesnd_agenda_'))
+        if not generic or '/customizable_localization/' in p: continue
+        for n in structure.pdx.parse(s).children:
+            body=inv.strip_comments(s[n.start:n.end]);line=s.count('\n',0,n.start)+1
+            if folder in ('scripted_effects','scripted_triggers'):
+                for j,ln in enumerate(body.splitlines()):
+                    if 'congress' in ln: issue('公用层组织名、国家与通知作用域',f'{p}:{line+j}','hardcoded congress: '+ln.strip())
+                    for cc in re.findall(r'\bcc_\w+',ln):
+                        if cc not in {'cc_partner','cc_new_migrants','cc_result_yes','cc_result_no'}:
+                            issue('公用层组织名、国家与通知作用域',f'{p}:{line+j}','undeclared notification scope '+cc)
+            if folder=='script_values' and stem.startswith('nesnd_org_'):
+                for j,ln in enumerate(body.splitlines()):
+                    invalid=re.findall(r'nesnd_congress_\w+',ln)
+                    if invalid: issue('议题数值组织绑定',f'{p}:{line+j}',', '.join(invalid))
+    for p,name,line,raw in result['numeric_runtime']:
+        issue('议题数值组织绑定',f'{p}:{line}','hardcoded organization: '+raw)
+    for p,name,tag,line in result['unexpected_countries']:
+        issue('公用层组织名、国家与通知作用域',f'{p}:{line}',f'{name}: undeclared c:{tag}')
+    for caller,callee,p,line in result['dependencies']:
+        issue('会期表决互调与核心层方向',f'{p}:{line}',f'{caller} -> {callee}')
+    for field,layers in result['multi'].items():
+        issue('变量单层写入',next(iter(layers.values()))[0],field+' '+str(dict(layers)))
+    gates['调用实参与空接口']
+    gates['临时与保存作用域异名']
+    gates['名单比较、期限与界面嵌套']
+    scopes=[defaultdict(list),defaultdict(list)]
+    calls=defaultdict(list)
+    for d in inv.DEFS.values():
+        if not d.node: continue
+        for n in d.node.walk():
+            if n is not d.node: calls[n.key].append((d,n))
+    for d in inv.DEFS.values():
+        if not d.node: continue
+        for n in d.node.walk():
+            loc=f'{d.file}:{inv.line_of(inv.TEXT[d.file],n.start)}'
+            callee=inv.DEFS.get(n.key)
+            if n is not d.node and callee and callee.kind in ('效果','触发器'):
+                given={c.key for c in n.children or []}
+                if given!=set(callee.params): issue('调用实参与空接口',loc,f'{n.key}: supplied {sorted(given)} / consumed {callee.params}')
+            if re.fullmatch(r'save_(temporary_)?scope(_value)?_as',n.key or ''):
+                name=n.scalar('name') if n.children is not None else n.value
+                if name: scopes[int('temporary_' in n.key)][name.replace('$ORG$','congress')].append(loc)
+            if n.key in ('variable_list_size','local_variable_list_size','global_variable_list_size'):
+                if sorted(c.key or '' for c in n.children or [])!=['name','value']:
+                    issue('名单比较、期限与界面嵌套',loc,'list comparison requires name and value')
+            if d.file.endswith('.gui') and n.key in ('container','flowcontainer'):
+                if any(c.key in ('hbox','vbox') for c in n.children or []): issue('名单比较、期限与界面嵌套',loc,'container directly contains hbox/vbox')
+    # The original audit also checked callers outside the conference file set.
+    owned={inv.rel(p) for p in inv.CONGRESS}
+    for path,text in inv.TEXT.items():
+        if path in owned or not path.endswith('.txt') or not path.startswith(('common/','events/')):continue
+        if not re.search(r'nesnd_(org|agenda|congress)_',text):continue
+        for n in structure.pdx.parse(text).walk():
+            loc=f'{path}:{inv.line_of(text,n.start)}'
+            callee=inv.DEFS.get(n.key)
+            if callee and callee.kind in ('效果','触发器'):
+                given={c.key for c in n.children or []}
+                if given!=set(callee.params):issue('调用实参与空接口',loc,f'external {n.key}: supplied {sorted(given)} / consumed {callee.params}')
+            if re.fullmatch(r'save_(temporary_)?scope(_value)?_as',n.key or ''):
+                name=n.scalar('name') if n.children is not None else n.value
+                if name:scopes[int('temporary_' in n.key)][name.replace('$ORG$','congress')].append(loc)
+    for name in sorted(scopes[0].keys() & scopes[1].keys()):
+        issue('临时与保存作用域异名',scopes[0][name][0],name+' saved '+str(scopes[0][name])+' temporary '+str(scopes[1][name]))
+    # Resolve duration forwarding through effect arguments, without using a game installation.
+    value_names=set()
+    for p in (root/'common/script_values').glob('*.txt'):
+        value_names.update(n.key for n in structure.pdx.parse(p.read_text('utf-8-sig')).children)
+    def duration(owner,value,seen=()):
+        if re.fullmatch(r'\$[A-Z_]+\$',value):
+            pair=(owner,value)
+            if pair in seen: return False
+            uses=calls.get(owner,[])
+            return bool(uses) and all(duration(d.name,n.scalar(value[1:-1],'') or '',seen+(pair,)) for d,n in uses)
+        return bool(re.fullmatch(r'\d+(?:\.\d+)?',value) or value.replace('$ORG$','congress') in value_names)
+    for d in inv.DEFS.values():
+        if not d.node: continue
+        for n in d.node.walk():
+            if n.key in ('days','weeks','months','years') and not duration(d.name,n.value or ''):
+                issue('名单比较、期限与界面嵌套',f'{d.file}:{inv.line_of(inv.TEXT[d.file],n.start)}','invalid duration '+str(n.value))
+    gates['双语本地化及文字登记']
+    referenced={}
+    def loc_needed(key,where):
+        if key.startswith(('nesnd_','je_nesnd_')): referenced.setdefault(key,where)
+    for kind in sorted(kinds):
+        for suffix in ('','_desc','_ballot','_passed','_category'):
+            loc_needed('nesnd_agenda_'+kind+suffix,location('nesnd_agenda_'+kind+'_register'))
+    def substitutions(owner,param,seen=()):
+        if param=='ORG':return {'congress'}
+        pair=(owner,param)
+        if pair in seen:return set()
+        values=set()
+        for caller,n in calls.get(owner,[]):
+            value=n.scalar(param)
+            if not value:continue
+            if re.fullmatch(r'\$\w+\$',value):values.update(substitutions(caller.name,value[1:-1],seen+(pair,)))
+            else:values.add(value)
+        return values
+    def expand_loc(key,path,line):
+        d=next((d for d in inv.DEFS.values() if d.file==path and d.start<=line<=d.end),None)
+        choices={key}
+        for param in re.findall(r'\$(\w+)\$',key):
+            values=substitutions(d.name,param) if d else set()
+            if not values:
+                issue('双语本地化及文字登记',f'{path}:{line}','unresolved localization template '+key)
+                return set()
+            choices={s.replace('$'+param+'$',v) for s in choices for v in values}
+        return choices
+    for p in inv.CONGRESS:
+        path=inv.rel(p);text=inv.TEXT[path]
+        for i,line in enumerate(text.splitlines(),1):
+            if line.lstrip().startswith('#'): continue
+            for key in re.findall(r'\b(?:localization_key|text|tooltip|custom_tooltip)\s*=\s*"?((?:nesnd_|je_nesnd_)[\w.$]+)',line):
+                for expanded in expand_loc(key,path,i):loc_needed(expanded,f'{path}:{i}')
+            if p.suffix=='.yml':
+                for key in re.findall(r'\$(nesnd_\w+|je_nesnd_\w+)\$',line):loc_needed(key,f'{path}:{i}')
+                for m in re.finditer(r'GetVarTimeRemaining\(([^,]+),',line):
+                    if not m[1].endswith('.MakeScope'):issue('名单比较、期限与界面嵌套',f'{path}:{i}','GetVarTimeRemaining requires .MakeScope')
+    for lang in inv.LOC:
+        for key,where in referenced.items():
+            if key not in inv.LOC[lang]:issue('双语本地化及文字登记',where,f'{lang}: missing {key}')
+    gates['界面 AddScope 实参']
+    for path in ('gui/nesnd_congress_window.gui','gui/journal_entry_widgets/nesnd_congress_entry.gui','data_binding/nesnd_cw_display.txt'):
+        for line,name,expr,kind in ui_scope_calls(inv.TEXT.get(path,'')):
+            if kind=='不合规':issue('界面 AddScope 实参',f'{path}:{line}',f'{name}: {expr}')
+    # Match every scripted-GUI call, including saved scopes and the declared root type.
+    gui_defs={n.key:n for n in structure.pdx.parse(inv.TEXT.get('common/scripted_guis/nesnd_congress_window.txt','')).children}
+    for path in ('gui/nesnd_congress_window.gui','gui/journal_entry_widgets/nesnd_congress_entry.gui'):
+        text=inv.TEXT.get(path,'')
+        pattern=r"GetScriptedGui\('([^']+)'\)\.(\w+)\((GuiScope\.SetRoot\(.*?\.End)\)"
+        matches=list(re.finditer(pattern,text))
+        if len(matches)!=text.count('GetScriptedGui('):
+            issue('界面 AddScope 实参',path+':1','unrecognized scripted GUI call shape')
+        for m in matches:
+            name,method,chain=m.groups();loc=f'{path}:{text.count(chr(10),0,m.start())+1}'
+            n=gui_defs.get(name)
+            if n is None:
+                issue('界面 AddScope 实参',loc,'undefined scripted GUI '+name);continue
+            saved=n.get('saved_scopes');expected=set(saved.values() if saved else [])
+            actual=set(re.findall(r"AddScope\('(\w+)'",chain))
+            if actual!=expected:issue('界面 AddScope 实参',loc,f'{name} saved_scopes expected {sorted(expected)}, got {sorted(actual)}')
+            expected_root='GetPlayer.MakeScope' if n.scalar('scope')=='country' else "nesnd_cw_display_venue('nesnd_congress_').GetJournalEntry.MakeScope"
+            if not chain.startswith('GuiScope.SetRoot('+expected_root+')'):
+                issue('界面 AddScope 实参',loc,f'{name} SetRoot expected {expected_root}')
+    gates['议题常量类型']
+    for kind in kinds:
+        for prop in ('lane','territorial','importance'):
+            key=f'nesnd_agenda_{kind}_{prop}';d=inv.DEFS.get(key)
+            if not d or not d.node or not re.fullmatch('[0-4]',d.node.value or ''):
+                issue('议题常量类型',location(key),key+' must be a literal integer 0..4')
+    gates['定义唯一与六个公开入口']
+    for name,first,second in inv.DUP_DEFS:
+        if name.startswith('None@') or first.split('/')[0:2]!=second.split('/')[0:2]: continue
+        issue('定义唯一与六个公开入口',second,f'duplicate {name}, first {first}')
+    for name in inv.ENTRIES:
+        if name not in inv.DEFS: issue('定义唯一与六个公开入口','common/scripted_effects/nesnd_org_flow.txt:1','missing '+name)
+    # Four audit tables. Calls use exact tokens and parameter-expanded ORG.
+    edges=Counter();refs=defaultdict(list)
+    for d in inv.DEFS.values():
+        for ref in d.refs:
+            edges[(ref['layer'],d.layer)]+=1
+            refs[d.name].append(f"{ref['file']}:{ref['line']}")
+    print('# 国际组织结构检查\n\nROOT: '+str(root)+'\n\n静态检查；不执行游戏规则。议题集合来自 register，AI 自主候选来自 ai_docket；本地化扫描整个 ROOT/localization。\n\n## 清单\n\n### 1 定义清单\n')
+    print(table(['定义','种类','文件:行','行数','层','参数','调用位置'],[(d.name,d.kind,d.loc,d.lines,d.layer,', '.join(d.params) or '—','; '.join(refs[d.name]) or '—') for d in sorted(inv.DEFS.values(),key=lambda d:(d.file,d.start))]))
+    print('\n### 2 层间调用表\n')
+    print(table(['调用方 / 被调用方',*inv.LAYERS],[(a,*[edges[a,b] for b in inv.LAYERS]) for a in [*inv.LAYERS, "外部"]]))
+    print('\n### 3 议题接口及本地化矩阵\n')
+    rows=[]
+    for kind in sorted(kinds):
+        interfaces=[]
+        for hook,spec in routes.items():
+            leaf=spec['rows'].get(kind)
+            interfaces.append(hook+': '+(leaf[0]+' @ '+location(leaf[0]) if leaf else '—'))
+        locs=[]
+        for suffix in ('','_desc','_ballot','_passed','_category'):
+            key='nesnd_agenda_'+kind+suffix
+            locs.append(key+': '+'; '.join(lang+' '+(':'.join(map(str,inv.LOC[lang][key])) if key in inv.LOC[lang] else 'MISSING') for lang in inv.LOC))
+        rows.append((kind,'\n'.join(interfaces),'\n'.join(locs)))
+    print(table(['议题','接口（含族分发）','五键×两语'],rows))
+    print('\n### 4 登记分发矩阵\n')
+    print(table(['分发器','位置',*sorted(kinds)],[(spec['name'],spec['path']+':'+str(data[spec['path']].count('\n',0,spec['node'].start)+1),*[('('+','.join(spec['rows'][k][1])+') '+spec['rows'][k][0]) if k in spec['rows'] else '—' for k in sorted(kinds)]) for spec in routes.values()]))
+    print('\n## 门槛\n')
+    for name,items in gates.items():
+        print(f'### {name}：'+('不通过' if items else '通过')+f'（{len(items)}）\n')
+        for item in sorted(items): print('- '+item)
+        print()
+    count=sum(map(len,gates.values()))
+    print(f'总计：{len(kinds)} 种议题，{len(routes)} 个分发器，{len(inv.DEFS)} 个定义；{len(gates)} 项门槛，{count} 处问题。')
+    return int(bool(count))
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('root',type=Path,help='unpacked mod root; read only')
+    args=parser.parse_args()
+    if hasattr(sys.stdout,'reconfigure'):sys.stdout.reconfigure(encoding='utf-8')
+    try:
+        if not (args.root/'common').is_dir():parser.error('ROOT must contain common/')
+        return run(args.root.resolve())
+    except (ValueError,KeyError,OSError,AssertionError) as exc:
+        print(f'INPUT_OR_STRUCTURE_ERROR: {exc}',file=sys.stderr)
+        return 2
+
+if __name__=='__main__':sys.exit(main())
