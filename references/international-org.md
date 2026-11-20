@@ -49,7 +49,7 @@ league 需改公用层和议题效果／触发器 0 处。各文件全量换名�
 | common/diplomatic_actions、diplomatic_plays、war_goal_types 中的 nesnd_congress | nesnd_league_apply、dp_nesnd_league_challenge、wg_nesnd_league_challenge。 |
 | common/scripted_effects、scripted_triggers、script_values、scripted_guis、customizable_localization 的 nesnd_congress_window；common/scripted_buttons/nesnd_congress、decisions/nesnd_congress_voting | 新建 league 的显示、草稿、界面命令、日志按钮和打开窗口决议。 |
 | gui/nesnd_congress_window.gui、gui/journal_entry_widgets/nesnd_congress_entry.gui、gui/scripted_widgets/nesnd_congress_window.txt；data_binding/nesnd_cw_display.txt | 注册新窗口及日志控件。data_binding/nesnd_league_window_display.txt 的宏名例如 nesnd_league_window_display_kind_now(Prefix)，GUI 调它时实参为 'nesnd_league_'（变量前缀）。 |
-| common/customizable_localization/nesnd_org_registry；localization/{english,simp_chinese}/ 的 nesnd_congress、nesnd_congress_window 语言文件 | 另建 common/customizable_localization/nesnd_league_event_text.txt，九个 nesnd_league_agenda_<选择器>_text（后缀见 §8）；GetCustom 和 scope:league_kind 接本组织事件。双语提示从全 localization 取原键，含 nesnd_ui_*；共用议题名可复用。 |
+| common/customizable_localization/nesnd_org_registry；localization/{english,simp_chinese}/ 的 nesnd_congress、nesnd_congress_window 语言文件 | 另建 common/customizable_localization/nesnd_league_event_text.txt，九个 nesnd_league_agenda_<选择器>_text（后缀见 §8）；GetCustom 和 scope:league_kind 接本组织事件。另提供本组织的名称片段、载荷守卫与显示宏，见下节。双语提示从全 localization 取原键，含 nesnd_ui_*；共用议题名可复用。 |
 
 花括号逐项展开。
 
@@ -64,3 +64,16 @@ league 需改公用层和议题效果／触发器 0 处。各文件全量换名�
 
 ## 14　引擎边界
 查 [engine-facts](../lookup/engine-facts.md)。名单先判存在，再以 name/value 比长度。期限用字面量或已定义数值，事件 duration 写字面天数。GUI 控件遵循本体嵌套，GetVarTimeRemaining 接收 .MakeScope。临时名与保存名分开；旗标与数字不可直接比较。候选按议题取国家／战争／州。通知保留 cc_partner、cc_new_migrants、cc_result_yes、cc_result_no。
+
+## 16　文字中的组织名和议题名
+
+共用选票、结果、回执和通知用本组织的两个片段。大陆会议的组织名用 `$nesnd_congress_org_name$`，议题名用 `$nesnd_congress_motion_name$`。两种语言分别在自己的 nesnd_congress 语言文件定义。会场日志的名字键 je_nesnd_congress 是组织正式名称的来源。简称「大会」、已发生事件的历史叙述和措施的具体后果按原义保留。
+
+| 场合 | 名称从哪里来 |
+|---|---|
+| 发事件或发通知 | 在发送处调用 nesnd_org_bind_text(ORG,KIND)。它保存会场日志 <组织>_venue 和本封文书的 <组织>_motion_index。只有组织、没有案件的入口用 nesnd_org_bind_text_venue(ORG)。申请等由引擎生成的标签或提示可直接从实际会场取名；会场尚未成立时回到日志名字键。 |
+| 窗口和草案预览 | D(describe) 和 D(settlement_text) 都收 KIND、ORG。它们用 nesnd_org_preview_text 保存临时 venue 和索引，调用不写持久变量。待议名单的每一行另外读取该行案卷的 pending_kind，先查 IsSet，再从旗标取名。 |
+| 发生换案、连续发两封文书 | E/nesnd_org_text_payload 的 nesnd_org_text_catalogue 给每种议题一个稳定编号。会场日志变量 nesnd_<组织>_motion_N 保存本议题旗标，已经存在的槽不再重写。新增议题在末尾登记一次，并将初始化快速检查中的末槽编号提高到新编号。既有编号不重排、不复用。 |
+| 取值与兜底 | common/customizable_localization 的 nesnd_congress_text_payload 先查作用域，优先本封文书，其次本次预览。data_binding/nesnd_cw_text_payload.txt 的宏从会场的对应变量读 Scope。只有 IsSet 成立才调用 GetFlagName，拼成 nesnd_agenda_K。motion_name 用 Localize 展开这个名字键。缺会场或索引的旧文书会显示「这项议案」／“this motion”。 |
+| 独有的第二段 | 当选文分发器指向共用句式时，句式可用同一载荷拼出本题的 _terms、_desc、_ballot_terms、_passed_terms 或 _recipient_terms。选了哪种句式，就提供它要读的后缀键。金额、国家、地区、签署和效果仍由相应字段取值。空载荷的后缀为空。 |
+| 固定用途的按钮、措施名及日志 | 按钮尚未递案，持续措施也不随以后收到的文书换名。使用本身对应的议题名字键，从 Localize 取名，专有后果取本措施的键。纸面演练见议题页 §9。 |
