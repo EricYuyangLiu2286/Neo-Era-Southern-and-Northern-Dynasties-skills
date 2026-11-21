@@ -2,7 +2,7 @@
 
 The key table is references/international-org-state.md. Each layer section holds
 one six-column table. Rows under the heading that starts with 待实现 are planned
-keys (section 17 of international-org.md) and must not exist in code yet.
+keys (references/international-org-lifecycle.md) and must not exist in code yet.
 """
 from collections import defaultdict
 from pathlib import Path

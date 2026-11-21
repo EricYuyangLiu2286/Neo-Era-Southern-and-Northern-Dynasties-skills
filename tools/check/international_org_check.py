@@ -1,9 +1,11 @@
 """Read-only international-organization inventory and structural gates.
 
-Usage: python -B tools/check/international_org_check.py ROOT [--state-skeleton]
+Usage: python -B tools/check/international_org_check.py ROOT [--state-skeleton | --preview]
 ROOT is an unpacked mod tree, with common/, events/, gui/, localization/.
 Gate 14 compares persistent writes with references/international-org-state.md;
 --state-skeleton prints the extracted keys as that table's rows instead.
+Gate 15 finds same-chain write-then-read in previewed UI entries;
+--preview prints only that gate with its hints.
 Writes Markdown to stdout only; exit 0 = all gates pass, 1 = findings,
 2 = invalid input. This checks structure, not engine execution or gameplay.
 """
@@ -17,6 +19,7 @@ import _international_org_structure as structure
 import _international_org_boundaries as boundaries
 from _international_org_inventory import load
 import _international_org_state as state
+import _international_org_preview as preview
 
 # Stable public interface schema. Topic membership comes from register, never
 # from a fixed topic count. Removing an entire dispatcher must also fail.
@@ -272,6 +275,9 @@ def run(root,state_table=state.TABLE):
     found,_=state.compare(root,state_table)
     for category in ('缺行','多行','种类不符','写入不全','键的写法','解散时用词','表格格式'):
         for item in found.get(category,[]):issue('状态键表','',category+'：'+item)
+    gates['预览读法']
+    seen=preview.scan(root)
+    for item in seen['issues']:issue('预览读法','',item)
     # Four audit tables. Calls use exact tokens and parameter-expanded ORG.
     edges=Counter();refs=defaultdict(list)
     for d in inv.DEFS.values():
@@ -302,6 +308,9 @@ def run(root,state_table=state.TABLE):
         print(f'### {name}：'+('不通过' if items else '通过')+f'（{len(items)}）\n')
         for item in sorted(items): print('- '+item)
         print()
+    print(f"### 预览读法提示（不计入门槛）：{len(seen['hints'])}\n\n入口 {seen['entries']} 个。写入支配读取的保存作用域，以及只从仅执行的界面脚本走到的后读。\n")
+    for item in seen['hints']: print('- '+item)
+    print()
     count=sum(map(len,gates.values()))
     print(f'总计：{len(kinds)} 种议题，{len(routes)} 个分发器，{len(inv.DEFS)} 个定义；{len(gates)} 项门槛，{count} 处问题。')
     return int(bool(count))
@@ -312,12 +321,20 @@ def main():
     parser.add_argument('root',type=Path,help='unpacked mod root; read only')
     parser.add_argument('--state-skeleton',action='store_true',help='print extracted persistent keys as key-table rows and exit')
     parser.add_argument('--state-table',type=Path,default=state.TABLE,help='key table to compare (default: references/international-org-state.md)')
+    parser.add_argument('--preview',action='store_true',help='run only gate 15 (preview reads) and print its issues and hints')
     args=parser.parse_args()
     if hasattr(sys.stdout,'reconfigure'):sys.stdout.reconfigure(encoding='utf-8')
     try:
         if not (args.root/'common').is_dir():parser.error('ROOT must contain common/')
         if args.state_skeleton:
             print(state.skeleton(args.root.resolve()));return 0
+        if args.preview:
+            seen=preview.scan(args.root.resolve())
+            print(f"# 预览读法\n\nROOT: {args.root}\n\n入口 {seen['entries']} 个；问题 {len(seen['issues'])}，提示 {len(seen['hints'])}。\n\n## 问题\n")
+            for item in seen['issues']:print('- '+item)
+            print('\n## 提示（不计入门槛）\n')
+            for item in seen['hints']:print('- '+item)
+            return int(bool(seen['issues']))
         return run(args.root.resolve(),args.state_table)
     except (ValueError,KeyError,OSError,AssertionError) as exc:
         print(f'INPUT_OR_STRUCTURE_ERROR: {exc}',file=sys.stderr)

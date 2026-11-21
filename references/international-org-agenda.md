@@ -73,7 +73,7 @@ localization/{english,simp_chinese}/nesnd_congress_l_<语言>.yml 两边都写 n
 | levy：levy_raise、levy_lower | enact 用 CHANGE=1/-1、ORG；候选用 AI、MOTION、ORG；有效性用 MOTION、ORG；投票差异绑定 BASE、SHORTFALL。 |
 | aid：aid_military、aid_economic、aid_civil | 见军援例。 |
 
-**照军援增一成员 K。** E 留 A(register)，T 留 A(ai_recipient)、A(ui_state_terms)，V 写十六属性。军援 lane=4、importance=1、cost=nesnd_congress_aid_cost、dedupe=2、aid_ballot=1、ui_category=2，其余 0。登记照军援调用 aid 族叶：
+**照军援增一成员 K。** E 留 A(register)，T 留 A(ai_recipient)、A(ui_state_terms)，V 写十六属性。军援 lane=4、importance=1、cost=nesnd_congress_aid_cost、dedupe=2、aid_ballot=1、ui_category=3，其余 0。登记照军援调用 aid 族叶：
 - E enact(JOURNAL=本措施的 je_nesnd_$ORG$_…、ORG)；candidates(AI、MOTION=K、ORG、SOLVENT)，军援 SOLVENT=yes、其余 no；settlement_text、ai_docket 传 MOTION；signature_context、note_opposition、after_result 无参。register、describe、ui_catalogue 仍按成员登记。
 - T can_file(ORG,TARGET)，still_valid(ORG,SELF_RULE,TARGET)；军援／民事取族 foreign_target，经济援助取自己的 revalidation_target；offer_shown(TARGET)，territory_at_peace 无参，ui_state_terms 走成员。T/D(vote_context) 的援助 OR 加 flag:K，调用族 bind_vote_context。
 - V 两种评分指向族 ai_offer、ai_adjust。补族头、# Leaves、九项选文和双语；需要新的持续措施时提供组织日志、修正及文字。援助的 ballot、passed、target_receipt 和 harmed 四个位置直接选相应的 nesnd_congress_text_aid_* 共用句式，只有本题 _terms 给出实际条款。

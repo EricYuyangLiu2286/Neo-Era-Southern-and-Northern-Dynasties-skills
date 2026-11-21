@@ -104,6 +104,7 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 ### 效果 `conclude_journal_entry`〔1.15.2 新增；出处为本机 `binaries/victoria3.exe` 内嵌的效果说明，原版脚本无用例，script_docs 尚未重导出，未实机〕
 
 - 写法：`conclude_journal_entry = { type = <日志键> outcome = <结局的 effect_header 键> hidden = yes }`，在国家作用域执行。引擎按 `effect_header` 找该日志的常规结局并以它结束；`hidden = yes` 跳过 `on_journal_entry_concluded`。
+- 它在国家作用域执行，只用于挂在国家上的日志。context = none 的全局日志没有持有国（见「界面预览与全局日志」），用最上层 outcome 的 trigger 结束，照本体 `common/journal_entries/00_player_objectives_great_game.txt` 第 334 行（该日志第 10 行 context = none）。
 - 该国没有这个日志时报 `Country '<国>' has no journal entry '<键>' to conclude`。原版只给了效果本地化（`common/effect_localization/00_journal_effects_loc.txt` 的 `CONCLUDE_JOURNAL_ENTRY*`）。
 - 结局要写 `effect_header` 才能被它选中；没写 `effect_header` 的结局（包括 `hidden invalid_outcome`）用它选不到，属推断。
 - 与**控制台命令** `conclude_journal_entry <日志键> <结局序号>` 不是一回事：控制台按结局序号，只作用于玩家国家，不允许 invalid 与 timeout 结局；1.15.1 起就有。脚本效果按 `effect_header` 键，作用于当前国家作用域。
@@ -145,9 +146,24 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 | 接口 | 引擎的表现 | 我们的改法 |
 |---|---|---|
 | 名单长度 | 空名单可以不存在。直接求长度报 `global_variable_list_size trigger [ Could not find list from read name flag nesnd_congress_urgent_pending ]`（run8-F5-T5/短局/error.1.log 第 313 行，run9-F6/分类.json 的留存记录中为 0）。 | 求长度前先查名单存在。判断空或未满时要允许名单不存在，有项时先要求存在。全局名单这一改法已在 F6 首轮实机证实。 |
-| 日志条目的限时变量 | `GetVarTimeRemaining` 读取会场日志的 30 天时钟，3 月 10 日显示 4 月 9 日，3 月 17 日显示 4 月 16 日。两次读数都是 30 天。见 run9-F6/05a-开会.jpg、05b-审议暂停前.jpg。 | 设时钟时把同期限的显示变量写到日志所属国，文字从 `.GetJournalEntry.GetCountry.MakeScope` 读取。改法待实机证实。 |
+| 日志条目的限时变量 | `GetVarTimeRemaining` 读取会场日志的 30 天时钟，3 月 10 日显示 4 月 9 日，3 月 17 日显示 4 月 16 日。两次读数都是 30 天。见 run9-F6/05a-开会.jpg、05b-审议暂停前.jpg。 | 读国家变量要经 .MakeScope。`.GetJournalEntry.GetCountry.MakeScope` 只适用于有持有国的日志（按国家开的日志，持有国就是开日志的国家）；会场日志 context = none，没有持有国，写到「日志所属国」的改法 T6 已证伪。现改为设时钟时把同期限的显示变量写到全体现任成员国，窗口从主导国 `GetGlobalVariable(…chair).GetCountry.MakeScope` 读；主导国没有计时就显示不带日期的阶段行。F8 改法，待 T6 重跑。 |
 | 临时和已保存的作用域同名 | `Trying to add the temporary target 'agenda_record' which has the same name as a permanent target`（run9-F6/error.1.log 第 1 行）。表决事件显示期间重复求值会重复报错。 | 给临时绑定独立的名字，或由调用处直接传入要读的记录。按实际调用者检查每个读点。改法待实机证实。 |
 | 对象相等比较 | `Left side and right side during comparison were of different types (left was 'country', right was 'journal_entry')`（run9-F6/error.log 第 390–397 行）。 | 在默认议案分支写名义提案标记。需要比较可能由国家或日志持有的两项记录时，比较唯一登记号。改法待实机证实。 |
+
+## 界面预览与全局日志〔Victoria 3 1.15.2；T6 run10 的 error.log、存档与 debug.log，F8 2026-11-21〕
+
+**界面预览会走效果。** 事件选项、scripted_button 的 effect、决议 when_taken、以 ExecuteTooltip 调用的 scripted_gui effect，显示时按预览方式求值，包在 hidden_effect 里也一样；事件打开、按钮悬停期间每帧都走。预览中 set_variable、change_variable 等变量效果不执行，if、else_if 的 limit 照常求值。所以同一条链里先写、后在 limit 或比较里读的变量，要写 `var:X ?= 值` 或先 `has_variable`。T6 中丹麦打开「修改会期」事件，每帧报三条，第一条：
+
+```
+Error: Failed to fetch variable for 'nesnd_congress_pending_lane' due to not being set
+```
+
+- 保存作用域（save_scope_as 等）在预览中照常保存；写在被条件挡住的分支或循环里、读在外面时，后读才要 `?=` 或 `exists`。推断，待 T6 重跑；依据本体 `events/belle_epoque_events.txt` 第 1665–1676 行，选项先 save_scope_as，再无守护地进入该作用域。
+- scripted_trigger 里放在 hidden_trigger 中的 save_temporary_scope_as，生成条件提示时读不到：判定照常，提示里依赖它的那一支不显示。推断，待 T6 重跑。
+- 本体守护实例（都在事件选项里）：`var:X ?= 值` `events/balkans_events/00_ip3_hungary_events.txt` 第 2298 行；`scope:X ?= 值` `events/agitators_events/garibaldi_events.txt` 第 966–967 行；`scope:X ?= { 效果 }` `events/1848.txt` 第 448 行；`has_variable` `events/agitators_events/algeria_events.txt` 第 986 行；`exists = scope:X` `events/agitators_events/dreyfus_events.txt` 第 559 行。
+- 结构检查第 15 关按这一条查国际组织的入口（`tools/check/README.md`）。
+
+**context = none 的日志没有持有国。** 会场日志 je_nesnd_congress 这类全局日志，日志作用域里的 `owner` 为空，`owner = { set_variable … }` 什么也不写（T6 存档里没有一个国家带 display_clock，debug.log 报它设置但从未使用）。界面上 `JournalEntry.GetCountry` 取不到国家，`GetVarTimeRemaining` 得 0，日期显示成当天。要按国家显示计时，变量写在国家上，界面从一个确定的国家读，例如主导国 `GetGlobalVariable(…chair).GetCountry.MakeScope`。结束这种日志见上文 conclude_journal_entry。
 
 ## 国家集团〔效果说明出自 `docs/effects.log`（1.15.0 导出，1.15.2 未重导出）；defines、身份与原则 1.15.2 本体已核，2026-11-21〕
 

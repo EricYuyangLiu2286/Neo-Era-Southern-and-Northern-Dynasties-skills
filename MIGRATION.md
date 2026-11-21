@@ -317,3 +317,8 @@
 - 结构：`scripts/` 撤销。脚本按用途移入 `tools/<组>/`：`check`（script_xcheck、static_lints、toolkit_check、tiger_delta）、`lookup`（docs_lookup、audit、je_stats、vanilla_overrides）、`logs-saves`（log_report）、`map-pops`（pop_rewrite）、`upkeep`（backup、skill_loss_check）；共用模块 catalog、pdx 移入 `tools/lib/`，各工具启动时自己加入导入路径；`backup.py`、`skill_loss_check.py`、`vanilla_overrides.py` 里按文件深度计算的路径同步加一层。各组 `README.md` 是细则；`tools/simulate/README.md` 新写（按脚本逐月模拟的做法与实例），`tools/deploy/README.md` 是原 tools.md §4 原文。
 - `references/tools.md` 改为总目录；原第 1、2 节各行的用途、时机、命令按组搬进各 `README.md`，命令路径从 `scripts/` 改为 `tools/<组>/`。原第 3 节“链条概率模拟”一行并入 `tools/simulate/README.md` 的实例表。`content-design.md` §7、`numeric-scale-contract.md`、`verification.md` 指向 `tools/simulate`。
 - 防丢失检查中改写而未逐字保留的条目（路径改名、并入新细则或改写为指向）：u:d0dceeee、u:b45d4fdb、u:ed979055、u:a8696628、u:2cc066e8、u:a08c31d2、u:e50497ce、u:79f0928e、u:bfc1b166、u:55a8c661、u:3b9e11b9、u:89332334。
+
+## 11. 2026-11-21 组织的解散与改组单独成页
+
+- `references/international-org.md` §17 整节移到 `references/international-org-lifecycle.md`，原处只留一行指向；`lookup/topics.md` 的「组织的解散与改组」「国家集团」两行改指新页。状态键表 `international-org-state.md` 是工具读的数据表，仍是一个文件。
+- 同批按作者决定改写：解散流程从核心层 nesnd_org_dissolve 改为调度层 nesnd_org_flow_dissolve，核心层只提供 nesnd_org_core_forget，「核心层例外」与工具放行一条删去；会场日志不再经 owner 调 conclude_journal_entry，改用第一个 outcome 读全局变量 nesnd_$ORG$_dissolved 结束；改组新集团的身份由 identity_military_treaty_organization 改为 identity_trade_league。

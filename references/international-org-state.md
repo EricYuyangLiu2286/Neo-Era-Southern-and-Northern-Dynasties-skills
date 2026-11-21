@@ -1,11 +1,11 @@
 # 国际组织持久状态键表
 何时读：新增或删除组织状态、写组织的解散、核对某个键由谁写谁清。不必读：只改文字或数值。
 
-共 181 行（181 个键，同一键的变量与修正各占一行）：组织 15、调度 9、会期 81、表决 25、议题 11、发出物 22、界面 17、外部 1。依据大陆会议开发副本提交 026e4f1。
+共 181 行（181 个键，同一键的变量与修正各占一行）：组织 15、调度 9、会期 81、表决 25、议题 11、发出物 22、界面 17、外部 1。依据大陆会议开发副本提交 b80a9d9（F8；与 026e4f1 相比只改了 display_clock 的持有者）。
 
 收录：组织文件（[国际组织](international-org.md) §2、§12 所列各层及会议的事件、on_actions、日志、按钮、决议）写下的国家变量、全局变量、变量名单、全局变量名单、日志变量、修正（add_modifier 与日志的 modifiers_while_active）和组织建立的日志；以及组织文件以外写入名字含 congress 或 $ORG$ 的键。不收局部变量、临时名单和作用域。键照源码写；只在 congress 文件写死的键写 congress 原名。
 
-- 解散时只用：删除、移除修正、结束日志、随日志结束、退回（写明用哪个现有通知）、保留（写理由）。执行顺序见 [国际组织](international-org.md) §17。
+- 解散时只用：删除、移除修正、结束日志、随日志结束、退回（写明用哪个现有通知）、保留（写理由）。执行顺序见[解散与改组](international-org-lifecycle.md)。
 - 新增状态必须同时加一行；写入方不止一个的全部列出。结构检查第 14 关逐键比对（缺行、多行、种类不符、写入不全、键的写法、解散用词）。
 - 重生成骨架：技能根运行 `python -B tools/check/international_org_check.py "<副本>" --state-skeleton`，按层打印前三栏，后三栏留空。
 
@@ -33,7 +33,7 @@
 
 | 键 | 种类 | 持有者 | 写入（文件：定义） | 平时何时清 | 解散时 |
 |---|---|---|---|---|---|
-| je_nesnd_congress | 日志 | 会场（全局局势日志，所属国经 owner 取） | journal_entries/nesnd_congress：je_nesnd_congress（nesnd_congress_started 成立后由引擎按 possible 建立） | 不结束（无结局） | 结束日志 |
+| je_nesnd_congress | 日志 | 会场（context = none 的全局日志，没有持有国） | journal_entries/nesnd_congress：je_nesnd_congress（nesnd_congress_started 成立后由引擎按 possible 建立） | 不结束（无结局） | 结束日志 |
 | nesnd_$ORG$_order | 全局变量 | — | journal_entries/nesnd_congress：je_nesnd_congress；nesnd_org_flow：nesnd_org_flow_monthly | 常驻，每月重算 | 删除 |
 | nesnd_$ORG$_parent_held_seat | 国家变量 | 起义国 | nesnd_org_flow：nesnd_org_flow_prune_members、nesnd_org_flow_record_uprising | 起义结束时删（nesnd_org_flow_finish_uprising） | 删除 |
 | nesnd_$ORG$_succession_close | 国家变量 | 起义国 | nesnd_org_flow：nesnd_org_flow_prune_members | 起义结束时删 | 删除 |
@@ -61,7 +61,7 @@
 | nesnd_$ORG$_cost_now | 全局变量 | — | nesnd_org_session：nesnd_org_open_lane | 本案办完时删（nesnd_org_clear_current_seat） | 删除 |
 | nesnd_$ORG$_decisions | 全局变量 | — | nesnd_org_session：nesnd_org_count_decision、nesnd_org_archive_decision、nesnd_org_open_sitting、nesnd_org_begin_voting | 每届开会、开始表决时归零 | 删除 |
 | nesnd_$ORG$_defeated_now | 全局变量 | — | nesnd_org_session：nesnd_org_open_lane | 本案办完时删（nesnd_org_clear_current_seat） | 删除 |
-| nesnd_$ORG$_display_clock | 国家变量（带期限） | 会场日志所属国 | nesnd_org_session：nesnd_org_set_deadline、nesnd_org_advance_after_item | 到期 | 删除 |
+| nesnd_$ORG$_display_clock | 国家变量（带期限） | 全体现任成员国（nesnd_$ORG$_members） | nesnd_org_session：nesnd_org_set_deadline、nesnd_org_advance_after_item | 到期自然消失，离会不删 | 删除 |
 | nesnd_$ORG$_foundation_due | 全局变量 | — | nesnd_org_session：nesnd_org_reset_session | 首届开会时删 | 删除 |
 | nesnd_$ORG$_general_pending | 全局变量名单 | — | nesnd_org_session：nesnd_org_list_pending | 办理或撤回时移出 | 退回（随案卷：nesnd_org_flow_withdraw_pending 发撤回回执） |
 | nesnd_$ORG$_harmed_last | 全局变量 | — | nesnd_org_session：nesnd_org_archive_current | 下一案归档前删（nesnd_org_clear_recent_seat）后覆盖 | 删除 |
@@ -230,9 +230,10 @@
 |---|---|---|---|---|---|
 | nesnd_congress_established | 全局变量 | — | history/countries/fra - france：COUNTRIES | 常驻 | 删除 |
 
-## 待实现（§17，尚未写进代码）
+## 待实现（解散与改组，尚未写进代码）
 
 | 键 | 种类 | 持有者 | 写入（文件：定义） | 平时何时清 | 解散时 |
 |---|---|---|---|---|---|
+| nesnd_$ORG$_dissolved | 全局变量 | — | nesnd_org_flow：nesnd_org_flow_dissolve | 解散时写，不带期限，此后常驻 | 保留（理由：会场日志结局读它；成立检查读它，防止解散后重新成立） |
 | nesnd_$ORG$_dissolve_pending | 全局变量 | — | nesnd_agenda_family_dissolution：nesnd_agenda_family_dissolution_enact | 常驻至解散 | 删除 |
 | nesnd_congress_rebloc | 国家变量 | 改组时原集团成员和会议成员 | nesnd_congress：nesnd_congress_on_dissolve | 同一效果第④步加回后删 | 删除 |

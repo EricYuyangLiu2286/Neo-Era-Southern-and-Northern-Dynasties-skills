@@ -6,8 +6,9 @@
 
 | 主题 | 做法（references/） | 查表（lookup/） |
 |---|---|---|
-| 国际组织、大陆会议、新增议题、组织的解散与改组 | [国际组织与大陆会议](../references/international-org.md)、[议题接口](../references/international-org-agenda.md) | [状态键表](../references/international-org-state.md) |
-| 国家集团（建立、解散、加入退出、授权点数、身份与原则） | [国际组织](../references/international-org.md) §17 | [engine-facts](../lookup/engine-facts.md) §国家集团 |
+| 国际组织、大陆会议、新增议题 | [国际组织与大陆会议](../references/international-org.md)、[议题接口](../references/international-org-agenda.md) | [状态键表](../references/international-org-state.md) |
+| 组织的解散与改组 | [解散与改组](../references/international-org-lifecycle.md) | [状态键表](../references/international-org-state.md) |
+| 国家集团（建立、解散、加入退出、授权点数、身份与原则） | [解散与改组](../references/international-org-lifecycle.md) §3 | [engine-facts](../lookup/engine-facts.md) §国家集团 |
 | 日志、事件、按钮、进度条 | [journal-state](../references/journal-state.md)、[journal-display](../references/journal-display.md)、[script-safety](../references/script-safety.md) | [journal-ui](../lookup/journal-ui.md)、[engine-syntax](../lookup/engine-syntax.md) |
 | 文化团结度日志（团结条 + 人口文化转化）：新建或修改时读 | [cohesion-journal](../references/cohesion-journal.md) | — |
 | 语法、作用域、覆盖原版 | [script-safety](../references/script-safety.md) | [engine-syntax](../lookup/engine-syntax.md)、[engine-facts](../lookup/engine-facts.md) |
