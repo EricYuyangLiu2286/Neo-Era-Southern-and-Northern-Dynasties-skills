@@ -50,6 +50,16 @@
 
 | 键 | 种类 | 持有者 | 写入（文件：定义） | 平时何时清 | 解散时 |
 |---|---|---|---|---|---|
+| nesnd_$ORG$_sitting_start_age | 全局变量 | — | nesnd_org_session_minutes：nesnd_org_begin_minutes | 开会时记会场日龄，休会即删 | 删除 |
+| nesnd_$ORG$_minutes | 全局变量名单 | — | nesnd_org_session_minutes：nesnd_org_copy_minute | 下一届开会时清空 | 删除 |
+| nesnd_$ORG$_kind_minutes_$LANE$ | 全局变量 | — | nesnd_org_session_minutes：nesnd_org_copy_minute | 每通道每届至多一项，下一届开会时清除 | 删除 |
+| nesnd_$ORG$_result_minutes_$LANE$ | 全局变量 | — | nesnd_org_session_minutes：nesnd_org_copy_minute | 每通道每届至多一项，下一届开会时清除 | 删除 |
+| nesnd_$ORG$_signature_minutes_$LANE$ | 全局变量 | — | nesnd_org_session_minutes：nesnd_org_copy_minute | 每通道每届至多一项，下一届开会时清除 | 删除 |
+| nesnd_$ORG$_proposer_minutes_$LANE$ | 全局变量 | — | nesnd_org_session_minutes：nesnd_org_copy_minute | 每通道每届至多一项，下一届开会时清除 | 删除 |
+| nesnd_$ORG$_target_minutes_$LANE$ | 全局变量 | — | nesnd_org_session_minutes：nesnd_org_copy_minute | 每通道每届至多一项，下一届开会时清除 | 删除 |
+| nesnd_$ORG$_state_minutes_$LANE$ | 全局变量 | — | nesnd_org_session_minutes：nesnd_org_copy_minute | 每通道每届至多一项，下一届开会时清除 | 删除 |
+| nesnd_$ORG$_years_minutes_$LANE$ | 全局变量 | — | nesnd_org_session_minutes：nesnd_org_copy_minute | 每通道每届至多一项，下一届开会时清除 | 删除 |
+| nesnd_$ORG$_migrants_minutes_$LANE$ | 全局变量 | — | nesnd_org_session_minutes：nesnd_org_copy_minute | 每通道每届至多一项，下一届开会时清除 | 删除 |
 | nesnd_$ORG$_$LANE$_pending | 全局变量名单 | — | nesnd_org_session：nesnd_org_return_to_lane | LANE 取四条通道；逾期退回时重排，办理或撤回时移出 | 退回（同下四行） |
 | nesnd_$ORG$_ai_review_month | 全局变量 | — | nesnd_org_session：nesnd_org_open_sitting | 常驻，每届开会覆盖 | 删除 |
 | nesnd_$ORG$_annual_clock | 全局变量（带期限） | — | nesnd_org_session：nesnd_org_advance_calendar | 到期；改会期间隔时删 | 删除 |
