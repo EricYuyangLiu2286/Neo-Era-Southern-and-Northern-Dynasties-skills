@@ -1,11 +1,13 @@
 """Read-only international-organization inventory and structural gates.
 
-Usage: python -B tools/check/international_org_check.py ROOT [--state-skeleton | --preview]
+Usage: python -B tools/check/international_org_check.py ROOT [--state-skeleton | --preview | --tooltip]
 ROOT is an unpacked mod tree, with common/, events/, gui/, localization/.
 Gate 14 compares persistent writes with references/international-org-state.md;
 --state-skeleton prints the extracted keys as that table's rows instead.
 Gate 15 finds same-chain write-then-read in previewed UI entries;
 --preview prints only that gate with its hints.
+Gate 16 finds condition-tooltip reads of scopes saved inside hidden_trigger;
+--tooltip prints only that gate with its hints.
 Writes Markdown to stdout only; exit 0 = all gates pass, 1 = findings,
 2 = invalid input. This checks structure, not engine execution or gameplay.
 """
@@ -20,6 +22,7 @@ import _international_org_boundaries as boundaries
 from _international_org_inventory import load
 import _international_org_state as state
 import _international_org_preview as preview
+import _international_org_tooltip as tooltip
 
 # Stable public interface schema. Topic membership comes from register, never
 # from a fixed topic count. Removing an entire dispatcher must also fail.
@@ -278,6 +281,9 @@ def run(root,state_table=state.TABLE):
     gates['预览读法']
     seen=preview.scan(root)
     for item in seen['issues']:issue('预览读法','',item)
+    gates['提示读法']
+    tips=tooltip.scan(root)
+    for item in tips['issues']:issue('提示读法','',item)
     # Four audit tables. Calls use exact tokens and parameter-expanded ORG.
     edges=Counter();refs=defaultdict(list)
     for d in inv.DEFS.values():
@@ -311,6 +317,9 @@ def run(root,state_table=state.TABLE):
     print(f"### 预览读法提示（不计入门槛）：{len(seen['hints'])}\n\n入口 {seen['entries']} 个。写入支配读取的保存作用域，以及只从仅执行的界面脚本走到的后读。\n")
     for item in seen['hints']: print('- '+item)
     print()
+    print(f"### 提示读法提示（不计入门槛）：{len(tips['hints'])}\n\n入口 {tips['entries']} 个。在 ?= 左边读 hidden_trigger 里保存的作用域：不报错，但条件提示里取值为假。\n")
+    for item in tips['hints']: print('- '+item)
+    print()
     count=sum(map(len,gates.values()))
     print(f'总计：{len(kinds)} 种议题，{len(routes)} 个分发器，{len(inv.DEFS)} 个定义；{len(gates)} 项门槛，{count} 处问题。')
     return int(bool(count))
@@ -322,6 +331,7 @@ def main():
     parser.add_argument('--state-skeleton',action='store_true',help='print extracted persistent keys as key-table rows and exit')
     parser.add_argument('--state-table',type=Path,default=state.TABLE,help='key table to compare (default: references/international-org-state.md)')
     parser.add_argument('--preview',action='store_true',help='run only gate 15 (preview reads) and print its issues and hints')
+    parser.add_argument('--tooltip',action='store_true',help='run only gate 16 (tooltip reads of hidden_trigger saves) and print its issues and hints')
     args=parser.parse_args()
     if hasattr(sys.stdout,'reconfigure'):sys.stdout.reconfigure(encoding='utf-8')
     try:
@@ -335,6 +345,13 @@ def main():
             print('\n## 提示（不计入门槛）\n')
             for item in seen['hints']:print('- '+item)
             return int(bool(seen['issues']))
+        if args.tooltip:
+            tips=tooltip.scan(args.root.resolve())
+            print(f"# 提示读法\n\nROOT: {args.root}\n\n入口 {tips['entries']} 个；问题 {len(tips['issues'])}，提示 {len(tips['hints'])}。\n\n## 问题\n")
+            for item in tips['issues']:print('- '+item)
+            print('\n## 提示（不计入门槛）\n')
+            for item in tips['hints']:print('- '+item)
+            return int(bool(tips['issues']))
         return run(args.root.resolve(),args.state_table)
     except (ValueError,KeyError,OSError,AssertionError) as exc:
         print(f'INPUT_OR_STRUCTURE_ERROR: {exc}',file=sys.stderr)

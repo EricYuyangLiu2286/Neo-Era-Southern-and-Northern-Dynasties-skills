@@ -60,7 +60,7 @@ league 需改公用层和议题效果／触发器 0 处。各文件全量换名�
 数值不收 ORG。组织评分与调用者放本组织数值文件。议题数值允许引用纯调校常量；基金、制裁、上次被拒的对象等状态先由 nesnd_org_bind_offer_history、nesnd_org_agenda_vote_context 和族触发器按 ORG 绑定。
 
 ## 13　检查
-技能根： `python -B tools/check/international_org_check.py "<MOD 根或导出的快照>"`。输出定义、层间调用、议题、分发四表。核对分发及实参、层间边界、窗口名单、组织名、固定国家、数值取值、单层写入、作用域和本地化；第 14 关把持久写入与[状态键表](international-org-state.md)逐键比对，加 --state-skeleton 只打印抽出的键。第 15 关「预览读法」从事件选项、scripted_buttons 的 effect、决议 when_taken 和以 ExecuteTooltip 调用的 scripted_gui effect 出发，找同链先写后读：变量后读一律算问题；保存作用域只在写入不支配读取（写在 if 分支或循环里、读在外面）时算问题，其余列为提示；set_variable 等的 value 不算；加 --preview 只跑这一关。全过退出 0。
+技能根： `python -B tools/check/international_org_check.py "<MOD 根或导出的快照>"`。输出定义、层间调用、议题、分发四表。核对分发及实参、层间边界、窗口名单、组织名、固定国家、数值取值、单层写入、作用域和本地化；第 14 关把持久写入与[状态键表](international-org-state.md)逐键比对，加 --state-skeleton 只打印抽出的键。第 15 关「预览读法」从事件选项、scripted_buttons 的 effect、决议 when_taken 和以 ExecuteTooltip 调用的 scripted_gui effect 出发，找同链先写后读：变量后读一律算问题；保存作用域只在写入不支配读取（写在 if 分支或循环里、读在外面）时算问题，其余列为提示；set_variable 等的 value 不算；加 --preview 只跑这一关。第 16 关「提示读法」从会生成条件提示的入口（scripted_gui 的 IsValidTooltip、scripted_button 和决议的 possible、事件选项的 trigger）出发，找在 hidden_trigger 里保存、在外面读取的作用域：不守护的读取算问题，?= 左边的列为提示；加 --tooltip 只跑这一关，写法见 engine-facts「界面预览会走效果」。全过退出 0。
 
 ## 14　引擎边界
 查 [engine-facts](../lookup/engine-facts.md)。名单先判存在，再以 name/value 比长度。期限用字面量或已定义数值，事件 duration 写字面天数。GUI 控件遵循本体嵌套，GetVarTimeRemaining 接收 .MakeScope，会场日志没有持有国，计时从主导国读。界面入口里同链先写、后读的变量写 `var:X ?= 值`（engine-facts「界面预览会走效果」）。临时名与保存名分开；旗标与数字不可直接比较。候选按议题取国家／战争／州。通知保留 cc_partner、cc_new_migrants、cc_result_yes、cc_result_no。

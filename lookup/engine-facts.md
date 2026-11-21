@@ -158,12 +158,29 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 Error: Failed to fetch variable for 'nesnd_congress_pending_lane' due to not being set
 ```
 
-- 保存作用域（save_scope_as 等）在预览中照常保存；写在被条件挡住的分支或循环里、读在外面时，后读才要 `?=` 或 `exists`。推断，待 T6 重跑；依据本体 `events/belle_epoque_events.txt` 第 1665–1676 行，选项先 save_scope_as，再无守护地进入该作用域。
-- scripted_trigger 里放在 hidden_trigger 中的 save_temporary_scope_as，生成条件提示时读不到：判定照常，提示里依赖它的那一支不显示。推断，待 T6 重跑。
+- 保存作用域（save_scope_as 等）在预览中照常保存；写在被条件挡住的分支或循环里、读在外面时，后读才要 `?=` 或 `exists`。依据本体 `events/belle_epoque_events.txt` 第 1665–1676 行，选项先 save_scope_as，再无守护地进入该作用域。T6 重跑中，丹麦「修改会期」、法国选票 .1、俄国签署请求 .8 打开后暂停 60 秒以上，错误计数都不涨（440、472、4483 不变），这些选项的效果链里都有先保存、后读取的作用域。这是间接证据：只说明这几个入口没有因此出错。
+- **条件提示不走 hidden_trigger。** 引擎生成条件列表（scripted_gui 的 IsValidTooltip、scripted_button 和决议的 possible、事件选项的 trigger）时不进入 hidden_trigger；实际判定（IsValid、选项能否点）照常进入。所以写在 hidden_trigger 里的 save_temporary_scope_as 在提示里没有值，外面读它就报错，悬停期间每帧都报。已证实：T6 重跑中法国为丹麦递交集体防御，确认页 7 秒内 3,630 条，按钮照样可点、议案照常通过，第一条：
+
+  ```
+  Error: Event target link 'scope' returned an unset scope
+    Script location: common/scripted_triggers/nesnd_agenda_collective_defence.txt:6
+  common/scripted_guis/nesnd_congress_window.txt:89
+  common/scripted_triggers/nesnd_congress_window.txt:133
+  common/scripted_triggers/nesnd_congress_window.txt:18
+  common/scripted_triggers/nesnd_org_session.txt:114
+  common/scripted_triggers/nesnd_org_registry.txt:83
+  common/scripted_triggers/nesnd_agenda_collective_defence.txt:11
+  ```
+
+  写法：保存放在 hidden_trigger 外，写在同一触发器最前面（有存在性检查守着的，紧接在检查之后），hidden_trigger 里只留 is_country_alive、exists 之类的判断。保存本身不产生提示行。本体在显示条件列表的 possible 里直接保存：`common/treaty_articles/02_guarantee_independence.txt` 第 42–45 行（含只装一句保存的作用域切换）；`common/scripted_buttons/04_russia_buttons.txt` 第 58–61 行（custom_tooltip 里保存，外面再读）。结构检查第 16 关查这一条。
 - 本体守护实例（都在事件选项里）：`var:X ?= 值` `events/balkans_events/00_ip3_hungary_events.txt` 第 2298 行；`scope:X ?= 值` `events/agitators_events/garibaldi_events.txt` 第 966–967 行；`scope:X ?= { 效果 }` `events/1848.txt` 第 448 行；`has_variable` `events/agitators_events/algeria_events.txt` 第 986 行；`exists = scope:X` `events/agitators_events/dreyfus_events.txt` 第 559 行。
 - 结构检查第 15 关按这一条查国际组织的入口（`tools/check/README.md`）。
 
 **context = none 的日志没有持有国。** 会场日志 je_nesnd_congress 这类全局日志，日志作用域里的 `owner` 为空，`owner = { set_variable … }` 什么也不写（T6 存档里没有一个国家带 display_clock，debug.log 报它设置但从未使用）。界面上 `JournalEntry.GetCountry` 取不到国家，`GetVarTimeRemaining` 得 0，日期显示成当天。要按国家显示计时，变量写在国家上，界面从一个确定的国家读，例如主导国 `GetGlobalVariable(…chair).GetCountry.MakeScope`。结束这种日志见上文 conclude_journal_entry。
+
+**无方向条约没有 source_country、target_country。** 同盟（alliance）、共同防御（defensive_pact）这类条款没有方向，读 `source_country`、`target_country` 报 `Can only get source_country of directed articles. defensive_pact is not directed`（T6 重跑，波兰保证案条件提示，全部出自窗口的条件悬停）。条件提示会对条约的每一款逐行求值，即使前一行 `has_type` 已不成立，所以只在有方向的条款上读两端：`trigger_if = { limit = { is_directed = yes } source_country = … }`，本体 `common/treaty_articles/31_ship_transfer.txt` 第 288–292 行。判断一国是否为某条约的一方用条约作用域的 `binds = <国家>`（docs/triggers.log「binds」）；无方向条约的双方取条约的 `first_country`、`second_country`（docs/event_targets.log 第 7–23 行）。
+
+**自定义本地化看不到事件的保存作用域。** `X.GetCustom('键')` 以 X 为根另建求值环境，自定义本地化里的 `scope:名字` 都没有值，选不到依赖它的那一行，落到兜底。T6 重跑：选票 .1、签署请求 .8、对象国结果 .7 用 `SCOPE.GetRootScope.GetCountry.GetCustom(…)` 按 `scope:congress_kind` 选文字，全部显示通用兜底；收件回执 .4 和会场「最近结果」的议案名经 `GetPlayer.GetCustom(…)` 读本案编号，显示「这项议案」。同一事件里 `[SCOPE.sCountry('…').GetName]`、窗口里 `[SCOPE.GetValue('congress_requested_years')]` 都正常。本体的写法：要用保存的对象，把它当 GetCustom 的接收者，如 `localization/english/brazil_2_l_english.yml` 第 16 行的 `SCOPE.sCountry('britain_scope').GetCustom('royal_navy_loc')`，自定义本地化 `common/customizable_localization/bp1_custom_loc.txt` 只判断根国家本身；要读保存的值，在本地化里直接用 `SCOPE.sX('名字')`、`SCOPE.GetValue('名字')`，可能未保存时先 `SelectLocalization(SCOPE.sState('…').IsValid, …)`（`localization/english/caucasus_l_english.yml` 第 75 行）。大陆会议按这一条把事件文书改为直接读本案槽位、按议题名取别名键（F9），显示待实机。
 
 ## 国家集团〔效果说明出自 `docs/effects.log`（1.15.0 导出，1.15.2 未重导出）；defines、身份与原则 1.15.2 本体已核，2026-11-21〕
 
