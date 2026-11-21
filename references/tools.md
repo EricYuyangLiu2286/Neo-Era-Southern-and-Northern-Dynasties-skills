@@ -9,6 +9,7 @@
 | 想做什么 | 工具 | 一句话用法 | 细则 |
 |---|---|---|---|
 | 核对国际组织架构与议题登记 | `international_org_check.py` | 传入 MOD 根或导出的快照目录，输出四张清单、门槛和定位 | [tools/check](../tools/check/README.md) |
+| 登记改了以后重生成组织的文书别名 | `international_org_doc_aliases.py` | `--org congress` 从事件文字登记写两语别名文件，`--check` 只核对 | [tools/check](../tools/check/README.md) |
 | 改完一批脚本后自查 | `script_xcheck.py`、`static_lints.py`、`toolkit_check.py` | 交叉检查作用域与变量；扫 BOM、结局 color、刷屏风险；Toolkit 诊断 | [tools/check](../tools/check/README.md) |
 | 交付前只看自己新增的问题 | `tiger_delta.py` | 改前备份与源目录各跑一次 Tiger，只列新增 | [tools/check](../tools/check/README.md) |
 | 找定义、查接口名和作用域 | `catalog.py find`、`docs_lookup.py` | 符号的真实路径行号；script_docs 里的 trigger/effect/modifier | [tools/lookup](../tools/lookup/README.md) |

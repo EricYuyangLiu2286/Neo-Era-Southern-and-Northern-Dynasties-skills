@@ -35,6 +35,7 @@ K=sanction 为原行，换 censure 为新行；除组织调整分，文件均为
 
 ## 8　文字与名单
 common/customizable_localization/nesnd_org_registry.txt 的九个 nesnd_org_agenda_<选择器>_text，均在兜底前加 `text = { trigger = { scope:congress_kind ?= flag:K } localization_key = 键 }`。
+登记补完后，在技能根运行 `python -B tools/check/international_org_doc_aliases.py "<副本>" --org congress` 重写两语别名文件 nesnd_congress_doc_l_<语言>.yml，再跑结构检查，第 17 关「文书别名与登记一致」须为 0。事件文书只读别名，不读登记（[国际组织](international-org.md) §16）。
 
 | 选择器 | sanction → censure |
 |---|---|

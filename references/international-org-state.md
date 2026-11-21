@@ -8,6 +8,7 @@
 - 解散时只用：删除、移除修正、结束日志、随日志结束、退回（写明用哪个现有通知）、保留（写理由）。执行顺序见[解散与改组](international-org-lifecycle.md)。
 - 新增状态必须同时加一行；写入方不止一个的全部列出。结构检查第 14 关逐键比对（缺行、多行、种类不符、写入不全、键的写法、解散用词）。
 - 重生成骨架：技能根运行 `python -B tools/check/international_org_check.py "<副本>" --state-skeleton`，按层打印前三栏，后三栏留空。
+- 判断一个键「只读不写」要全 MOD 搜写入，不能只搜会议文件。nesnd_poland_sanctions_claim 写在 common/scripted_effects/nesnd_poland_civil.txt 第 128 行（波兰秘密网络被揭发时），R6 只查了会议文件，把它误记为没有写入。
 
 ## 组织层（nesnd_org_core、nesnd_org_text_payload、组织政策与开局）
 

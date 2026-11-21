@@ -182,6 +182,8 @@ Error: Failed to fetch variable for 'nesnd_congress_pending_lane' due to not bei
 
 **自定义本地化看不到事件的保存作用域。** `X.GetCustom('键')` 以 X 为根另建求值环境，自定义本地化里的 `scope:名字` 都没有值，选不到依赖它的那一行，落到兜底。T6 重跑：选票 .1、签署请求 .8、对象国结果 .7 用 `SCOPE.GetRootScope.GetCountry.GetCustom(…)` 按 `scope:congress_kind` 选文字，全部显示通用兜底；收件回执 .4 和会场「最近结果」的议案名经 `GetPlayer.GetCustom(…)` 读本案编号，显示「这项议案」。同一事件里 `[SCOPE.sCountry('…').GetName]`、窗口里 `[SCOPE.GetValue('congress_requested_years')]` 都正常。本体的写法：要用保存的对象，把它当 GetCustom 的接收者，如 `localization/english/brazil_2_l_english.yml` 第 16 行的 `SCOPE.sCountry('britain_scope').GetCustom('royal_navy_loc')`，自定义本地化 `common/customizable_localization/bp1_custom_loc.txt` 只判断根国家本身；要读保存的值，在本地化里直接用 `SCOPE.sX('名字')`、`SCOPE.GetValue('名字')`，可能未保存时先 `SelectLocalization(SCOPE.sState('…').IsValid, …)`（`localization/english/caucasus_l_english.yml` 第 75 行）。大陆会议按这一条把事件文书改为直接读本案槽位、按议题名取别名键（F9），显示待实机。
 
+**save_scope_value_as 的 value 不收布尔变量。** value 按数值求，读一个存着 yes／no 的变量会报类型错，存下来的是数值，之后 `?= yes` 再报一次。T6 重跑原文：`Value of wrong type in 'common/scripted_effects/nesnd_org_ballot.txt:261'. Got value of type 'boolean'`，随后 `Left side and right side during comparison were of different types (left was 'value', right was 'boolean')`（events/nesnd_congress.txt:77）。要复制一个是非标志，按字面量存：`if = { limit = { $SIGNATURE$ ?= yes } save_scope_value_as = { name = X value = yes } } else = { save_scope_value_as = { name = X value = no } }`（大陆会议副本 nesnd_org_ballot.txt 第 264–268 行，F9）。用字面量 `value = yes` 保存、再经变量 `= yes` 比较的写法在同一轮没有报错。
+
 ## 国家集团〔效果说明出自 `docs/effects.log`（1.15.0 导出，1.15.2 未重导出）；defines、身份与原则 1.15.2 本体已核，2026-11-21〕
 
 | 事实 | 出处 |
