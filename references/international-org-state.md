@@ -1,7 +1,7 @@
 # 国际组织持久状态键表
 何时读：新增或删除组织状态、写组织的解散、核对某个键由谁写谁清。不必读：只改文字或数值。
 
-共 181 行（181 个键，同一键的变量与修正各占一行）：组织 15、调度 9、会期 81、表决 25、议题 11、发出物 22、界面 17、外部 1。依据大陆会议开发副本提交 c8225fb（F10；与 b80a9d9 相比：clock、annual_clock、before_last_week 从会场日志变量改为全局变量，display_clock 休会时清，uprisings、applications 加「只留存活国家」的写入）。
+共 184 行（184 个键，同一键的变量与修正各占一行）：组织 15、调度 9、会期 81、表决 25、议题 11、发出物 22、界面 20、外部 1。依据大陆会议开发副本提交 24bca3f（U1；与 c8225fb 相比：界面层加特殊议程的事务筛选 nesnd_cw_affair、事务名单 nesnd_cw_affair_topics 和会务类名单 nesnd_cw_group_4，nesnd_cw_begin_affair 写 step，catalogued 改由 nesnd_cw_open_catalogue 写）。
 
 收录：组织文件（[国际组织](international-org.md) §2、§12 所列各层及会议的事件、on_actions、日志、按钮、决议）写下的国家变量、全局变量、变量名单、全局变量名单、日志变量、修正（add_modifier 与日志的 modifiers_while_active）和组织建立的日志；以及组织文件以外写入名字含 congress 或 $ORG$ 的键。不收局部变量、临时名单和作用域。键照源码写；只在 congress 文件写死的键写 congress 原名。
 
@@ -209,18 +209,21 @@
 
 | 键 | 种类 | 持有者 | 写入（文件：定义） | 平时何时清 | 解散时 |
 |---|---|---|---|---|---|
+| nesnd_cw_affair | 国家变量 | 玩家国家 | nesnd_congress_window：nesnd_cw_begin_affair | 重置草稿时删（nesnd_cw_reset） | 删除 |
+| nesnd_cw_affair_topics | 变量名单 | 玩家国家 | nesnd_congress_window：nesnd_cw_group_topic | 重置草稿时清（nesnd_cw_reset） | 删除 |
 | nesnd_cw_candidates | 变量名单 | 玩家国家 | nesnd_congress_window：nesnd_cw_begin_draft | 重置草稿时清（nesnd_cw_reset） | 删除 |
-| nesnd_cw_catalogued | 国家变量 | 玩家国家 | nesnd_congress_window：nesnd_cw_begin_draft、nesnd_cw_start_aid_draft | 重置草稿时删（nesnd_cw_reset） | 删除 |
+| nesnd_cw_catalogued | 国家变量 | 玩家国家 | nesnd_congress_window：nesnd_cw_open_catalogue、nesnd_cw_start_aid_draft | 重置草稿时删（nesnd_cw_reset） | 删除 |
 | nesnd_cw_group_1 | 变量名单 | 玩家国家 | nesnd_congress_window：nesnd_cw_group_topic | 重置草稿时清（nesnd_cw_reset） | 删除 |
 | nesnd_cw_group_2 | 变量名单 | 玩家国家 | nesnd_congress_window：nesnd_cw_group_topic | 重置草稿时清（nesnd_cw_reset） | 删除 |
 | nesnd_cw_group_3 | 变量名单 | 玩家国家 | nesnd_congress_window：nesnd_cw_group_topic | 重置草稿时清（nesnd_cw_reset） | 删除 |
+| nesnd_cw_group_4 | 变量名单 | 玩家国家 | nesnd_congress_window：nesnd_cw_group_topic | 重置草稿时清（nesnd_cw_reset） | 删除 |
 | nesnd_cw_holder | 国家变量 | 玩家国家 | nesnd_congress_window：nesnd_cw_choose_exchange_state；scripted_guis/nesnd_congress_window：nesnd_cw_country | 重置草稿时删（nesnd_cw_reset） | 删除 |
 | nesnd_cw_kind | 国家变量 | 玩家国家 | nesnd_congress_window：nesnd_cw_start_aid_draft、nesnd_cw_set_named_kind；scripted_guis/nesnd_congress_window：nesnd_cw_offer、nesnd_cw_choose_topic | 重置草稿时删（nesnd_cw_reset） | 删除 |
 | nesnd_cw_opened_by_decision | 国家变量（带期限） | 玩家国家 | nesnd_congress_window：nesnd_cw_mark_opened_by_decision | 一天后到期；关窗或确认打开时删 | 删除 |
 | nesnd_cw_options_$TOPIC$ | 变量名单 | 玩家国家 | nesnd_congress_window：nesnd_cw_catalogue_kind | 重置草稿时清（nesnd_cw_clear_topic） | 删除 |
 | nesnd_cw_seen | 国家变量 | 玩家国家 | nesnd_congress_window：nesnd_cw_inspect | 下次查看时删 | 删除 |
 | nesnd_cw_state | 国家变量 | 玩家国家 | scripted_guis/nesnd_congress_window：nesnd_cw_state | 重置草稿时删（nesnd_cw_reset） | 删除 |
-| nesnd_cw_step | 国家变量 | 玩家国家 | nesnd_congress_window：nesnd_cw_begin_draft、nesnd_cw_preview、nesnd_cw_choose_exchange_state、nesnd_cw_start_aid_draft；scripted_guis/nesnd_congress_window：nesnd_cw_country、nesnd_cw_state、nesnd_cw_choose_topic | 重置草稿时删（nesnd_cw_reset） | 删除 |
+| nesnd_cw_step | 国家变量 | 玩家国家 | nesnd_congress_window：nesnd_cw_begin_draft、nesnd_cw_begin_affair、nesnd_cw_preview、nesnd_cw_choose_exchange_state、nesnd_cw_start_aid_draft；scripted_guis/nesnd_congress_window：nesnd_cw_country、nesnd_cw_state、nesnd_cw_choose_topic | 重置草稿时删（nesnd_cw_reset） | 删除 |
 | nesnd_cw_target | 国家变量 | 玩家国家 | nesnd_congress_window：nesnd_cw_choose_exchange_state；scripted_guis/nesnd_congress_window：nesnd_cw_country、nesnd_cw_war、nesnd_cw_choose_topic | 重置草稿时删（nesnd_cw_reset） | 删除 |
 | nesnd_cw_topics | 变量名单 | 玩家国家 | nesnd_congress_window：nesnd_cw_load_topics | 重置草稿时清（nesnd_cw_reset） | 删除 |
 | nesnd_cw_view | 国家变量 | 玩家国家 | nesnd_congress_window：nesnd_cw_inspect | 常驻，下次查看覆盖 | 删除 |

@@ -36,6 +36,8 @@ flow_settle_agenda 计票、记结果、执行、算关系、归档、发回执�
 | withdraw（flow） | 提案国，无其他参数或预存作用域 | 合规时撤下本国待议案、发回执 |
 | support（session） | NUMBER = 本届有效一般候选的登记号，无预存作用域 | 记录 support 和 support_session；过期或锁定时保持原状 |
 
+提案入口都在窗口里（scripted_guis/nesnd_congress_window.txt：按议题 nesnd_cw_choose_topic 第 200 行、特殊议程 nesnd_cw_affair_draft 第 277 行、训令 nesnd_cw_instructions 第 284 行），会场日志不挂议题按钮：je_nesnd_congress 没有 scripted_button 行，第 19 行的挂件gui/journal_entry_widgets/nesnd_congress_entry.gui 放「进入大会会场」（第 10–17 行）和状态行（第 32 行）。两个决议（decisions/nesnd_congress_voting.txt 第 4 行「给代表的训令」、第 14 行「进入大会会场」）的 is_shown 带 NOT nesnd_congress_show_member_journal（第 5、15 行；scripted_triggers/nesnd_congress.txt 第 32–35 行：成员且未交默认票），只给看不到会场日志的国家；接第二个组织时照此（副本 24bca3f）。
+
 ## 12　接入第二个组织
 league 需改公用层和议题效果／触发器 0 处。各文件全量换名，congress 换 league（含 je_ 和快照名），nesnd_cw_ 换 nesnd_league_window_。
 
