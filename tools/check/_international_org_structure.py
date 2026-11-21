@@ -162,7 +162,7 @@ def check(root):
             known.extend(t.value[5:] for t in (trigger.children if trigger else []) if t.key=='scope:congress_kind' and str(t.value).startswith('flag:'))
         if len(options)!=len(kinds)+1 or set(known)!=kinds or len(known)!=len(kinds) or options[-1].get('trigger') or not options[-1].scalar('localization_key').endswith('_fallback'):
             problems.append(f'{node.key}: expected all registered motions and an unconditional fallback')
-    expected={'nesnd_org_agenda_'+s+'_text' for s in ('economic_title','ballot','passed','rejected','proposer_veto','krakow_veto','target_receipt','signature_request','harmed')}
+    expected={'nesnd_org_agenda_'+s+'_text' for s in ('economic_title','ballot','passed','rejected','proposer_veto','krakow_veto','target_receipt','signature_request','harmed','ballot_terms','passed_terms','receipt_terms')}
     if outputs!=expected:problems.append(f'text registry missing or extra: {sorted(outputs^expected)}')
     problems.extend(ui_check(root,kinds))
     return problems

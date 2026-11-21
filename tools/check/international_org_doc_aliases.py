@@ -44,8 +44,8 @@ import sys
 
 LANGS = ('simp_chinese', 'english')
 SELECTORS = ('economic_title', 'ballot', 'passed', 'rejected', 'proposer_veto', 'krakow_veto',
-             'target_receipt', 'signature_request', 'harmed')
-TOOLTIP_SELECTORS = ('proposer_veto', 'krakow_veto')  # shown with custom_tooltip, so selected in an effect
+             'target_receipt', 'signature_request', 'harmed', 'ballot_terms', 'passed_terms', 'receipt_terms')
+TOOLTIP_SELECTORS = ('proposer_veto', 'krakow_veto', 'ballot_terms', 'passed_terms', 'receipt_terms')  # shown with custom_tooltip, so selected in an effect
 REGISTRY = 'common/customizable_localization/nesnd_org_registry.txt'
 CATALOGUE = 'common/scripted_effects/nesnd_org_text_payload.txt'
 ENTRY = re.compile(r'(?m)^ ([\w.]+):\d* *"(.*)"\s*$')
