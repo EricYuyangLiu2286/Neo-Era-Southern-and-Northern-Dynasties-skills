@@ -34,19 +34,19 @@ K=sanction 为原行，换 censure 为新行；除组织调整分，文件均为
 共 10 E、5 T、17 公用 V、1 组织 V。契约注释按签名补 K。普通案不改 ui_collect、kind_has、vote_context。
 
 ## 8　文字与名单
-common/customizable_localization/nesnd_org_registry.txt 的九个 nesnd_org_agenda_<选择器>_text，均在兜底前加 `text = { trigger = { scope:congress_kind ?= flag:K } localization_key = 键 }`。
-登记补完后，在技能根运行 `python -B tools/check/international_org_doc_aliases.py "<副本>" --org congress` 重写两语别名文件 nesnd_congress_doc_l_<语言>.yml，再跑结构检查，第 17 关「文书别名与登记一致」须为 0。事件文书只读别名，不读登记（[国际组织](international-org.md) §16）。
+common/customizable_localization/nesnd_org_registry.txt 的九个 nesnd_org_agenda_<选择器>_text，均在兜底前加 `text = { trigger = { scope:congress_kind ?= flag:K } localization_key = 键 }`。键写这种议题自己的键，不写共用句式。
+登记补完、槽位目录加了号（§9 演练表第一行）以后，在技能根运行 `python -B tools/check/international_org_doc_aliases.py "<副本>" --org congress`。它一次改三处：两语别名文件 nesnd_congress_doc_l_<语言>.yml、events/nesnd_congress.txt 各生成区里的选键行、common/scripted_effects/nesnd_congress_doc_select.txt。再跑结构检查，第 17 关「文书别名与登记一致」须为 0。事件脚本按槽位号选别名键，不读登记（[国际组织](international-org.md) §16）。
 
 | 选择器 | sanction → censure |
 |---|---|
 | economic_title | nesnd_congress_ballot_economic 共用 |
-| ballot、passed、target_receipt | 保留制裁的专有原文。谴责可分别指向 nesnd_congress_text_named_ballot、nesnd_congress_text_resolution、nesnd_congress.7.passed。 |
+| ballot、passed、target_receipt | 保留制裁的专有原文。谴责的 ballot、passed 指向自己的 nesnd_agenda_censure_ballot、nesnd_agenda_censure_passed，这两个键内联共用句式再接本题条款（§9 演练表）；target_receipt 指向 nesnd_congress.7.passed。 |
 | rejected | nesnd_congress.7.rejected 共用 |
 | proposer_veto、krakow_veto | nesnd_congress_target_veto_tt 共用 |
 | signature_request | nesnd_congress.8.d 共用 |
 | harmed | 制裁选 nesnd_congress.9.sanctions；谴责用 nesnd_congress_event_harmed_fallback，它会显示本案名称。受损方若另有独有后果，才另写。 |
 
-localization/{english,simp_chinese}/nesnd_congress_l_<语言>.yml 两边都写 nesnd_agenda_K 本名、_desc、_ballot、_passed、_category 五键。窗口和结构检查仍按这些名字找键，其中 _ballot、_passed、_category 可以只是共用键的别名。制裁另有 _recipient。按实际用途添 _terms、_button_desc、_considering_tt 等。提案／结果分别读 congress_target／congress_result_target。
+localization/{english,simp_chinese}/nesnd_congress_l_<语言>.yml 两边都写 nesnd_agenda_K 本名、_desc、_ballot、_passed、_category 五键。窗口和结构检查仍按这些名字找键，其中 _ballot、_passed 可以内联共用句式再接本题条款，_category 可以只是共用键的别名。制裁另有 _recipient。按实际用途添 _terms、_button_desc、_considering_tt 等。提案／结果分别读 congress_target／congress_result_target。
 窗口按 D(ui_catalogue) 排序：ui_category 0 隐藏、1 外交、2 经济、3 援助。有对象且沿用已有预览方式的普通议题，窗口、界面脚本、草稿和日志按钮额外改 0 处。目录开放的无对象议题须核对按议题起草、按对象国起草、预览与会场席位四条路径。按议题起草用 D(offer_shown) 重查时效，再直接预览。按对象国起草的显示和执行入口排除无对象案。传给 file 的本国占位只供接口使用。
 
 ## 9　两个实例
@@ -61,10 +61,10 @@ localization/{english,simp_chinese}/nesnd_congress_l_<语言>.yml 两边都写 n
 | 谴责的接线 | 展开结果及新作者须写的内容 |
 |---|---|
 | 稳定文字目录与名字 | 在现有 21 槽之后追加 TOPIC=censure、INDEX=22，将末槽检查改为 22。中英分别写 nesnd_agenda_censure 为「谴责」／“Censure”。这是演练编号，实际新增时取当时的下一个。 |
-| 选票及窗口 | ballot 选 nesnd_congress_text_named_ballot；本题 _ballot 转引它。_desc 写专有后果，例如作用对象、持续时间或修正。这个句式本身会读取 _desc，若 _desc 再转引 _ballot 就会循环。选票自动得到「法国提出『谴责』议案」及该后果。_category 引同类分类键。 |
-| 结果 | passed 选 nesnd_congress_text_resolution，_passed 转引它。_passed_terms 给出通过后的实际后果；与 _desc 的叙述时点、作用域和措辞都一致才转引同一键。自动得到「大会通过了『谴责』决议案」。 |
+| 选票及窗口 | ballot 选本题的 nesnd_agenda_censure_ballot，写成 `"$nesnd_congress_text_named_ballot$$nesnd_agenda_censure_desc$"`。_desc 写专有后果，例如作用对象、持续时间或修正；_desc 不能再转引 _ballot，否则循环。选票得到「法国提出『谴责』议案」及该后果。_category 引同类分类键。 |
+| 结果 | passed 选本题的 nesnd_agenda_censure_passed，写成 `"$nesnd_congress_text_resolution$$nesnd_agenda_censure_passed_terms$"`。_passed_terms 给出通过后的实际后果；与 _desc 的叙述时点、作用域和措辞都一致才转引同一键。得到「大会通过了『谴责』决议案」及该后果。 |
 | 收件与站队 | target_receipt 和 harmed 分别选 nesnd_congress.7.passed 和 nesnd_congress_event_harmed_fallback。二者自动带「谴责」。普通谴责的 side_taking=0，不产生站队通知；演练中用同一名词载荷展开已有通知也会显示「谴责」。 |
-| 合计 | 五个必备接口键保留。每种语言只有一份名字和议题独有的说明／后果需要撰写。无需为这项议题另写完整选票、通过、对象回执、受损方来函或站队通知。 |
+| 合计 | 五个必备接口键保留。每种语言要写的是一份名字、议题独有的说明／后果，以及选票和结果各一行内联。无需为这项议题另写完整选票、通过、对象回执、受损方来函或站队通知。 |
 
 **同族议题。** 四族文件为 nesnd_agenda_family_<族>。
 | 族、成员 | 参数与分工 |
@@ -77,7 +77,7 @@ localization/{english,simp_chinese}/nesnd_congress_l_<语言>.yml 两边都写 n
 **照军援增一成员 K。** E 留 A(register)，T 留 A(ai_recipient)、A(ui_state_terms)，V 写十六属性。军援 lane=4、importance=1、cost=nesnd_congress_aid_cost、dedupe=2、aid_ballot=1、ui_category=3，其余 0。登记照军援调用 aid 族叶：
 - E enact(JOURNAL=本措施的 je_nesnd_$ORG$_…、ORG)；candidates(AI、MOTION=K、ORG、SOLVENT)，军援 SOLVENT=yes、其余 no；settlement_text、ai_docket 传 MOTION；signature_context、note_opposition、after_result 无参。register、describe、ui_catalogue 仍按成员登记。
 - T can_file(ORG,TARGET)，still_valid(ORG,SELF_RULE,TARGET)；军援／民事取族 foreign_target，经济援助取自己的 revalidation_target；offer_shown(TARGET)，territory_at_peace 无参，ui_state_terms 走成员。T/D(vote_context) 的援助 OR 加 flag:K，调用族 bind_vote_context。
-- V 两种评分指向族 ai_offer、ai_adjust。补族头、# Leaves、九项选文和双语；需要新的持续措施时提供组织日志、修正及文字。援助的 ballot、passed、target_receipt 和 harmed 四个位置直接选相应的 nesnd_congress_text_aid_* 共用句式，只有本题 _terms 给出实际条款。
+- V 两种评分指向族 ai_offer、ai_adjust。补族头、# Leaves、九项选文和双语；需要新的持续措施时提供组织日志、修正及文字。援助的 ballot、passed、target_receipt 和 harmed 四个位置各选本题的键，写成 `$nesnd_congress_text_aid_<句式>_lead$[Localize('nesnd_agenda_K')]$nesnd_congress_text_aid_<句式>_tail$`，前三个再接 `\n$nesnd_agenda_K_terms$`；只有本题 _terms 给出实际条款。
 
 ## 10　数值放哪里
 调校见 V/nesnd_congress_tuning。议题 V 写属性、评分；D(vote_context) 绑状态。事件 duration 写字面天数。

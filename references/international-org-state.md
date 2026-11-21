@@ -1,20 +1,22 @@
 # 国际组织持久状态键表
 何时读：新增或删除组织状态、写组织的解散、核对某个键由谁写谁清。不必读：只改文字或数值。
 
-共 181 行（181 个键，同一键的变量与修正各占一行）：组织 15、调度 9、会期 81、表决 25、议题 11、发出物 22、界面 17、外部 1。依据大陆会议开发副本提交 b80a9d9（F8；与 026e4f1 相比只改了 display_clock 的持有者）。
+共 181 行（181 个键，同一键的变量与修正各占一行）：组织 15、调度 9、会期 81、表决 25、议题 11、发出物 22、界面 17、外部 1。依据大陆会议开发副本提交 c8225fb（F10；与 b80a9d9 相比：clock、annual_clock、before_last_week 从会场日志变量改为全局变量，display_clock 休会时清，uprisings、applications 加「只留存活国家」的写入）。
 
 收录：组织文件（[国际组织](international-org.md) §2、§12 所列各层及会议的事件、on_actions、日志、按钮、决议）写下的国家变量、全局变量、变量名单、全局变量名单、日志变量、修正（add_modifier 与日志的 modifiers_while_active）和组织建立的日志；以及组织文件以外写入名字含 congress 或 $ORG$ 的键。不收局部变量、临时名单和作用域。键照源码写；只在 congress 文件写死的键写 congress 原名。
 
 - 解散时只用：删除、移除修正、结束日志、随日志结束、退回（写明用哪个现有通知）、保留（写理由）。执行顺序见[解散与改组](international-org-lifecycle.md)。
 - 新增状态必须同时加一行；写入方不止一个的全部列出。结构检查第 14 关逐键比对（缺行、多行、种类不符、写入不全、键的写法、解散用词）。
 - 重生成骨架：技能根运行 `python -B tools/check/international_org_check.py "<副本>" --state-skeleton`，按层打印前三栏，后三栏留空。
+- 会场日志（context = none）上不放带期限的变量：不倒数（[engine-facts](../lookup/engine-facts.md)「会场日志上的限时变量不倒数」）。计时放全局变量或成员国，结构检查第 19 关查。旧存档留在会场日志上的 clock、annual_clock、before_last_week 由 nesnd_org_drop_venue_timers 在周脉冲里移除。
+- 装国家的名单要有清掉已灭亡国家的办法：已灭亡的国家连同自己的变量一起消失，不会自己移出。members 由 nesnd_org_flow_prune_members 每月清；uprisings、applications 用「只留存活国家」的重建（变量名单 nesnd_org_flow_keep_living_countries，全局名单 nesnd_org_keep_living_global_countries）；四条通道的待议名单每届选案时撤回无效案卷；relation_settled 随案卷清除，只查是否在名单里；side_yes、side_no 带期限，到期自清，逐项先查是否存活成员，不重建（重加会重新计时）；nesnd_cw_candidates 每次起草重建。
 - 判断一个键「只读不写」要全 MOD 搜写入，不能只搜会议文件。nesnd_poland_sanctions_claim 写在 common/scripted_effects/nesnd_poland_civil.txt 第 128 行（波兰秘密网络被揭发时），R6 只查了会议文件，把它误记为没有写入。
 
 ## 组织层（nesnd_org_core、nesnd_org_text_payload、组织政策与开局）
 
 | 键 | 种类 | 持有者 | 写入（文件：定义） | 平时何时清 | 解散时 |
 |---|---|---|---|---|---|
-| nesnd_$ORG$_applications | 全局变量名单 | — | nesnd_org_core：nesnd_org_register_application | 入会、移除成员或入会案未通过时移出 | 退回（nesnd_org_close_application；无现有通知） |
+| nesnd_$ORG$_applications | 全局变量名单 | — | nesnd_org_core：nesnd_org_register_application、nesnd_org_keep_living_global_countries | 入会、移除成员或入会案未通过时移出；每年复核申请前只留存活国家 | 退回（nesnd_org_close_application；无现有通知） |
 | nesnd_$ORG$_breaches | 国家变量 | 违约国 | nesnd_org_core：nesnd_org_record_breach、nesnd_org_close_breach | 每结束一项违约减一，归零删（nesnd_org_close_breach） | 删除 |
 | nesnd_$ORG$_chair | 全局变量 | — | nesnd_org_core：nesnd_org_fill_chair、nesnd_org_transfer_chair | 主导国失去资格时删后重选（nesnd_org_fill_chair） | 删除 |
 | nesnd_$ORG$_collection_month | 全局变量 | — | nesnd_org_core：nesnd_org_collect_dues | 常驻，每月收费覆盖 | 删除 |
@@ -41,7 +43,7 @@
 | nesnd_$ORG$_succession_paid | 国家变量 | 起义国 | nesnd_org_flow：nesnd_org_flow_prune_members | 起义结束时删 | 删除 |
 | nesnd_$ORG$_uprising_kind | 国家变量 | 起义国 | nesnd_org_flow：nesnd_org_flow_record_uprising | 起义结束时删 | 删除 |
 | nesnd_$ORG$_uprising_parent | 国家变量 | 起义国 | nesnd_org_flow：nesnd_org_flow_record_uprising | 起义结束时删 | 删除 |
-| nesnd_$ORG$_uprisings | 变量名单 | 起义所出的母国 | nesnd_org_flow：nesnd_org_flow_record_uprising | 起义结束时移出 | 删除 |
+| nesnd_$ORG$_uprisings | 变量名单 | 起义所出的母国 | nesnd_org_flow：nesnd_org_flow_record_uprising、nesnd_org_flow_keep_living_countries | 起义结束时移出；会场周脉冲和内战胜方处理末尾只留存活国家（起义国不经引擎内战回调就灭亡时，它自己移不出去） | 删除 |
 | nesnd_congress_venue | 全局变量 | — | journal_entries/nesnd_congress：je_nesnd_congress | 常驻 | 删除 |
 
 ## 会期层（nesnd_org_session）
@@ -50,19 +52,19 @@
 |---|---|---|---|---|---|
 | nesnd_$ORG$_$LANE$_pending | 全局变量名单 | — | nesnd_org_session：nesnd_org_return_to_lane | LANE 取四条通道；逾期退回时重排，办理或撤回时移出 | 退回（同下四行） |
 | nesnd_$ORG$_ai_review_month | 全局变量 | — | nesnd_org_session：nesnd_org_open_sitting | 常驻，每届开会覆盖 | 删除 |
-| nesnd_$ORG$_annual_clock | 日志变量（带期限） | 会场日志 | nesnd_org_session：nesnd_org_advance_calendar | 到期；改会期间隔时删 | 随日志结束 |
+| nesnd_$ORG$_annual_clock | 全局变量（带期限） | — | nesnd_org_session：nesnd_org_advance_calendar | 到期；改会期间隔时删 | 删除 |
 | nesnd_$ORG$_annual_year | 全局变量 | — | nesnd_org_session：nesnd_org_reset_session、nesnd_org_advance_calendar、nesnd_org_set_interval | 常驻 | 删除 |
 | nesnd_$ORG$_attacker_last | 全局变量 | — | nesnd_org_session：nesnd_org_archive_current | 下一案归档前删（nesnd_org_clear_recent_seat）后覆盖 | 删除 |
 | nesnd_$ORG$_attacker_now | 全局变量 | — | nesnd_org_session：nesnd_org_open_lane | 本案办完时删（nesnd_org_clear_current_seat） | 删除 |
-| nesnd_$ORG$_before_last_week | 日志变量（带期限） | 会场日志 | nesnd_org_session：nesnd_org_open_lane | 到期 | 随日志结束 |
+| nesnd_$ORG$_before_last_week | 全局变量（带期限） | — | nesnd_org_session：nesnd_org_open_lane | 本案截止前一周到期；休会时删（nesnd_org_recess） | 删除 |
 | nesnd_$ORG$_best_support | 国家变量 | 参加审议的 AI 成员国 | nesnd_org_session：nesnd_org_review_ai_candidate、nesnd_org_score_candidates | 每届选案时删（nesnd_org_select_general） | 删除 |
-| nesnd_$ORG$_clock | 日志变量（带期限） | 会场日志 | nesnd_org_session：nesnd_org_set_deadline、nesnd_org_advance_after_item | 到期 | 随日志结束 |
+| nesnd_$ORG$_clock | 全局变量（带期限） | — | nesnd_org_session：nesnd_org_set_deadline、nesnd_org_advance_after_item | 到期；休会时删（nesnd_org_recess） | 删除 |
 | nesnd_$ORG$_clock_serial | 全局变量 | — | nesnd_org_session：nesnd_org_reset_session、nesnd_org_set_deadline | 常驻 | 删除 |
 | nesnd_$ORG$_cost_last | 全局变量 | — | nesnd_org_session：nesnd_org_archive_current | 下一案归档前删（nesnd_org_clear_recent_seat）后覆盖 | 删除 |
 | nesnd_$ORG$_cost_now | 全局变量 | — | nesnd_org_session：nesnd_org_open_lane | 本案办完时删（nesnd_org_clear_current_seat） | 删除 |
 | nesnd_$ORG$_decisions | 全局变量 | — | nesnd_org_session：nesnd_org_count_decision、nesnd_org_archive_decision、nesnd_org_open_sitting、nesnd_org_begin_voting | 每届开会、开始表决时归零 | 删除 |
 | nesnd_$ORG$_defeated_now | 全局变量 | — | nesnd_org_session：nesnd_org_open_lane | 本案办完时删（nesnd_org_clear_current_seat） | 删除 |
-| nesnd_$ORG$_display_clock | 国家变量（带期限） | 全体现任成员国（nesnd_$ORG$_members） | nesnd_org_session：nesnd_org_set_deadline、nesnd_org_advance_after_item | 到期自然消失，离会不删 | 删除 |
+| nesnd_$ORG$_display_clock | 国家变量（带期限） | 全体现任成员国（nesnd_$ORG$_members） | nesnd_org_session：nesnd_org_set_deadline、nesnd_org_advance_after_item | 到期；休会时从全体成员删（nesnd_org_recess）；离会不删 | 删除 |
 | nesnd_$ORG$_foundation_due | 全局变量 | — | nesnd_org_session：nesnd_org_reset_session | 首届开会时删 | 删除 |
 | nesnd_$ORG$_general_pending | 全局变量名单 | — | nesnd_org_session：nesnd_org_list_pending | 办理或撤回时移出 | 退回（随案卷：nesnd_org_flow_withdraw_pending 发撤回回执） |
 | nesnd_$ORG$_harmed_last | 全局变量 | — | nesnd_org_session：nesnd_org_archive_current | 下一案归档前删（nesnd_org_clear_recent_seat）后覆盖 | 删除 |

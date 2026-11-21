@@ -8,8 +8,13 @@ Gate 15 finds same-chain write-then-read in previewed UI entries;
 --preview prints only that gate with its hints.
 Gate 16 finds condition-tooltip reads of scopes saved inside hidden_trigger;
 --tooltip prints only that gate with its hints.
-Gate 17 compares the document-text alias files with the event-text registry
-(tools/check/international_org_doc_aliases.py writes them).
+Gate 17 compares the document-text alias files, the generated regions of the
+event file and the generated selection effects with the event-text registry
+and the slot catalogue (tools/check/international_org_doc_aliases.py writes them).
+Gate 18 finds localization keys reached through a nested lookup (Localize,
+SelectLocalization key arguments, Localize(Concatenate(...)), GetCustom) that
+read SCOPE.
+Gate 19 finds timed variables set on the venue journal entry.
 Writes Markdown to stdout only; exit 0 = all gates pass, 1 = findings,
 2 = invalid input. This checks structure, not engine execution or gameplay.
 """
@@ -26,6 +31,8 @@ import _international_org_state as state
 import _international_org_preview as preview
 import _international_org_tooltip as tooltip
 import international_org_doc_aliases as doc_aliases
+import _international_org_nested_loc as nested_loc
+import _international_org_venue_timers as venue_timers
 
 # Stable public interface schema. Topic membership comes from register, never
 # from a fixed topic count. Removing an entire dispatcher must also fail.
@@ -289,6 +296,12 @@ def run(root,state_table=state.TABLE):
     for item in tips['issues']:issue('提示读法','',item)
     gates['文书别名与登记一致']
     for item in doc_aliases.compare(root,'congress',kinds):issue('文书别名与登记一致','',item)
+    gates['嵌套取键不读 SCOPE']
+    nested=nested_loc.scan(root,kinds)
+    for item in nested['issues']:issue('嵌套取键不读 SCOPE','',item)
+    gates['会场日志不放限时变量']
+    timers=venue_timers.scan(root)
+    for item in timers['issues']:issue('会场日志不放限时变量','',item)
     # Four audit tables. Calls use exact tokens and parameter-expanded ORG.
     edges=Counter();refs=defaultdict(list)
     for d in inv.DEFS.values():
@@ -325,6 +338,7 @@ def run(root,state_table=state.TABLE):
     print(f"### 提示读法提示（不计入门槛）：{len(tips['hints'])}\n\n入口 {tips['entries']} 个。在 ?= 左边读 hidden_trigger 里保存的作用域：不报错，但条件提示里取值为假。\n")
     for item in tips['hints']: print('- '+item)
     print()
+    print(f"第 18 关查了 {nested['sites']} 处嵌套取键、{nested['keys']} 个被取的键；第 19 关查了 {timers['files']} 个组织文件。\n")
     count=sum(map(len,gates.values()))
     print(f'总计：{len(kinds)} 种议题，{len(routes)} 个分发器，{len(inv.DEFS)} 个定义；{len(gates)} 项门槛，{count} 处问题。')
     return int(bool(count))

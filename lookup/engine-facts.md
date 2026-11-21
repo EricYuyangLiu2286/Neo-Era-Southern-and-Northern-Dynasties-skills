@@ -146,7 +146,7 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 | 接口 | 引擎的表现 | 我们的改法 |
 |---|---|---|
 | 名单长度 | 空名单可以不存在。直接求长度报 `global_variable_list_size trigger [ Could not find list from read name flag nesnd_congress_urgent_pending ]`（run8-F5-T5/短局/error.1.log 第 313 行，run9-F6/分类.json 的留存记录中为 0）。 | 求长度前先查名单存在。判断空或未满时要允许名单不存在，有项时先要求存在。全局名单这一改法已在 F6 首轮实机证实。 |
-| 日志条目的限时变量 | `GetVarTimeRemaining` 读取会场日志的 30 天时钟，3 月 10 日显示 4 月 9 日，3 月 17 日显示 4 月 16 日。两次读数都是 30 天。见 run9-F6/05a-开会.jpg、05b-审议暂停前.jpg。 | 读国家变量要经 .MakeScope。`.GetJournalEntry.GetCountry.MakeScope` 只适用于有持有国的日志（按国家开的日志，持有国就是开日志的国家）；会场日志 context = none，没有持有国，写到「日志所属国」的改法 T6 已证伪。现改为设时钟时把同期限的显示变量写到全体现任成员国，窗口从主导国 `GetGlobalVariable(…chair).GetCountry.MakeScope` 读；主导国没有计时就显示不带日期的阶段行。F8 改法，待 T6 重跑。 |
+| 会场日志上的限时变量不倒数 | 在 context = none 的日志上用 days／weeks／years 设的变量，tick 一直不变。T7 存档（run12-T7稳定性/解档）：会场日志的 nesnd_congress_clock 在 1836.7.4 和 1836.12.31 都是 60（相隔 180 天，clock_serial 未变）；annual_clock 各档都是 365；before_last_week 各档都是 53。同一时刻全局 nesnd_congress_deadline 和成员国的 display_clock 在倒数（1837.1.2：会场钟 30，另两处 29）。F6 的读数（`GetVarTimeRemaining` 3 月 10 日显示 4 月 9 日，3 月 17 日显示 4 月 16 日，两次都读到 30 天；run9-F6/05a-开会.jpg、05b-审议暂停前.jpg）就是这个原因。有持有国的日志上的限时变量会不会倒数：T7 各档没有样本。 | 会场日志上不放限时变量。计时用带期限的全局变量（本体 `set_global_variable = { name = … years = 10 }`，`common/decisions/india_decisions.txt` 第 42 行；T7 中全局 deadline 正常倒数）或写在成员国上。窗口读国家变量要经 .MakeScope，从主导国 `GetGlobalVariable(…chair).GetCountry.MakeScope` 读；主导国没有计时就显示不带日期的阶段行。结构检查第 19 关查。 |
 | 临时和已保存的作用域同名 | `Trying to add the temporary target 'agenda_record' which has the same name as a permanent target`（run9-F6/error.1.log 第 1 行）。表决事件显示期间重复求值会重复报错。 | 给临时绑定独立的名字，或由调用处直接传入要读的记录。按实际调用者检查每个读点。改法待实机证实。 |
 | 对象相等比较 | `Left side and right side during comparison were of different types (left was 'country', right was 'journal_entry')`（run9-F6/error.log 第 390–397 行）。 | 在默认议案分支写名义提案标记。需要比较可能由国家或日志持有的两项记录时，比较唯一登记号。改法待实机证实。 |
 
@@ -176,11 +176,25 @@ Error: Failed to fetch variable for 'nesnd_congress_pending_lane' due to not bei
 - 本体守护实例（都在事件选项里）：`var:X ?= 值` `events/balkans_events/00_ip3_hungary_events.txt` 第 2298 行；`scope:X ?= 值` `events/agitators_events/garibaldi_events.txt` 第 966–967 行；`scope:X ?= { 效果 }` `events/1848.txt` 第 448 行；`has_variable` `events/agitators_events/algeria_events.txt` 第 986 行；`exists = scope:X` `events/agitators_events/dreyfus_events.txt` 第 559 行。
 - 结构检查第 15 关按这一条查国际组织的入口（`tools/check/README.md`）。
 
-**context = none 的日志没有持有国。** 会场日志 je_nesnd_congress 这类全局日志，日志作用域里的 `owner` 为空，`owner = { set_variable … }` 什么也不写（T6 存档里没有一个国家带 display_clock，debug.log 报它设置但从未使用）。界面上 `JournalEntry.GetCountry` 取不到国家，`GetVarTimeRemaining` 得 0，日期显示成当天。要按国家显示计时，变量写在国家上，界面从一个确定的国家读，例如主导国 `GetGlobalVariable(…chair).GetCountry.MakeScope`。结束这种日志见上文 conclude_journal_entry。
+**context = none 的日志没有持有国。** 会场日志 je_nesnd_congress 这类全局日志，日志作用域里的 `owner` 为空，`owner = { set_variable … }` 什么也不写（T6 存档里没有一个国家带 display_clock，debug.log 报它设置但从未使用）。界面上 `JournalEntry.GetCountry` 取不到国家，`GetVarTimeRemaining` 得 0，日期显示成当天。要按国家显示计时，变量写在国家上，界面从一个确定的国家读，例如主导国 `GetGlobalVariable(…chair).GetCountry.MakeScope`。这种日志自己身上带期限的变量也不倒数（上表「会场日志上的限时变量不倒数」）。结束这种日志见上文 conclude_journal_entry。
 
 **无方向条约没有 source_country、target_country。** 同盟（alliance）、共同防御（defensive_pact）这类条款没有方向，读 `source_country`、`target_country` 报 `Can only get source_country of directed articles. defensive_pact is not directed`（T6 重跑，波兰保证案条件提示，全部出自窗口的条件悬停）。条件提示会对条约的每一款逐行求值，即使前一行 `has_type` 已不成立，所以只在有方向的条款上读两端：`trigger_if = { limit = { is_directed = yes } source_country = … }`，本体 `common/treaty_articles/31_ship_transfer.txt` 第 288–292 行。判断一国是否为某条约的一方用条约作用域的 `binds = <国家>`（docs/triggers.log「binds」）；无方向条约的双方取条约的 `first_country`、`second_country`（docs/event_targets.log 第 7–23 行）。
 
-**自定义本地化看不到事件的保存作用域。** `X.GetCustom('键')` 以 X 为根另建求值环境，自定义本地化里的 `scope:名字` 都没有值，选不到依赖它的那一行，落到兜底。T6 重跑：选票 .1、签署请求 .8、对象国结果 .7 用 `SCOPE.GetRootScope.GetCountry.GetCustom(…)` 按 `scope:congress_kind` 选文字，全部显示通用兜底；收件回执 .4 和会场「最近结果」的议案名经 `GetPlayer.GetCustom(…)` 读本案编号，显示「这项议案」。同一事件里 `[SCOPE.sCountry('…').GetName]`、窗口里 `[SCOPE.GetValue('congress_requested_years')]` 都正常。本体的写法：要用保存的对象，把它当 GetCustom 的接收者，如 `localization/english/brazil_2_l_english.yml` 第 16 行的 `SCOPE.sCountry('britain_scope').GetCustom('royal_navy_loc')`，自定义本地化 `common/customizable_localization/bp1_custom_loc.txt` 只判断根国家本身；要读保存的值，在本地化里直接用 `SCOPE.sX('名字')`、`SCOPE.GetValue('名字')`，可能未保存时先 `SelectLocalization(SCOPE.sState('…').IsValid, …)`（`localization/english/caucasus_l_english.yml` 第 75 行）。大陆会议按这一条把事件文书改为直接读本案槽位、按议题名取别名键（F9），显示待实机。
+**嵌套取到的键看不到 SCOPE。**〔T7 run12，2026-11-21〕顶层键（事件 title／desc／option name、custom_tooltip 的键、界面 text 属性）和用 `$键$` 内联进来的文字能读 `SCOPE`。经 `Localize('键')`、`SelectLocalization(条件,'键1','键2')` 的键名参数、`Localize(Concatenate(…))` 拼出的键、`X.GetCustom('名')` 选中的键取到的那一层另建求值环境，`SCOPE` 为空：读它就报错，这段文字是空的。T7 中每次显示报一组三条（13 次选票 39 条；军援确认页每帧一组，暂停中 27,561 条）。外层的 SelectLocalization 不报错，进到被取的键里第一处读 SCOPE 才报：
+
+```
+Promote 'SCOPE' returned nullptr, in 'nesnd_congress_text_kind('nesnd_congress_','congress_venue','congress_motion_index').IsSet'
+FetchData failed for 'SelectLocalization(nesnd_congress_text_kind(…).IsSet,'nesnd_congress_doc_ballot','nesnd_congress_event_ballot_fallback')'
+Data error in loc string 'nesnd_congress_doc_ballot_bound'
+```
+
+截图 run12-T7稳定性/截图/界面/选票.1_100%.png：.1 正文只剩关系警告，文书那一段空白。同一轮「待议名单_100%.png」里，经 SelectLocalization 取到的键读列表项的 `Scope`（界面数据上下文），再 `Localize(Concatenate('nesnd_agenda_', 旗标名))` 取静态名字，都正常显示：丢的只是 SCOPE。
+
+- 规则：读 SCOPE 或保存作用域的文字只作顶层键，或经 `$键$` 内联进顶层键。Localize、SelectLocalization 的键名参数、Localize(Concatenate(…))、GetCustom 只取不读 SCOPE 的键：静态名字，以及读 GetPlayer、全局变量、GetStaticModifier、界面数据上下文的键。结构检查第 18 关查。
+- 在同一层用条件守护、直接写表达式：本体 `localization/english/caucasus_l_english.yml` 第 60 行 `SelectLocalization(SCOPE.sCountry('russia_scope').IsValid, SCOPE.sCountry('russia_scope').GetName, 'RUS')`。同一行里被 SelectLocalization 选中的几个键（je_caucasian_war_reason_russia 等）都不读 SCOPE。
+- 按条件换整段文字，在事件脚本里选键：`first_valid = { triggered_desc = { trigger = { … } desc = 键 } … }`，选中的键是顶层键。desc 列表里 first_valid 可以和别的项并列：本体 `events/oscar_wilde.txt` 第 8–21 行。本体没有 triggered_desc 里再嵌块、first_valid 里再嵌 first_valid 的写法。大陆会议的事件文书按本案槽位号这样选（[国际组织](../references/international-org.md) §16）。
+- GetCustom 的情形（T6 重跑）：`X.GetCustom('名')` 以 X 为根，自定义本地化触发器里的 `scope:名字` 都没有值，选不到依赖它的那一行，落到兜底；选票 .1、.8、.7 当时全部显示通用兜底。要用保存的对象，把它当接收者：`localization/english/brazil_2_l_english.yml` 第 16 行 `SCOPE.sCountry('britain_scope').GetCustom('royal_navy_loc')`，自定义本地化 `common/customizable_localization/bp1_custom_loc.txt` 只判断根国家本身。
+- 本体里经 SelectLocalization 取到、又读 SCOPE 的键只见 `localization/english/events_l_english.yml` 第 397–398 行（远征通知），在通知里是否有效未知，不作依据。F9 曾把事件文书改成在本地化里读槽位、再 Localize 别名键，正是这种嵌套，T7 证实全部取不到。
 
 **save_scope_value_as 的 value 不收布尔变量。** value 按数值求，读一个存着 yes／no 的变量会报类型错，存下来的是数值，之后 `?= yes` 再报一次。T6 重跑原文：`Value of wrong type in 'common/scripted_effects/nesnd_org_ballot.txt:261'. Got value of type 'boolean'`，随后 `Left side and right side during comparison were of different types (left was 'value', right was 'boolean')`（events/nesnd_congress.txt:77）。要复制一个是非标志，按字面量存：`if = { limit = { $SIGNATURE$ ?= yes } save_scope_value_as = { name = X value = yes } } else = { save_scope_value_as = { name = X value = no } }`（大陆会议副本 nesnd_org_ballot.txt 第 264–268 行，F9）。用字面量 `value = yes` 保存、再经变量 `= yes` 比较的写法在同一轮没有报错。
 

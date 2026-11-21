@@ -49,7 +49,7 @@ league 需改公用层和议题效果／触发器 0 处。各文件全量换名�
 | common/diplomatic_actions、diplomatic_plays、war_goal_types 中的 nesnd_congress | nesnd_league_apply、dp_nesnd_league_challenge、wg_nesnd_league_challenge。 |
 | common/scripted_effects、scripted_triggers、script_values、scripted_guis、customizable_localization 的 nesnd_congress_window；common/scripted_buttons/nesnd_congress、decisions/nesnd_congress_voting | 新建 league 的显示、草稿、界面命令、日志按钮和打开窗口决议。 |
 | gui/nesnd_congress_window.gui、gui/journal_entry_widgets/nesnd_congress_entry.gui、gui/scripted_widgets/nesnd_congress_window.txt；data_binding/nesnd_cw_display.txt | 注册新窗口及日志控件。data_binding/nesnd_league_window_display.txt 的宏名例如 nesnd_league_window_display_kind_now(Prefix)，GUI 调它时实参为 'nesnd_league_'（变量前缀）。 |
-| common/customizable_localization/nesnd_org_registry；localization/{english,simp_chinese}/ 的 nesnd_congress、nesnd_congress_window、nesnd_congress_doc 语言文件 | 另建 common/customizable_localization/nesnd_league_event_text.txt，九个 nesnd_league_agenda_<选择器>_text（后缀见 §8），行按 scope:league_kind 写。它只是对照来源，游戏里不调用。运行 `tools/check/international_org_doc_aliases.py "<根>" --org league --registry common/customizable_localization/nesnd_league_event_text.txt` 生成 nesnd_league_doc_l_<语言>.yml；nesnd_league 语言文件照下节的例子写九个 nesnd_league_event_<选择器> 及其 _bound、doc 键，事件 desc 引用前者。另提供本组织的名称片段，见下节；槽位宏 nesnd_congress_text_kind 以前缀为参数，传 'nesnd_league_' 即可。双语提示从全 localization 取原键，含 nesnd_ui_*；共用议题名可复用。 |
+| common/customizable_localization/nesnd_org_registry；common/scripted_effects/nesnd_congress_doc_select；localization/{english,simp_chinese}/ 的 nesnd_congress、nesnd_congress_window、nesnd_congress_doc 语言文件 | 另建 common/customizable_localization/nesnd_league_event_text.txt，九个 nesnd_league_agenda_<选择器>_text（后缀见 §8），行按 scope:league_kind 写，每行指向这种议题自己的键。它只是对照来源，游戏里不调用。事件 nesnd_league.{1,2,7,8,9} 照 §16 的例子放生成区标记和兜底行，.2 的两处否决提示调用 nesnd_league_doc_select_{proposer_veto,krakow_veto}。运行 `tools/check/international_org_doc_aliases.py "<根>" --org league --registry common/customizable_localization/nesnd_league_event_text.txt`，一次写三处：别名文件 nesnd_league_doc_l_<语言>.yml、事件生成区、选键效果文件 nesnd_league_doc_select.txt。另提供本组织的名称片段，见 §16；槽位宏 nesnd_congress_text_kind 以前缀为参数，传 'nesnd_league_' 即可。双语提示从全 localization 取原键，含 nesnd_ui_*；共用议题名可复用。 |
 
 花括号逐项展开。
 
@@ -60,10 +60,10 @@ league 需改公用层和议题效果／触发器 0 处。各文件全量换名�
 数值不收 ORG。组织评分与调用者放本组织数值文件。议题数值允许引用纯调校常量；基金、制裁、上次被拒的对象等状态先由 nesnd_org_bind_offer_history、nesnd_org_agenda_vote_context 和族触发器按 ORG 绑定。
 
 ## 13　检查
-技能根： `python -B tools/check/international_org_check.py "<MOD 根或导出的快照>"`。输出定义、层间调用、议题、分发四表。核对分发及实参、层间边界、窗口名单、组织名、固定国家、数值取值、单层写入、作用域和本地化；第 14 关把持久写入与[状态键表](international-org-state.md)逐键比对，加 --state-skeleton 只打印抽出的键。第 15 关「预览读法」从事件选项、scripted_buttons 的 effect、决议 when_taken 和以 ExecuteTooltip 调用的 scripted_gui effect 出发，找同链先写后读：变量后读一律算问题；保存作用域只在写入不支配读取（写在 if 分支或循环里、读在外面）时算问题，其余列为提示；set_variable 等的 value 不算；加 --preview 只跑这一关。第 16 关「提示读法」从会生成条件提示的入口（scripted_gui 的 IsValidTooltip、scripted_button 和决议的 possible、事件选项的 trigger）出发，找在 hidden_trigger 里保存、在外面读取的作用域：不守护的读取算问题，?= 左边的列为提示；加 --tooltip 只跑这一关，写法见 engine-facts「界面预览会走效果」。第 17 关「文书别名与登记一致」核对 nesnd_congress_doc_l_<语言>.yml：文件存在、每语键数为选择器数乘议题数、每键指向登记同一行、两语键集相同；不一致就用 tools/check/international_org_doc_aliases.py 重生成（§16）。全过退出 0。
+技能根： `python -B tools/check/international_org_check.py "<MOD 根或导出的快照>"`。输出定义、层间调用、议题、分发四表。核对分发及实参、层间边界、窗口名单、组织名、固定国家、数值取值、单层写入、作用域和本地化；第 14 关把持久写入与[状态键表](international-org-state.md)逐键比对，加 --state-skeleton 只打印抽出的键。第 15 关「预览读法」从事件选项、scripted_buttons 的 effect、决议 when_taken 和以 ExecuteTooltip 调用的 scripted_gui effect 出发，找同链先写后读：变量后读一律算问题；保存作用域只在写入不支配读取（写在 if 分支或循环里、读在外面）时算问题，其余列为提示；set_variable 等的 value 不算；加 --preview 只跑这一关。第 16 关「提示读法」从会生成条件提示的入口（scripted_gui 的 IsValidTooltip、scripted_button 和决议的 possible、事件选项的 trigger）出发，找在 hidden_trigger 里保存、在外面读取的作用域：不守护的读取算问题，?= 左边的列为提示；加 --tooltip 只跑这一关，写法见 engine-facts「界面预览会走效果」。第 17 关「文书别名与登记一致」核对三处生成内容：nesnd_congress_doc_l_<语言>.yml（文件存在、每语键数为选择器数乘议题数、每键指向登记同一行、两语键集相同）、events/nesnd_congress.txt 的生成区（每个事件选择器一区，行与登记和槽位目录一致、按槽位号排列）、nesnd_congress_doc_select.txt（与生成结果一致，事件里有调用）；不一致就用 tools/check/international_org_doc_aliases.py 重生成（§16）。第 18 关「嵌套取键不读 SCOPE」：经 Localize、SelectLocalization 的键名参数、Localize(Concatenate(…))、GetCustom 能取到的键，把 `$键$` 内联和 data_binding 宏展开后不得出现 SCOPE.。第 19 关「会场日志不放限时变量」：会场日志作用域里不得有带期限的 set_variable。依据见 engine-facts「嵌套取到的键看不到 SCOPE」「会场日志上的限时变量不倒数」，查的范围见 tools/check/README.md。全过退出 0。
 
 ## 14　引擎边界
-查 [engine-facts](../lookup/engine-facts.md)。名单先判存在，再以 name/value 比长度。期限用字面量或已定义数值，事件 duration 写字面天数。GUI 控件遵循本体嵌套，GetVarTimeRemaining 接收 .MakeScope，会场日志没有持有国，计时从主导国读。界面入口里同链先写、后读的变量写 `var:X ?= 值`（engine-facts「界面预览会走效果」）。临时名与保存名分开；旗标与数字不可直接比较。候选按议题取国家／战争／州。通知保留 cc_partner、cc_new_migrants、cc_result_yes、cc_result_no。
+查 [engine-facts](../lookup/engine-facts.md)。名单先判存在，再以 name/value 比长度。期限用字面量或已定义数值，事件 duration 写字面天数。GUI 控件遵循本体嵌套，GetVarTimeRemaining 接收 .MakeScope，会场日志没有持有国，计时从主导国读。会场日志上不放限时变量（不倒数），会期的钟是带期限的全局变量。读 SCOPE 的文字只作顶层键或经 `$键$` 内联（§16）。界面入口里同链先写、后读的变量写 `var:X ?= 值`（engine-facts「界面预览会走效果」）。临时名与保存名分开；旗标与数字不可直接比较。候选按议题取国家／战争／州。通知保留 cc_partner、cc_new_migrants、cc_result_yes、cc_result_no。
 
 ## 16　文字中的组织名和议题名
 
@@ -73,21 +73,34 @@ league 需改公用层和议题效果／触发器 0 处。各文件全量换名�
 |---|---|
 | 发事件或发通知 | 在发送处调用 nesnd_org_bind_text(ORG,KIND)。它保存会场日志 <组织>_venue 和本封文书的 <组织>_motion_index。只有组织、没有案件的入口用 nesnd_org_bind_text_venue(ORG)。申请等由引擎生成的标签或提示可直接从实际会场取名；会场尚未成立时回到日志名字键。 |
 | 窗口和草案预览 | D(describe) 和 D(settlement_text) 都收 KIND、ORG，先调 nesnd_org_preview_text。它存与文书同一对作用域 <组织>_venue、<组织>_motion_index，不写持久变量，所以窗口和文书共用下面的本地化。待议名单的每一行另外读取该行案卷的 pending_kind，先查 IsSet，再从旗标取名。 |
-| 发生换案、连续发两封文书 | E/nesnd_org_text_payload 的 nesnd_org_text_catalogue 给每种议题一个稳定编号。会场日志变量 nesnd_<组织>_motion_N 保存本议题旗标，已经存在的槽不再重写。新增议题在末尾登记一次，并将初始化快速检查中的末槽编号提高到新编号。既有编号不重排、不复用。 |
-| 取值与兜底 | 议题名和文书不经 GetCustom：自定义本地化看不到事件的保存作用域（[engine-facts](../lookup/engine-facts.md)）。本地化先判 `SCOPE.sJournalEntry('<组织>_venue').IsValid`，再用 data_binding/nesnd_cw_text_payload.txt 的 nesnd_congress_text_kind 宏读会场上第 <组织>_motion_index 号槽位，IsSet 成立才 GetFlagName，拼成 nesnd_agenda_K 后 Localize。缺会场或索引的旧文书显示「这项议案」／“this motion”。组织名片段 $nesnd_congress_org_name$ 仍经 GetCustom，实际取的是全局变量 venue 那一行。 |
-| 事件文书按议题选文 | 九个 nesnd_<组织>_event_<选择器> 同样两步判断，再 Localize 别名键 nesnd_<组织>_doc_<选择器>_K。别名文件由 tools/check/international_org_doc_aliases.py 从登记生成；登记是唯一对照来源，改了登记就重生成，结构检查第 17 关核对。 |
-| 独有的第二段 | 当选文分发器指向共用句式时，句式可用同一载荷拼出本题的 _terms、_desc、_ballot_terms、_passed_terms 或 _recipient_terms。选了哪种句式，就提供它要读的后缀键。金额、国家、地区、签署和效果仍由相应字段取值。空载荷的后缀为空。 |
+| 发生换案、连续发两封文书 | E/nesnd_org_text_payload 的 nesnd_org_text_catalogue 给每种议题一个稳定编号。0 号是 nesnd_text_none：没有已知议题的文书读到它，名字键 nesnd_agenda_nesnd_text_none 写通用名。会场日志变量 nesnd_<组织>_motion_N 保存本议题旗标，已经存在的槽不再重写。新增议题在末尾登记一次，并将初始化快速检查中的末槽编号提高到新编号。既有编号不重排、不复用。 |
+| 事件文书按议题选文 | 在事件脚本里选键，不在本地化里选：嵌套取到的键看不到 SCOPE（[engine-facts](../lookup/engine-facts.md)）。事件的 title／desc 用 first_valid，每种议题一行 `triggered_desc = { trigger = { scope:<组织>_motion_index ?= N } desc = nesnd_<组织>_doc_<选择器>_K }`，末行是兜底键；用 custom_tooltip 显示的文书（.2 的两处否决）调用 nesnd_<组织>_doc_select_<选择器>。这些行、别名文件和选键效果都由 tools/check/international_org_doc_aliases.py 从登记和槽位目录生成。手工只写生成区的两行标记（可带「条件：」，原样放进每行 trigger）和兜底行。改了登记或目录就重生成，结构检查第 17 关核对。 |
+| 议题名 | 一层表达式，只经 `$nesnd_<组织>_motion_name$` 内联进顶层键：`SelectLocalization(SCOPE.sJournalEntry('<组织>_venue').IsValid, Concatenate('nesnd_agenda_', 槽位旗标名), 兜底键)`。槽位旗标用 data_binding/nesnd_cw_text_payload.txt 的 nesnd_congress_text_kind 宏读会场上第 <组织>_motion_index 号槽位。SelectLocalization 自己对选中的键取一次本地化；取到的 nesnd_agenda_K 是静态名字，不读 SCOPE。没有会场的旧文书显示「这项议案」／“this motion”。组织名片段 $nesnd_congress_org_name$ 经 GetCustom，那个自定义本地化只判断全局变量 venue。 |
+| 共用句式和各议题的条款 | 共用句式（nesnd_congress_text_named_ballot、_resolution、_our_resolution、_target_resolution）只写句子，名字用 $nesnd_congress_motion_name$。议题自己的键内联句式，再接自己的条款：`"$nesnd_congress_text_resolution$$nesnd_agenda_K_passed_terms$"`。援助一族的句式拆成 _lead、_tail 两段，中间 `[Localize('nesnd_agenda_K')]` 取静态名字。登记的每一行指向议题自己的键，不指向共用句式。读 SCOPE 的条款键不用 Localize(Concatenate(…)) 去拼。金额、国家、地区、签署和效果仍由相应字段取值。 |
 | 固定用途的按钮、措施名及日志 | 按钮尚未递案，持续措施也不随以后收到的文书换名。使用本身对应的议题名字键，从 Localize 取名，专有后果取本措施的键。纸面演练见议题页 §9。 |
 
-例子：选票正文，副本 27e2480 的 localization/simp_chinese/nesnd_congress_l_simp_chinese.yml 第 255–257 行，events/nesnd_congress.txt 第 21 行 `desc = nesnd_congress_event_ballot`。
+例子：选票正文，副本 c8225fb 的 events/nesnd_congress.txt 第 45–74 行。
 
 ```
-nesnd_congress_event_ballot: "[SelectLocalization(SCOPE.sJournalEntry('congress_venue').IsValid,'nesnd_congress_doc_ballot_bound','nesnd_congress_event_ballot_fallback')]"
-nesnd_congress_doc_ballot_bound:0 "[SelectLocalization(nesnd_congress_text_kind('nesnd_congress_','congress_venue','congress_motion_index').IsSet,'nesnd_congress_doc_ballot','nesnd_congress_event_ballot_fallback')]"
-nesnd_congress_doc_ballot:0 "[Localize(Concatenate('nesnd_congress_doc_ballot_',nesnd_congress_text_kind('nesnd_congress_','congress_venue','congress_motion_index').GetFlagName))]"
+desc = {
+	first_valid = {
+		# 生成区开始：ballot（international_org_doc_aliases.py 生成，勿手改）
+		triggered_desc = { trigger = { scope:congress_motion_index ?= 1 } desc = nesnd_congress_doc_ballot_admission }
+		…
+		# 生成区结束：ballot
+		desc = nesnd_congress_event_ballot_fallback
+	}
+	triggered_desc = { trigger = { scope:congress_warning > 0 } desc = nesnd_congress_vote_loss }
+	…
+}
 ```
 
-生成的别名如 nesnd_congress_doc_l_simp_chinese.yml 第 45 行 `nesnd_congress_doc_ballot_sanction:0 "$nesnd_agenda_sanction_ballot$"`。议案名 nesnd_congress_motion_name 同理，见 nesnd_congress_l_simp_chinese.yml 第 314、317、318 行。
+.2 的通过和未通过排在同一个 first_valid 里，两个标记分别写「条件：scope:congress_result = 1」「条件：scope:congress_result = 2」，工具把它放进每行 trigger（第 137、162 行）。否决提示在第 202、206 行调用 common/scripted_effects/nesnd_congress_doc_select.txt 的两个效果。别名如 nesnd_congress_doc_l_simp_chinese.yml 第 45 行 `nesnd_congress_doc_ballot_sanction:0 "$nesnd_agenda_sanction_ballot$"`。localization/simp_chinese/nesnd_congress_l_simp_chinese.yml 第 286 行的议题名、第 231 行的会期案结果（援助选票的两段写法见第 90 行）：
+
+```
+nesnd_congress_motion_name:0 "[SelectLocalization(SCOPE.sJournalEntry('congress_venue').IsValid,Concatenate('nesnd_agenda_',nesnd_congress_text_kind('nesnd_congress_','congress_venue','congress_motion_index').GetFlagName),'nesnd_congress_motion_name_fallback')]"
+nesnd_agenda_interval_passed:0 "$nesnd_congress_text_resolution$$nesnd_agenda_interval_passed_terms$"
+```
 
 ## 17　组织的解散与改组
 
