@@ -1,7 +1,9 @@
 """Read-only international-organization inventory and structural gates.
 
-Usage: python -B tools/check/international_org_check.py ROOT
+Usage: python -B tools/check/international_org_check.py ROOT [--state-skeleton]
 ROOT is an unpacked mod tree, with common/, events/, gui/, localization/.
+Gate 14 compares persistent writes with references/international-org-state.md;
+--state-skeleton prints the extracted keys as that table's rows instead.
 Writes Markdown to stdout only; exit 0 = all gates pass, 1 = findings,
 2 = invalid input. This checks structure, not engine execution or gameplay.
 """
@@ -14,6 +16,7 @@ import sys
 import _international_org_structure as structure
 import _international_org_boundaries as boundaries
 from _international_org_inventory import load
+import _international_org_state as state
 
 # Stable public interface schema. Topic membership comes from register, never
 # from a fixed topic count. Removing an entire dispatcher must also fail.
@@ -70,7 +73,7 @@ def table(headers, rows):
     return '| '+' | '.join(headers)+' |\n|'+'---|'*len(headers)+'\n'+'\n'.join('| '+' | '.join(map(cell,row))+' |' for row in rows)
 
 
-def run(root):
+def run(root,state_table=state.TABLE):
     inv=load(root)
     data=structure.sources(root)
     routes=structure.collect(data)
@@ -265,6 +268,10 @@ def run(root):
         issue('定义唯一与六个公开入口',second,f'duplicate {name}, first {first}')
     for name in inv.ENTRIES:
         if name not in inv.DEFS: issue('定义唯一与六个公开入口','common/scripted_effects/nesnd_org_flow.txt:1','missing '+name)
+    gates['状态键表']
+    found,_=state.compare(root,state_table)
+    for category in ('缺行','多行','种类不符','写入不全','键的写法','解散时用词','表格格式'):
+        for item in found.get(category,[]):issue('状态键表','',category+'：'+item)
     # Four audit tables. Calls use exact tokens and parameter-expanded ORG.
     edges=Counter();refs=defaultdict(list)
     for d in inv.DEFS.values():
@@ -303,11 +310,15 @@ def run(root):
 def main():
     parser=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('root',type=Path,help='unpacked mod root; read only')
+    parser.add_argument('--state-skeleton',action='store_true',help='print extracted persistent keys as key-table rows and exit')
+    parser.add_argument('--state-table',type=Path,default=state.TABLE,help='key table to compare (default: references/international-org-state.md)')
     args=parser.parse_args()
     if hasattr(sys.stdout,'reconfigure'):sys.stdout.reconfigure(encoding='utf-8')
     try:
         if not (args.root/'common').is_dir():parser.error('ROOT must contain common/')
-        return run(args.root.resolve())
+        if args.state_skeleton:
+            print(state.skeleton(args.root.resolve()));return 0
+        return run(args.root.resolve(),args.state_table)
     except (ValueError,KeyError,OSError,AssertionError) as exc:
         print(f'INPUT_OR_STRUCTURE_ERROR: {exc}',file=sys.stderr)
         return 2

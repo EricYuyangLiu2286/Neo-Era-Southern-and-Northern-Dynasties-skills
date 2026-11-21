@@ -148,3 +148,18 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 | 日志条目的限时变量 | `GetVarTimeRemaining` 读取会场日志的 30 天时钟，3 月 10 日显示 4 月 9 日，3 月 17 日显示 4 月 16 日。两次读数都是 30 天。见 run9-F6/05a-开会.jpg、05b-审议暂停前.jpg。 | 设时钟时把同期限的显示变量写到日志所属国，文字从 `.GetJournalEntry.GetCountry.MakeScope` 读取。改法待实机证实。 |
 | 临时和已保存的作用域同名 | `Trying to add the temporary target 'agenda_record' which has the same name as a permanent target`（run9-F6/error.1.log 第 1 行）。表决事件显示期间重复求值会重复报错。 | 给临时绑定独立的名字，或由调用处直接传入要读的记录。按实际调用者检查每个读点。改法待实机证实。 |
 | 对象相等比较 | `Left side and right side during comparison were of different types (left was 'country', right was 'journal_entry')`（run9-F6/error.log 第 390–397 行）。 | 在默认议案分支写名义提案标记。需要比较可能由国家或日志持有的两项记录时，比较唯一登记号。改法待实机证实。 |
+
+## 国家集团〔效果说明出自 `docs/effects.log`（1.15.0 导出，1.15.2 未重导出）；defines、身份与原则 1.15.2 本体已核，2026-11-21〕
+
+| 事实 | 出处 |
+|---|---|
+| 授权点数上限 `MAX_MANDATES = 3`；`add_power_bloc_mandate = N` 在集团作用域执行，超出上限的部分被截掉（说明原文 capped by MAX_MANDATES），所以一次给 3 点即补满，写 4 也只到 3。 | `common/defines/00_defines.txt` 第 1406 行；effects.log 第 365 行 |
+| 原则只能 `add_principle`、`remove_principle`（集团作用域，值为 power_bloc_principles 的键）。没有改身份的效果：身份只在 `create_power_bloc` 里给，改身份只能解散再建。 | effects.log 第 377、33196 行；全文只有第 1052 行 create_power_bloc 一处出现 identity |
+| `create_power_bloc = { name map_color founding_date identity principle member }`，在国家作用域执行，该国成为盟主。name 是本地化键，map_color 写 `{ R G B }` 或 hsv，founding_date 可省，principle、member 可重复。 | effects.log 第 1047 行；用例 `common/history/power_blocs/` |
+| 新建集团时盟主的附属国自动加入，不必写 member。 | 本体 `events/iberia_events/ip4_lusosphere_events.txt` 第 302 行注释；NESND `common/history/power_blocs/ce_power_blocs.txt` 法国「大陆体系」同样只写盟主 |
+| `join_power_bloc = <盟主国>`：本国加入目标国领导的集团。原版外交行动另要求加入方非附属国、非去中心化、非革命国，并要求威望或排名低于盟主（否则会立刻引发争夺）。 | effects.log 第 7419 行；`common/diplomatic_actions/26_join_power_bloc.txt` 第 8–31 行 |
+| `leave_power_bloc = yes` 只对核心成员有效，附属国随宗主；盟主离开时领导权交给下一个合格成员，没有就解散集团。 | effects.log 第 7517 行 |
+| `destroy_power_bloc = yes` 在集团作用域执行，解散并移出全部成员，不发通知；说明写明只应由盟主调用、引擎不强制，先用 `is_power_bloc_leader = yes` 守住。原版用例 `events/russia_events/russian_civil_war_events.txt` 第 1069 行。 | effects.log 第 1234 行；triggers.log 第 9860 行 |
+| 作用域链：国家 `.power_bloc` 到集团，集团 `.identity`、`.num_mandates`、`.power_bloc_leader`；触发器 `is_in_power_bloc`、`is_power_bloc_leader`、`can_leave_power_bloc`、`has_identity`。 | event_targets.log 第 1460、1905、1910、1915 行；triggers.log 第 9435、9860、6298、7792 行 |
+| 贸易联盟身份 `identity_trade_league` 本身带 `power_bloc_customs_union_bool = yes`，即统一市场；原则 `principle_market_unification_2`、`_3` 也各带一份。所以只去掉市场统一原则分不了市（[regional-history-and-survival](../references/regional-history-and-survival.md) 的 1.13.11 记录，1.15.2 复核仍成立）。 | `common/power_bloc_identities/00_power_bloc_identities.txt` 第 3 行；`common/power_bloc_principles/00_power_bloc_principles.txt` 第 191、213 行 |
+| 加入后 6 个月内不能离开（`LEAVE_COOLDOWN_MONTHS = 6`）；集团至少 2 个成员（含盟主）才算存续（`MIN_MEMBERS = 2`）；成员威望超过盟主 1.2 倍时开始争夺领导权。脚本 `leave_power_bloc` 是否也受冷却限制，未查到用例。 | `00_defines.txt` 第 1400、1401、1408 行 |
