@@ -158,7 +158,7 @@ def load(root):
 
     # 本地化键
     LOC: dict[str, dict[str, tuple[str, int]]] = {'english': {}, 'simp_chinese': {}}
-    LOCRE = re.compile(r'^\s+([A-Za-z0-9_.\-]+):\d*\s+"')
+    LOCRE = re.compile(r'^[ \t]*([A-Za-z0-9_.\-]+):\d*[ \t]*"')
     for p in ALL_FILES:
         r = rel(p)
         if p.suffix != '.yml': continue

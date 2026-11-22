@@ -48,7 +48,7 @@ SELECTORS = ('economic_title', 'ballot', 'passed', 'rejected', 'proposer_veto', 
 TOOLTIP_SELECTORS = ('proposer_veto', 'krakow_veto', 'ballot_terms', 'passed_terms', 'receipt_terms')  # shown with custom_tooltip, so selected in an effect
 REGISTRY = 'common/customizable_localization/nesnd_org_registry.txt'
 CATALOGUE = 'common/scripted_effects/nesnd_org_text_payload.txt'
-ENTRY = re.compile(r'(?m)^ ([\w.]+):\d* *"(.*)"\s*$')
+ENTRY = re.compile(r'(?m)^[ \t]*([\w.\-]+):\d*[ \t]*"(.*)"[ \t]*(?:#[^"\n]*)?$')
 REGION = re.compile(r'(?m)^([ \t]*)# 生成区开始：(\w+)(?: 条件：(.*?))?（[^\n]*\n(.*?)^[ \t]*# 生成区结束：(\w+)[^\n]*\n', re.S)
 
 

@@ -29,7 +29,10 @@ import pdx
 
 LANGS = ('simp_chinese', 'english')
 ORG_FILE = re.compile(r'nesnd_(congress|org|agenda|cw)[_.]')
-ENTRY = re.compile(r'^ ([\w.]+):\d* *"(.*)"\s*$')
+# Any leading blanks: some base files write keys unindented (localization/english/
+# ip4_misc_01_l_english.yml:973 je_iberia_union_button), and a one-space pattern
+# dropped 17327 English keys from the gate-21 precedent table (S14).
+ENTRY = re.compile(r'^[ \t]*([\w.\-]+):\d*[ \t]*"(.*)"[ \t]*(?:#[^"]*)?$')
 INLINE = re.compile(r'\$([\w.]+)\$')
 CALL = re.compile(r'\b(Localize|SelectLocalization|GetCustom)\s*\(')
 ANY = '\x00'  # an argument part the gate cannot name

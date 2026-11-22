@@ -35,12 +35,26 @@ The allowed contexts of each mount are read from the base game the same way
 base-game location per cell; a context with no base-game precedent at that mount
 is reported. Bare context names come from logs/data_types (Script Scope
 promotes and data type receivers that are not global functions).
+
+Call sites of customizable localization (S14). A customizable_localization row
+is shown where the definition is called, and its bare contexts are those of the
+call: base localization/english/interfaces_l_english.yml:4315 calls
+[Law.GetCountry.GetCustom('impose_law_error')] and the row it picks,
+IMPOSE_LAW_NO_OPTIONS_NO_COOLDOWN (common/customizable_localization/03_misc.txt,
+type = country), reads [Law. ...]; ip2_misc_03_l_english.yml:152 calls
+[JournalEntry.GetCustom('get_sepoy_mutiny_progress_madras')] and that row
+(00_ip2_custom_loc.txt, type = journal_entry) reads [JournalEntry. ...]. So a
+bare context C in a row passes when some localization or GUI string of the same
+tree calls C. ... .GetCustom('<definition>') with C at the head of the call
+chain. Whether C exists at the call site is judged there (GUI part of this
+gate, gates 20 and 23). Without such a call the row is judged by the type
+table as before.
 """
 from __future__ import annotations
 from collections import defaultdict
 from pathlib import Path
 import re
-from _international_org_nested_loc import ORG_FILE, LANGS, load_loc
+from _international_org_nested_loc import ORG_FILE, LANGS, load_loc, load_custom
 import pdx  # tools/lib, put on sys.path by _international_org_nested_loc
 
 SCRIPT = ('ROOT', 'SCOPE', 'THIS', 'PREV')
@@ -254,6 +268,54 @@ def base_table(game, ctx):
     return table
 
 
+GETCUSTOM = re.compile(r"\.\s*GetCustom\s*\(\s*'([\w.\-]+)'\s*\)")
+CUSTOM_MOUNT = '自定义本地化行'
+
+
+def chain_head(text, end):
+    """Head identifier of the call chain that ends at END (the '.' before GetCustom)."""
+    i, depth = end, 0
+    while i > 0:
+        ch = text[i - 1]
+        if ch == ')':
+            depth += 1
+        elif ch == '(':
+            if depth == 0:
+                break
+            depth -= 1
+        elif depth == 0 and not (ch.isalnum() or ch in '_.'):
+            break
+        i -= 1
+    m = re.match(r'\s*([A-Za-z_]\w*)', text[i:end])
+    return m[1] if m else None
+
+
+def call_heads(root):
+    """{definition: {head: where}} for every .GetCustom('definition') in ROOT's localization and GUI."""
+    out = defaultdict(dict)
+    files = [p for lang in LANGS for p in sorted((root / 'localization' / lang).rglob('*.yml'))]
+    files += sorted((root / 'gui').rglob('*.gui')) if (root / 'gui').is_dir() else []
+    for p in files:
+        text = p.read_text('utf-8-sig', 'replace')
+        if 'GetCustom' not in text:
+            continue
+        rel = p.relative_to(root).as_posix()
+        for m in GETCUSTOM.finditer(text):
+            head = chain_head(text, m.start())
+            if head:
+                out[m[1]].setdefault(head, f'{rel}:{line_at(text, m.start())}')
+    return out
+
+
+def row_definitions(root):
+    """{localization_key: [definition, ...]} for customizable_localization rows."""
+    out = defaultdict(list)
+    for name, keys in load_custom(root).items():
+        for k in keys:
+            out[pdx.unquote(k)].append(name)
+    return out
+
+
 def selected(root, p, paths):
     """Organization file, or listed in PATHS."""
     return bool(ORG_FILE.search(p.name)) or (paths is not None and p.relative_to(root).as_posix() in paths)
@@ -298,7 +360,8 @@ def scan(root, game, data_types_dir, paths=None):
     table = base_table(game, ctx)
     base_unparsed = list(UNPARSED)
     loc = Loc(root)
-    issues, sites = set(), 0
+    callers, rows = call_heads(root), row_definitions(root)
+    issues, sites, by_call = set(), 0, set()
     # With PATHS every mount is collected; a mount counts when its own file is
     # selected or a key it shows is defined in a listed localization file.
     keep = (lambda p: bool(ORG_FILE.search(p.name))) if paths is None else (lambda p: True)
@@ -312,6 +375,11 @@ def scan(root, game, data_types_dir, paths=None):
                 found = ctx.in_loc(text)
                 sites += 1 if lang == LANGS[0] else 0
                 for c in sorted(found - set(table.get(mount, {}))):
+                    if mount.startswith(CUSTOM_MOUNT):
+                        heads = {h: w for d in rows.get(key, ()) for h, w in callers.get(d, {}).items()}
+                        if c in heads:
+                            by_call.add(f'{where} {key}：{c} 沿用调用处 {heads[c]}')
+                            continue
                     allowed = '、'.join(sorted(table.get(mount, {}))) or '无'
                     via = '' if k == key else f'（经 ${k}$）'
                     issues.add(f'{where} {mount} {key}{via}：裸上下文 {c} 在此处无本体先例（本体此处可用：{allowed}）；{HINT}')
@@ -336,4 +404,4 @@ def scan(root, game, data_types_dir, paths=None):
                 shown = f' {label}' if label else ''
                 issues.add(f'{where}{shown}：界面里的裸上下文 {c} 没有 datamodel／datacontext 提供，也不是日志挂件里的 JournalEntry；{HINT}')
     return {'issues': sorted(issues), 'sites': sites, 'table': {m: dict(v) for m, v in table.items()},
-            'base_unparsed': base_unparsed}
+            'base_unparsed': base_unparsed, 'by_call': sorted(by_call)}
