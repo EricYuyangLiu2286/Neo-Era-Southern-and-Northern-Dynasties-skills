@@ -78,6 +78,8 @@
 
 带 `trigger` 的非隐藏结局必须写 `color`，否则加载时报 `JE <键> outcome <序号> has no color`。本项目惯例：完成型（`je_standard_completion_header`）用 `gold_positive`，失败型和“终止条件”（`nesnd_journal_closures_header`）用 `blue_negative`。
 
+**自定义表头的本地化必须照原版格式（2026-11-22 实机）。** `effect_header` 的文字里必须有占位符 `$EFFECT$`，结局效果的说明就插在这里；没有它，效果写什么都不显示。原版：`je_standard_on_completion_header: "#title 如果完成：#!\n$EFFECT$"`。`header`（条件表头）写成 `"#title …#!\n"`，否则条件挤在表头同一行。反例：`nesnd_journal_closures_effect_header` 原为 `"终止后"`，四十多个日志的「终止后」都是空白，接连两轮改脚本的写法都没用，补上 `$EFFECT$` 才显示。新建自定义表头时先对照原版这两个键。
+
 自动激活需要 `is_shown_when_inactive` 与 `possible` 同时成立（同文档25–49）。文档说 `add_journal_entry` 绕过两者，但 1.15.1 实测有例外：日志类型**只要写了 `possible`**（不论条件是 `always = no` 还是真实条件），开局就给每个国家生成一个未激活实例，之后的 `add_journal_entry` 被当作重复拒绝（game.log：`<国名> already has a journal entry of type <键>`）。这个实例此后只能靠两项自动条件同时成立来激活。`is_shown_when_inactive = { always = no }` 再加任何 `possible`，日志就永远不激活。没写 `possible` 的日志不预建实例，add 正常生效。证据：
 - 2026-11-12 外国干预日志 `nesnd_external_policy`（`possible = { always = no }`）：6 国已执行“跟进”，存档里 241 个实例全部 `active=no`。
 - 2026-11-17 俄国「欧洲宪兵」`je_ce_tp_tsar_gendarme_of_europe`（`possible` 是“俄国、有总督日志、君主为尼古拉一世”，`is_shown_when_inactive = { always = no }`）：开局总督日志调用 `je_tsarpoints_assign_missions` 时报 already has，1836.4.1 存档中俄国实例 `active=no date_added=1836.1.1`。同一存档里，没写 `possible` 的原版 `je_tp_pool_build_army` 在俄国已激活，英、法、普、奥、克拉科夫都没有它的实例。写了 `possible` 的 `je_ce_polish_reconquest` 给英、法、普、奥等国都预建了实例。
