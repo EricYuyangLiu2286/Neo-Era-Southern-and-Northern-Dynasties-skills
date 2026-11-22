@@ -13,7 +13,8 @@ catalogue, which stay the only mapping sources:
   common/scripted_effects/nesnd_org_text_payload.txt
     nesnd_org_text_catalogue rows `TOPIC = K INDEX = N`
   ->
-  1. localization/<lang>/nesnd_<ORG>_doc_l_<lang>.yml
+  1. localization/<lang>/replace/nesnd_<ORG>_doc_l_<lang>.yml
+     (MOD localization lives only under replace/, author rule 2026-11-22)
        nesnd_<ORG>_doc_<selector>_<K>:0 "$KEY$"   (one per selector and registered kind)
   2. events/nesnd_<ORG>.txt, between the marker lines
        # 生成区开始：<selector>[ 条件：<trigger text>]（…）
@@ -80,7 +81,7 @@ def slots(reg, cat, selector):
 
 
 def path_for(root: Path, org: str, lang: str) -> Path:
-    return root / f'localization/{lang}/nesnd_{org}_doc_l_{lang}.yml'
+    return root / f'localization/{lang}/replace/nesnd_{org}_doc_l_{lang}.yml'
 
 
 def render(reg, org: str, lang: str, source: str = REGISTRY) -> bytes:

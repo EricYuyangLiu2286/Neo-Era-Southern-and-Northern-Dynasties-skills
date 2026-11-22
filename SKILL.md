@@ -32,6 +32,7 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
 - **静态检查通过不等于游戏内验证**；交付时分开写（`STATIC_PASS` / `ENGINE_VERIFIED`，见 [verification.md](references/verification.md) §3）。参考文件不再逐条重复这句。
 - 修复、迁移另有只适用于本类任务的硬规则，写在 `nesnd-fix`、`nesnd-migration` 开头，同样不可变通。
 - 不改既有译名和名词；作者的改稿优先于任何代理稿。
+- **MOD 的本地化 yml 只放 `localization/simp_chinese/replace/` 与 `localization/english/replace/`**，新建、改名、生成都一样；不在 replace 之外建 yml（作者 2026-11-22）。`static_lints.py` 的 replace 项、会议结构检查第 24 关、源目录 `deploy.bat check` 都会拦。
 - **工作产物、备份、日志、临时文件都写到 D 盘工作台**（`nesnd-workbench` 的 `backups/`、`reports/<日期>-<主题>/`、`tools/`），不写到 C 盘。会话草稿目录只放用完即弃的中间文件。可改的缓存与输出路径见 [lookup/paths.md](lookup/paths.md#本机输出路径)。
 
 ## 3. 通用做法

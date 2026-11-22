@@ -8,7 +8,7 @@
 2. **写之后，游戏外**：
    - Paradox Modding Toolkit（VS Code 扩展 `JDeffner.px-toolkit`，或命令行 `px-lsp`）：解析、作用域补全、括号/BOM/本地化头/缺失事件诊断，集成 vic3-tiger，有按触发顺序排列的事件图和本地化覆盖视图。它的规则可能落后于最新游戏版本，报错先对照 GAME 再判断。
    - 本技能 `tools/lib/pdx.py`（保序解析，保留重复键）、`tools/lookup/audit.py`（GAME+MOD 数据图）、`tools/lib/catalog.py find <名称>`（定位符号的真实路径与行号）。
-   - 交付前跑 `tools/check/static_lints.py`，扫三类 Toolkit 查不出、只在加载或显示时报错的问题：缺 UTF-8 BOM、可见结局缺 `color`、会生成说明的条件里有随遍历对象变化的 `any_*` 比较（规则见 [journal-display.md](journal-display.md)）。2026-11-12 这三类在同一局里一共报了约 29 万条。
+   - 交付前跑 `tools/check/static_lints.py`，扫三类 Toolkit 查不出、只在加载或显示时报错的问题：缺 UTF-8 BOM、可见结局缺 `color`、会生成说明的条件里有随遍历对象变化的 `any_*` 比较（规则见 [journal-display.md](journal-display.md)）。它还查本地化位置：`localization/<语言>/replace/` 之外有 yml 即报出、退出码 1（作者 2026-11-22：MOD 本地化只放 replace），会议结构检查第 24 关与源目录 `deploy.bat check` 也拦同一条。2026-11-12 这三类在同一局里一共报了约 29 万条。
    - 查一个具体问题就写一个小检查，不建通用模拟器；检查条数不代表质量。为一个内容估算概率和数值时，按 [tools/simulate](../tools/simulate/README.md) 为它单写一个模拟，放在该任务的报告目录。
    - 声称某些对象相互连接时（结构梳理、调用链），做两项防幻觉检查：随机抽若干条边回原文件逐行核对；反向检查——每个对象的 id 在原文中的每处出现，都能由一条边或定义解释。内容树报告自带这两项，见 nesnd-analysis 技能的 `references/content-tree.md`。
 3. **游戏内**：只在用户当次明确要求时启动（见 SKILL.md）。通常由作者自己测试，代理读作者留下的日志。

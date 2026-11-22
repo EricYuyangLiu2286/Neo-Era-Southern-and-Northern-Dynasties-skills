@@ -11,11 +11,13 @@ Checks over the source folder (read only):
   locsv  localisation reads ScriptValue('x') that neither the MOD nor the base game defines.
   tipctx key opened through #tooltip:[X.GetTooltipTag],key reads an object the tag does not pass,
          or reads Country.MakeScope.ScriptValue inside a country tooltip (failed in game 2026-11-17).
+  replace a localisation .yml outside localization/<language>/replace/ (author rule 2026-11-22:
+         MOD localisation lives only under replace/). Any hit makes the run exit 1.
 
 The anyeq check is a text scan. A hit is a risk to review, not proof of an error: it fires only
 when the condition is actually described in the UI.
 
-    python tools/check/static_lints.py [--checks bom,color,anyeq,locsv,tipctx] [--out report.json]
+    python tools/check/static_lints.py [--root DIR] [--checks bom,color,anyeq,locsv,tipctx,deadhook,replace] [--out report.json]
 """
 import argparse
 import json
@@ -25,6 +27,7 @@ from pathlib import Path
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1] / 'lib'))  # shared modules: catalog, pdx
 from catalog import MOD
+from loc_layout import outside_replace
 
 BOM = b'\xef\xbb\xbf'
 BOM_DIRS = ['common', 'events', 'localization']
@@ -276,12 +279,20 @@ def check_deadhook():
     return out
 
 
+def check_replace():
+    return [{'file': rel, 'rule': '本地化 yml 必须放在 localization/<语言>/replace/ 下'} for rel in outside_replace(MOD)]
+
+
 def main():
+    global MOD
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--checks', default='bom,color,anyeq,locsv,tipctx,deadhook')
+    ap.add_argument('--root', type=Path, help='MOD tree to scan (default: catalog.MOD, the source folder)')
+    ap.add_argument('--checks', default='bom,color,anyeq,locsv,tipctx,deadhook,replace')
     ap.add_argument('--out', type=Path)
     a = ap.parse_args()
-    fns = {'bom': check_bom, 'color': check_color, 'anyeq': check_anyeq, 'locsv': check_locsv, 'tipctx': check_tipctx, 'deadhook': check_deadhook}
+    if a.root:
+        MOD = a.root.resolve()
+    fns = {'bom': check_bom, 'color': check_color, 'anyeq': check_anyeq, 'locsv': check_locsv, 'tipctx': check_tipctx, 'deadhook': check_deadhook, 'replace': check_replace}
     res = {c: fns[c]() for c in a.checks.split(',')}
     for c, items in res.items():
         print(f'{c}: {len(items)}')
@@ -292,7 +303,8 @@ def main():
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps(res, ensure_ascii=False, indent=2), 'utf-8')
+    return 1 if res.get('replace') else 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

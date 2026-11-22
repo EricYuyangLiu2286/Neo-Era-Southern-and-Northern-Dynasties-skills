@@ -37,7 +37,7 @@ K=sanction 为原行，换 censure 为新行；除组织调整分，文件均为
 
 ## 8　文字与名单
 common/customizable_localization/nesnd_org_registry.txt 的九个 nesnd_org_agenda_<选择器>_text，均在兜底前加 `text = { trigger = { scope:congress_kind ?= flag:K } localization_key = 键 }`。键写这种议题自己的键，不写共用句式。
-登记补完、槽位目录加了号（§9 演练表第一行）以后，在技能根运行 `python -B tools/check/international_org_doc_aliases.py "<副本>" --org congress`。它一次改三处：两语别名文件 nesnd_congress_doc_l_<语言>.yml、events/nesnd_congress.txt 各生成区里的选键行、common/scripted_effects/nesnd_congress_doc_select.txt。再跑结构检查，第 17 关「文书别名与登记一致」须为 0。事件脚本按槽位号选别名键，不读登记（[国际组织](international-org.md) §16）。
+登记补完、槽位目录加了号（§9 演练表第一行）以后，在技能根运行 `python -B tools/check/international_org_doc_aliases.py "<副本>" --org congress`。它一次改三处：两语别名文件 localization/<语言>/replace/nesnd_congress_doc_l_<语言>.yml、events/nesnd_congress.txt 各生成区里的选键行、common/scripted_effects/nesnd_congress_doc_select.txt。再跑结构检查，第 17 关「文书别名与登记一致」须为 0。事件脚本按槽位号选别名键，不读登记（[国际组织](international-org.md) §16）。
 
 | 选择器 | sanction → censure |
 |---|---|
@@ -48,7 +48,7 @@ common/customizable_localization/nesnd_org_registry.txt 的九个 nesnd_org_agen
 | signature_request | nesnd_congress.8.d 共用 |
 | harmed | 制裁选 nesnd_congress.9.sanctions；谴责用 nesnd_congress_event_harmed_fallback，它会显示本案名称。受损方若另有独有后果，才另写。 |
 
-localization/{english,simp_chinese}/nesnd_congress_l_<语言>.yml 两边都写 nesnd_agenda_K 本名、_desc、_ballot、_passed、_category 五键。窗口和结构检查仍按这些名字找键，其中 _ballot、_passed 可以内联共用句式再接本题条款，_category 可以只是共用键的别名。制裁另有 _recipient。按实际用途添 _terms、_button_desc、_considering_tt 等。提案／结果分别读 congress_target／congress_result_target。
+localization/{english,simp_chinese}/replace/nesnd_congress_l_<语言>.yml 两边都写 nesnd_agenda_K 本名、_desc、_ballot、_passed、_category 五键。窗口和结构检查仍按这些名字找键，其中 _ballot、_passed 可以内联共用句式再接本题条款，_category 可以只是共用键的别名。制裁另有 _recipient。按实际用途添 _terms、_button_desc、_considering_tt 等。提案／结果分别读 congress_target／congress_result_target。
 窗口按 D(ui_catalogue) 排序：ui_category 0 不进目录（E/nesnd_org_registry.txt 的 nesnd_org_agenda_ui_collect 只收 > 0），1 外交、2 经济、3 援助、4 会务（增加经费、降低经费、修改会期）。0 类议题在「特殊议程」里仍按 affair 列出，灰色不可递，提示 nesnd_cw_not_petitionable（如 poland_land；T/nesnd_congress_window.txt 第 244–246 行）。无对象议题（targetless = 1：三项会务和 peace_order）只在按议题目录里递；「向一国提案」的条款判断先排除它们：T/nesnd_congress_window.txt 第 97 行 nesnd_cw_display_offer_valid、第 113 行 nesnd_cw_display_offer_shown 开头都是 NOT nesnd_cw_display_targetless_topic。有对象且沿用已有预览方式的普通议题，窗口、界面脚本、草稿和日志按钮额外改 0 处。目录开放的无对象议题须核对按议题起草、按对象国起草、预览与会场席位四条路径。按议题起草用 D(offer_shown) 重查时效，再直接预览。按对象国起草的显示和执行入口排除无对象案。传给 file 的本国占位只供接口使用。
 
 ## 9　两个实例

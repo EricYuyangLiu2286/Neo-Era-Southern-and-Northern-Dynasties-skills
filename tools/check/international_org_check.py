@@ -26,6 +26,8 @@ and text elements whose resolved fontsize_min is not below their fontsize
 Gate 23 finds organization gui properties that hand GetPlayer to a scripted
 gui or SetRoot with no observer guard (GetMetaPlayer.IsObserver or
 GetPlayer.IsValid) in the value, the element's visible or an enclosing visible.
+Gate 24 finds MOD localization .yml files outside localization/<language>/replace/
+(author rule 2026-11-22: MOD localization lives only under replace/).
 Gates 20-23 read the organization's files; --paths FILE (one root-relative
 path per line, e.g. git diff --name-only <start> HEAD) adds those files.
 Writes Markdown to stdout only; exit 0 = all gates pass, 1 = findings,
@@ -52,6 +54,7 @@ import _international_org_text_props as text_props
 import _international_org_observer as observer
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lib'))
 from catalog import GAME, MOD
+from loc_layout import outside_replace
 DATA_TYPES = MOD.parent / 'logs' / 'data_types'
 
 # Stable public interface schema. Topic membership comes from register, never
@@ -334,6 +337,10 @@ def run(root,state_table=state.TABLE,game=GAME,data_types=DATA_TYPES,paths=None)
     gates['观察者取玩家']
     watch=observer.scan(root,paths)
     for item in watch['issues']:issue('观察者取玩家','',item)
+    # Gate 24 stands alone rather than inside gate 17: gate 17 compares the
+    # generated alias files with the registry, this one covers every yml.
+    gates['本地化只放 replace']
+    for rel in outside_replace(root):issue('本地化只放 replace',rel,'本地化 yml 必须放在 localization/<语言>/replace/ 下（作者 2026-11-22）')
     # Four audit tables. Calls use exact tokens and parameter-expanded ORG.
     edges=Counter();refs=defaultdict(list)
     for d in inv.DEFS.values():
