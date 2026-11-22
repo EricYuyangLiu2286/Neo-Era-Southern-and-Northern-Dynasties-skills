@@ -10,7 +10,7 @@
 - 反例（2026-11-17 波兰线，部署 5dc18f1c）：「提交波兰议程」`common/scripted_buttons/nesnd_congress.txt`（5dc18f1c 第 18–35 行）的 possible 写 `nesnd_congress_room = yes`、`NOT = { has_variable = nesnd_congress_pending }`、`NOT = { has_variable = nesnd_congress_proposal_cooldown }`，展开后界面显示四行“国家没有相关变量”，玩家看不出缺什么。
 - 正例：原版 `common/scripted_buttons/00_balkan_wars_buttons.txt:164–169` 用 `custom_tooltip = { text = balkan_got_tech_cooldown_tt NOT = { has_variable = balkan_got_tech_cooldown } }` 写冷却。同文件 `:284–285` 把内部标记包进 `hidden_trigger`。`08_tsarpoints_buttons.txt:915–920` 用 `hidden_trigger` 藏完成标记。
 
-**2. 每个按钮和事件选项的效果栏都要有内容。** 下列效果不在效果栏显示，单用它们效果栏就是空的：`set_variable` 一类变量操作、`save_scope_as`、脚本进度条的 `add_progress`/`set_bar_progress`（原版都另包 `custom_tooltip`）。`if`/`else_if` 链在条件不满足时整段不显示，所以要有 `else`，或在外层写 `custom_tooltip` 说明本应发生什么、为什么现在没有效果。只触发事件的按钮或选项，要用一句提示说明后续会发生什么（事件里有哪些选择、各自的代价）。
+**2. 每个按钮和事件选项的效果栏都要有内容。** 下列效果不在效果栏显示，单用它们效果栏就是空的：`set_variable` 一类变量操作、`save_scope_as`、脚本进度条的 `add_progress`/`set_bar_progress`（原版都另包 `custom_tooltip`）。`if`/`else_if` 链在条件不满足时整段不显示，所以判定不同结果的 `if` 一定要写 `else`，内容为“效果在[concept_journal_entry]结束后揭示”（作者 2026-11-22，见 §2）。只触发事件的按钮或选项，要用一句提示说明后续会发生什么（事件里有哪些选择、各自的代价）。
 - 反例：「向巴黎求援」`common/scripted_buttons/nesnd_poland_diet.txt`（5dc18f1c 第 31–44 行）的说明写“法国的意志提高10点，白党获得支持”，效果只有 `set_variable = nesnd_poland_paris_appeal` 和 `je:… = { add_progress = { name = nesnd_poland_red_white_bar value = -8 } }`，效果栏是空的。
 - 正例：原版 `events/agitators_events/algeria_events.txt:72–77` 把 `add_progress` 包进 `custom_tooltip = { text = bonapartist_progress_increase_15_tt … }`。原版 `common/scripted_buttons/00_balkan_wars_buttons.txt:71–75` 在 `if` 之后写 `else = { custom_tooltip = { text = balkan_league_expanded_tt } }`，注释原文“displays tooltip when the above is not available”。
 
@@ -49,7 +49,16 @@
 
 ## 2. 按钮预览与周期占比：2026-11-03实际反馈
 
-禁止滥用custom_tooltip不等于删除变量效果提示。按钮可见/可用条件不保证effect预览受同样条件约束；执行内的if在预览时可能展开内部缺值，或已设置标记使效果消失。把真实守卫留在hidden_effect，外层用简短custom_tooltip说明不可原生呈现的变量、路线与一次性期限，配show_as_tooltip显示真实modifier/law/treasury；不得重复同一收益。验证实际执行AST及提示两面。
+**效果怎样显示（作者 2026-11-22，取代旧句「把真实守卫留在 hidden_effect，外层用简短 custom_tooltip 说明」，那句是过度简化的结果）：**
+
+- 能够简单展开的效果，简单展开，让原生行显示（获得或移除修正、法律、国库、触发事件等），不包 `hidden_effect`，也不另写一句重复它。原版日志都是这样写的（例：GAME `common/journal_entries/00_sick_man.txt:25`、`:38`，欧洲病夫的完成与超时效果直接写 `remove_modifier`）。
+- 不能简单展开，或者展开后超过 10 行的，写 `custom_tooltip`。
+- 效果带 `if` 判定不同结果的，一定要写 `else`，内容为“效果在[concept_journal_entry]结束后揭示”。
+- `hidden_effect` 只放必须靠条件判定、原生显示会误导的部分。变量操作本来就不显示，不必为它们包一层。
+
+反例：2026-11-22 把四十多个日志结局的效果整段包进 `custom_tooltip = { text = … }`，块内只有变量操作和带条件的移除修正，游戏里「终止后」仍是空白（提交 8ede616，17acfae 改回展开写法）。
+
+按钮可见/可用条件不保证 effect 预览受同样条件约束；执行内的 if 在预览时可能展开内部缺值，或已设置标记使效果消失。不得重复同一收益。验证实际执行 AST 及提示两面。
 
 国家变量完成条件没有本地化时，只包装对应单项条件，勿用全局伪造country_var_*翻译或把无关门槛合成一个勾叉。建筑用bt引用时核对实际定义键，别名不保证可作scope：本轮error.log证明building_textile_mills失败，而building_textile_mill正确。先查同类JE/events/decisions完整链条，再决定用全国累计还是单座建筑；两者不能为显示漂亮而互换。
 
