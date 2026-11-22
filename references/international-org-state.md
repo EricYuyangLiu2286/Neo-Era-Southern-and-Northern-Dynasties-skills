@@ -183,7 +183,7 @@
 | nesnd_agenda_poland_migration_cooldown | 国家变量（带期限） | 权利交换案的提案国；移民案的对象国 | nesnd_agenda_claim_exchange：nesnd_agenda_claim_exchange_enact；nesnd_agenda_poland_migration：nesnd_agenda_poland_migration_enact | 到期 | 删除 |
 | nesnd_$ORG$_collective_defence | 国家变量（带期限） | 受保护的成员国 | nesnd_agenda_collective_defence：nesnd_agenda_collective_defence_enact | 到期 | 删除 |
 | nesnd_$ORG$_collective_defence | 修正（add_modifier，带期限） | 受保护的成员国 | nesnd_agenda_collective_defence：nesnd_agenda_collective_defence_enact | 到期 | 移除修正 |
-| nesnd_$ORG$_dissolve_pending | 全局变量 | — | nesnd_agenda_family_dissolution：nesnd_agenda_family_dissolution_enact、nesnd_agenda_family_dissolution_forget | 常驻至解散 | 删除 |
+| nesnd_$ORG$_dissolve_pending | 全局变量 | — | nesnd_agenda_family_dissolution：nesnd_agenda_family_dissolution_enact、nesnd_agenda_family_dissolution_clear_pending | 常驻至解散 | 删除 |
 | nesnd_$ORG$_last_rejected_kind | 国家变量（带期限） | 议案被否决的提案国 | nesnd_agenda_family_bilateral：nesnd_agenda_family_bilateral_after_result | 到期（五年） | 删除 |
 | nesnd_$ORG$_last_rejected_partner | 国家变量（带期限） | 议案被否决的提案国 | nesnd_agenda_family_bilateral：nesnd_agenda_family_bilateral_after_result | 到期（五年） | 删除 |
 | nesnd_$ORG$_peace_order_active | 全局变量（带期限） | — | nesnd_agenda_peace_order：nesnd_agenda_peace_order_enact | 到期 | 删除 |

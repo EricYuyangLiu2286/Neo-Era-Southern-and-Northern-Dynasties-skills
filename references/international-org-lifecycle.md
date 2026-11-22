@@ -7,7 +7,7 @@
 
 | 环节 | 文件：定义 | 写法 |
 |---|---|---|
-| 1 登记 | E/nesnd_agenda_family_dissolution：nesnd_agenda_family_dissolution_enact | 解散类议题（直接解散、改组为国家集团）组成 dissolution 族（议题页 §9「同族议题」）。族 enact 只写 `set_global_variable = { name = nesnd_$ORG$_dissolve_pending value = flag:$MOTION$ }`，不拆任何东西。族文件另放议题层清理 nesnd_agenda_family_dissolution_forget（见第 2 节⑤⑥），因为它不属于任何单个议题。 |
+| 1 登记 | E/nesnd_agenda_family_dissolution：nesnd_agenda_family_dissolution_enact | 解散类议题（直接解散、改组为国家集团）组成 dissolution 族（议题页 §9「同族议题」）。族 enact 只写 `set_global_variable = { name = nesnd_$ORG$_dissolve_pending value = flag:$MOTION$ }`，不拆任何东西。族文件另放议题层清理 nesnd_agenda_family_dissolution_forget（见第 2 节⑤⑥，不删 dissolve_pending）和 nesnd_agenda_family_dissolution_clear_pending（只删 dissolve_pending，第⑦步钩子之后调），因为它们不属于任何单个议题；T 同名文件放 reforms = { ORG }：`global_var:nesnd_$ORG$_dissolve_pending ?= flag:bloc_reform`（变量里存旗标再比较，照本体 common/scripted_triggers/00_coa_triggers.txt:729）。**旗标不存保存值**：本体没有用 save_scope_value_as 存旗标的实例，effects.log 只承诺数值和布尔，存不进时改组会静默变成普通解散（F18）。钩子在清 pending 之前直接读全局变量。 |
 | 2 闭幕 | 不改 nesnd_org_session：nesnd_org_recess | 本届剩余议案照常表决结算，直到会期回到 recess。不在 nesnd_org_recess 里拆：它在选案和结算链中途被调用，见 nesnd_org_flow.txt 第 185 行（flow_progress_sitting）、第 267 行（flow_withdraw_pending）和 nesnd_org_session.txt 第 724 行（advance_after_item，经 flow_finish_item）。这时同一脉冲的归档、回执和后续选案还没走完，例如 flow_try_lane 撤下无效案后，flow_progress_sitting 还会试下一条通道。 |
 | 3 不再开会 | nesnd_org_flow：nesnd_org_flow_weekly 第 61 行，nesnd_org_flow_monthly 第 96、108 行，nesnd_org_flow_yearly 第 137 行 | 四处从 recess 开会：61 行周脉冲逾期补开（F13 加），96 行首届或到期开会（open_sitting），108 行 recess 时办紧急案（flow_select_agenda REGULAR = no 直接进入表决），137 行年度开会。四处 limit 各加 `NOT = { has_global_variable = nesnd_$ORG$_dissolve_pending }`。递案不拦，登记后递交的案在执行时第②步退回。 |
 | 4 执行 | nesnd_org_flow：nesnd_org_flow_weekly 开头 | `if = { limit = { global_var:nesnd_$ORG$_phase ?= flag:recess has_global_variable = nesnd_$ORG$_dissolve_pending } nesnd_org_flow_dissolve = { ORG = $ORG$ } }`，原有内容放进 else。nesnd_org_flow_dissolve 写在调度层 nesnd_org_flow：国际组织 §2 归属表里调度层本来就「连接会期、表决、登记和组织」，在这里依次调各层的 forget，不需要例外。 |
@@ -20,13 +20,13 @@
 
 | 步 | 写法 | 键表「解散时」 |
 |---|---|---|
-| ⓪ 标记与绑定 | 先 `set_global_variable = { name = nesnd_$ORG$_dissolved value = yes }`，不带期限，解散后保留。再存下⑥以后要读的：scope:$ORG$_dissolve_venue（global_var:nesnd_$ORG$_venue）、scope:$ORG$_dissolve_leader（global_var:nesnd_$ORG$_chair）、scope:$ORG$_dissolve_kind（global_var:nesnd_$ORG$_dissolve_pending），成员名单逐个 add_to_temporary_list 到 $ORG$_dissolve_members。 | 保留（dissolved） |
+| ⓪ 标记与绑定 | 先 `set_global_variable = { name = nesnd_$ORG$_dissolved value = yes }`，不带期限，解散后保留。再存下⑥以后要读的：scope:$ORG$_dissolve_venue（global_var:nesnd_$ORG$_venue）、scope:$ORG$_dissolve_leader（global_var:nesnd_$ORG$_chair），解散类型不存（旗标不进保存值，钩子读全局变量 dissolve_pending），成员名单逐个 add_to_temporary_list 到 $ORG$_dissolve_members。 | 保留（dissolved） |
 | ① 通知 | 每个成员国先 nesnd_org_bind_text_venue = { ORG = $ORG$ }（国际组织 §16；会场变量还在才取得到组织名），再 post_notification = nesnd_$ORG$_dissolved（新通知）。 | — |
 | ② 退回 | 持有 nesnd_$ORG$_pending 的国家和会场日志各调 nesnd_org_flow_withdraw_pending：移出通道名单、清案卷，发现有撤回回执（nesnd_org_send_result RESULT = 3 及受损方、攻击方回执）。申请名单逐个 nesnd_org_close_application，申请没有现有通知。不用 nesnd_$ORG$_returned，它说议案「重新列为待议」。 | 退回 |
 | ③ 措施日志 | nesnd_org_measures：nesnd_org_measures_forget。措施日志挂在对象国上：对带该日志的国家 `conclude_journal_entry = { type = … outcome = <解散结局的 effect_header> hidden = yes }`，立即结束，修正随日志消失。再删发出物层全局。 | 结束日志、随日志结束 |
 | ④ 修正 | every_country：remove_modifier nesnd_$ORG$_collective_defence、nesnd_$ORG$_request_cost。 | 移除修正 |
-| ⑤⑥ 变量 | 依次调 nesnd_org_session_forget、nesnd_org_ballot_forget、nesnd_org_flow_forget、nesnd_agenda_family_dissolution_forget（含 dissolve_pending）、组织契约 nesnd_$ORG$_window_forget（界面，见写法细节），最后调 nesnd_org_core_forget。core 只提供这一个 forget，删核心层的行，含 nesnd_$ORG$_started 和开局写的 nesnd_$ORG$_established；nesnd_$ORG$_minutes 与 nesnd_$ORG$_sitting_start_age 由 nesnd_org_session_minutes.txt 写，「变量单层写入」关把它们算作组织层，所以也在 core 删。 | 删除；「保留」行不动 |
-| ⑦ 钩子 | `nesnd_$ORG$_on_dissolve = yes`，写在组织政策文件（如 nesnd_congress.txt），读⓪存下的作用域和临时名单，做组织自己的后续。 | — |
+| ⑤⑥ 变量 | 依次调 nesnd_org_session_forget、nesnd_org_ballot_forget、nesnd_org_flow_forget、nesnd_agenda_family_dissolution_forget（不含 dissolve_pending）、组织契约 nesnd_$ORG$_window_forget（界面，见写法细节），最后调 nesnd_org_core_forget。core 只提供这一个 forget，删核心层的行，含 nesnd_$ORG$_started 和开局写的 nesnd_$ORG$_established；nesnd_$ORG$_minutes 与 nesnd_$ORG$_sitting_start_age 由 nesnd_org_session_minutes.txt 写，「变量单层写入」关把它们算作组织层，所以也在 core 删。 | 删除；「保留」行不动 |
+| ⑦ 钩子 | `nesnd_$ORG$_on_dissolve = yes`，写在组织政策文件（如 nesnd_congress.txt），读⓪存下的作用域和临时名单，解散类型用族触发器 reforms 读全局变量 dissolve_pending，做组织自己的后续。随后调 nesnd_agenda_family_dissolution_clear_pending 删 dissolve_pending。 | 删除（dissolve_pending，钩子之后） |
 | ⑧ 会场 | 会场日志由最上层的解散结局结束，不调效果（见下）。 | 结束日志 |
 
 **会场日志怎样结束。** 会场日志 je_nesnd_$ORG$ 是 context = none 的全局日志，没有持有国，`owner = { conclude_journal_entry … }` 落空（engine-facts「context = none 的日志没有持有国」）。解散结局写成它的第一个 outcome 块，排在所有其他结局之前：
@@ -58,7 +58,7 @@ outcome = {
 | 属性 | targetless = 1、lane = 3（重要问题）、importance = 1、priority = 1、ui_category = 4。register 照 interval 交回 category 1、form 1、requires_signature no、injury_role 0、term_years 0、agenda_nominal_proposer no、agenda_cost 0，门槛写字面量 agenda_threshold = 2，清 agenda_beneficiary、agenda_harmed。 |
 | 资格 | can_file：`is_player = yes`、本国是成员、没有 nesnd_$ORG$_dissolve_pending；still_valid 查后两条。T 的 can_file、still_valid、offer_shown 三行只传 ORG（叶不读 TARGET，照 peace_order），territory_at_peace、ui_state_terms 写 `= yes`。 |
 | 文字 | economic_title 选 nesnd_congress_ballot_procedure，ballot 选 nesnd_congress_text_named_ballot，passed 选 nesnd_congress_text_resolution，target_receipt 选 nesnd_congress.7.passed，rejected 选 nesnd_congress.7.rejected，proposer_veto、krakow_veto 选 nesnd_congress_target_veto_tt，signature_request 选 nesnd_congress.8.d，harmed 选 nesnd_congress_event_harmed_fallback。都是共用句式，_desc 写改组的实际后果，_ballot、_passed 转引所选句式（议题页 §9 谴责表）。 |
-| 后续 | nesnd_congress_on_dissolve（nesnd_congress.txt）：scope:congress_dissolve_kind ?= flag:bloc_reform 且 scope:congress_dissolve_leader 存在时，在主导国下写五步；主导国空缺时只做普通解散。主导国按 nesnd_org_fill_chair 总是非附属国。族里另有 dissolve（直接解散），资格、属性、文字照本题，钩子遇它只做普通解散。组织文件不写议题旗标（第 1 关），钩子用族触发器 nesnd_agenda_family_dissolution_reforms = { ORG } 判是否改组。 |
+| 后续 | nesnd_congress_on_dissolve（nesnd_congress.txt）：族触发器 nesnd_agenda_family_dissolution_reforms 为真（读全局变量 dissolve_pending）且 scope:congress_dissolve_leader 存在时，在主导国下写五步；主导国空缺时只做普通解散。主导国按 nesnd_org_fill_chair 总是非附属国。族里另有 dissolve（直接解散），资格、属性、文字照本题，钩子遇它只做普通解散。组织文件不写议题旗标（第 1 关），钩子用族触发器 nesnd_agenda_family_dissolution_reforms = { ORG } 判是否改组。 |
 
 五步写在 nesnd_congress_on_dissolve 的同一个 effect = { } 块里，按①到⑤逐行写：记变量、解散、新建、加入、加点数。效果按书写顺序执行，上一行解散、下一行新建即可。不拆脉冲，不列为待实机项，不再找原版先例。
 
