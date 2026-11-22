@@ -97,117 +97,133 @@ class Contexts:
         return out
 
 
-def strip_comments(t):
-    return re.sub(r'#[^\n]*', '', t)
-
-
-def block_at(t, i):
-    depth = 0
-    for j in range(i, len(t)):
-        if t[j] == '{':
-            depth += 1
-        elif t[j] == '}':
-            depth -= 1
-            if depth == 0:
-                return t[i:j + 1]
-    return t[i:]
-
-
 def line_at(t, i):
     return t.count('\n', 0, i) + 1
 
 
-def field_keys(t, field):
-    for m in re.finditer(r'(?<![\w.])' + field + r'\s*=\s*(\{|"?([\w.]+)"?)', t):
-        if m[1] == '{':
-            for k in re.finditer(r'\bdesc\s*=\s*"?([\w.]+)"?', block_at(t, m.start(1))):
-                yield m.start(), k[1]
-        else:
-            yield m.start(), m[2]
+UNPARSED = []  # root-relative files pdx.parse could not read during the last mounts() call
+
+
+def scalar(node):
+    """The unquoted scalar value of NODE, or None for a block or a $PARAMETER$ of a scripted effect."""
+    v = pdx.unquote(node.value) if node.children is None and node.value else None
+    return None if v and '$' in v else v
+
+
+def field_desc(node):
+    """Keys a text field names: its scalar value, or every scalar desc inside its block.
+
+    status_desc = key, or status_desc = { first_valid = { triggered_desc = { desc = key } } desc = key }.
+    """
+    if node.children is None:
+        v = scalar(node)
+        if v:
+            yield node, v
+        return
+    for n in node.walk():
+        if n is not node and n.key == 'desc' and scalar(n):
+            yield n, scalar(n)
+
+
+def blocks(tree):
+    """First-level definition blocks of a file (key = { ... })."""
+    return [n for n in tree.children or [] if n.key and n.children is not None]
+
+
+def first(node, *keys):
+    """First-level children of NODE whose key is one of KEYS."""
+    return [c for c in node.children or [] if c.key in keys]
 
 
 def mounts(root, keep):
-    """(mount, key, where) for the files of ROOT that KEEP accepts."""
-    def files(folder, pattern='*.txt', deep=False):
+    """(mount, key, where) for the files of ROOT that KEEP accepts.
+
+    Fields are taken by nesting level from pdx.parse (tools/lib), never by
+    indentation or line position: a definition is a first-level block of the
+    file and its name/desc/title fields are first-level children of that block.
+    """
+    UNPARSED.clear()
+
+    def files(folder, deep=False):
         d = root / folder
         if not d.is_dir():
             return []
-        found = d.rglob(pattern) if deep else d.glob(pattern)
+        found = d.rglob('*.txt') if deep else d.glob('*.txt')
         return [p for p in sorted(found) if keep(p)]
 
     def read(p):
-        return strip_comments(p.read_text('utf-8-sig', 'replace')), p.relative_to(root).as_posix()
-
-    for p in files('common/journal_entries'):
-        t, rel = read(p)
-        for off, k in field_keys(t, 'status_desc'):
-            yield 'JE status_desc', k, f'{rel}:{line_at(t, off)}'
-        for off, k in field_keys(t, 'reason'):
-            yield 'JE reason（字段或隐含 _reason）', k, f'{rel}:{line_at(t, off)}'
-        for m in re.finditer(r'^(je_\w+)\s*=\s*\{', t, re.M):
-            where = f'{rel}:{line_at(t, m.start())}'
-            yield 'JE 名称', m[1], where
-            yield 'JE reason（字段或隐含 _reason）', m[1] + '_reason', where
-            yield 'JE _goal（隐含）', m[1] + '_goal', where
-    for p in files('common/scripted_progress_bars'):
-        t, rel = read(p)
-        for m in re.finditer(r'^\w+\s*=\s*\{', t, re.M):
-            body = block_at(t, m.end() - 1)
-            for f in ('name', 'desc', 'second_desc'):
-                mm = re.search(r'^\t' + f + r'\s*=\s*"?([\w.]+)"?', body, re.M)
-                if mm:
-                    yield '进度条 ' + f, mm[1], f'{rel}:{line_at(t, m.start() + mm.start())}'
-            for mm in re.finditer(r'_progress\s*=\s*\{', body):
-                inner = block_at(body, mm.end() - 1)
-                for k in re.finditer(r'\bdesc\s*=\s*"?([\w.]+)"?', inner):
-                    yield '进度条增减项 desc', k[1], f'{rel}:{line_at(t, m.start() + mm.end() + k.start())}'
-    for p in files('events', deep=True):
-        t, rel = read(p)
-        for f in ('title', 'desc', 'flavor'):
-            for off, k in field_keys(t, f):
-                yield '事件 ' + f, k, f'{rel}:{line_at(t, off)}'
-        for m in re.finditer(r'\boption\s*=\s*\{', t):
-            mm = re.search(r'\bname\s*=\s*"?([\w.]+)"?', block_at(t, m.end() - 1))
-            if mm:
-                yield '事件 option name', mm[1], f'{rel}:{line_at(t, m.start())}'
-    for p in [*files('common', deep=True), *files('events', deep=True)]:
-        t, rel = read(p)
-        for m in re.finditer(r'\bcustom_tooltip(?:_no_bullet)?\s*=\s*(\{|"?([\w.]+)"?)', t):
-            if m[1] == '{':
-                mm = re.search(r'\btext\s*=\s*"?([\w.]+)"?', block_at(t, m.start(1)))
-                k = mm[1] if mm else None
-            else:
-                k = m[2]
-            if k:
-                yield 'custom_tooltip', k, f'{rel}:{line_at(t, m.start())}'
-    for p in files('common/scripted_buttons'):
-        t, rel = read(p)
-        for m in re.finditer(r'^\w+\s*=\s*\{', t, re.M):
-            body = block_at(t, m.end() - 1)
-            for f in ('name', 'desc'):
-                mm = re.search(r'^\t' + f + r'\s*=\s*"?([\w.]+)"?', body, re.M)
-                if mm:
-                    yield '按钮 ' + f, mm[1], f'{rel}:{line_at(t, m.start() + mm.start())}'
-    for p in files('common/decisions'):
-        t, rel = read(p)
-        for m in re.finditer(r'^(\w+)\s*=\s*\{', t, re.M):
-            where = f'{rel}:{line_at(t, m.start())}'
-            yield '决议名称', m[1], where
-            yield '决议 _desc（隐含）', m[1] + '_desc', where
-    for p in files('common/customizable_localization'):
         raw, rel = p.read_text('utf-8-sig', 'replace'), p.relative_to(root).as_posix()
         try:
-            tree = pdx.parse(raw)
+            return raw, rel, pdx.parse(raw)
         except ValueError:
-            continue
-        for n in tree.children or []:
-            if not n.key or not n.children:
+            UNPARSED.append(rel)
+            return raw, rel, None
+
+    def at(raw, rel, node):
+        return f'{rel}:{line_at(raw, node.start)}'
+
+    for p in files('common/journal_entries'):
+        raw, rel, tree = read(p)
+        for je in blocks(tree) if tree else []:
+            where = at(raw, rel, je)
+            yield 'JE 名称', je.key, where
+            yield 'JE reason（字段或隐含 _reason）', je.key + '_reason', where
+            yield 'JE _goal（隐含）', je.key + '_goal', where
+            for f in first(je, 'status_desc'):
+                for n, k in field_desc(f):
+                    yield 'JE status_desc', k, at(raw, rel, n)
+            for f in first(je, 'reason'):
+                for n, k in field_desc(f):
+                    yield 'JE reason（字段或隐含 _reason）', k, at(raw, rel, n)
+    for p in files('common/scripted_progress_bars'):
+        raw, rel, tree = read(p)
+        for bar in blocks(tree) if tree else []:
+            for f in first(bar, 'name', 'desc', 'second_desc'):
+                if scalar(f):
+                    yield '进度条 ' + f.key, scalar(f), at(raw, rel, f)
+            for f in first(bar, 'weekly_progress', 'monthly_progress', 'yearly_progress'):
+                for n in f.walk():
+                    if n.key == 'desc' and scalar(n):
+                        yield '进度条增减项 desc', scalar(n), at(raw, rel, n)
+    for p in files('events', deep=True):
+        raw, rel, tree = read(p)
+        for ev in blocks(tree) if tree else []:
+            for f in first(ev, 'title', 'desc', 'flavor'):
+                for n, k in field_desc(f):
+                    yield '事件 ' + f.key, k, at(raw, rel, n)
+            for opt in first(ev, 'option'):
+                for f in first(opt, 'name'):
+                    for n, k in field_desc(f):
+                        yield '事件 option name', k, at(raw, rel, n)
+    for p in [*files('common', deep=True), *files('events', deep=True)]:
+        raw, rel, tree = read(p)
+        for n in tree.walk() if tree else []:
+            if n.key not in ('custom_tooltip', 'custom_tooltip_no_bullet'):
                 continue
+            keys = [scalar(n)] if n.children is None else [scalar(c) for c in first(n, 'text')]
+            for k in keys:
+                if k:
+                    yield 'custom_tooltip', k, at(raw, rel, n)
+    for p in files('common/scripted_buttons'):
+        raw, rel, tree = read(p)
+        for button in blocks(tree) if tree else []:
+            for f in first(button, 'name', 'desc'):
+                if scalar(f):
+                    yield '按钮 ' + f.key, scalar(f), at(raw, rel, f)
+    for p in files('common/decisions'):
+        raw, rel, tree = read(p)
+        for d in blocks(tree) if tree else []:
+            where = at(raw, rel, d)
+            yield '决议名称', d.key, where
+            yield '决议 _desc（隐含）', d.key + '_desc', where
+    for p in files('common/customizable_localization'):
+        raw, rel, tree = read(p)
+        for n in blocks(tree) if tree else []:
             kind = n.scalar('type') or '?'
-            for t in n.all('text'):
-                for c in t.children or []:
-                    if c.key == 'localization_key' and c.value:
-                        yield f'自定义本地化行（type = {kind}）', pdx.unquote(c.value), f'{rel}:{line_at(raw, c.start)}'
+            for t in first(n, 'text'):
+                for c in first(t, 'localization_key'):
+                    if scalar(c):
+                        yield f'自定义本地化行（type = {kind}）', scalar(c), at(raw, rel, c)
 
 
 class Loc:
@@ -280,6 +296,7 @@ def scan(root, game, data_types_dir, paths=None):
     root, game = Path(root), Path(game)
     ctx = Contexts(data_types(data_types_dir))
     table = base_table(game, ctx)
+    base_unparsed = list(UNPARSED)
     loc = Loc(root)
     issues, sites = set(), 0
     # With PATHS every mount is collected; a mount counts when its own file is
@@ -298,6 +315,9 @@ def scan(root, game, data_types_dir, paths=None):
                     allowed = '、'.join(sorted(table.get(mount, {}))) or '无'
                     via = '' if k == key else f'（经 ${k}$）'
                     issues.add(f'{where} {mount} {key}{via}：裸上下文 {c} 在此处无本体先例（本体此处可用：{allowed}）；{HINT}')
+    for rel in UNPARSED:
+        if paths is None or selected(root, root / rel, paths):
+            issues.add(f'{rel}:1 pdx.parse 读不下，第 21 关没有查这个文件的挂处')
     for where, rel, prop, value, provided in gui_strings(root, paths):
         texts = []
         if prop and re.fullmatch(r'[\w.\-]+', value):
@@ -315,4 +335,5 @@ def scan(root, game, data_types_dir, paths=None):
                     continue
                 shown = f' {label}' if label else ''
                 issues.add(f'{where}{shown}：界面里的裸上下文 {c} 没有 datamodel／datacontext 提供，也不是日志挂件里的 JournalEntry；{HINT}')
-    return {'issues': sorted(issues), 'sites': sites, 'table': {m: dict(v) for m, v in table.items()}}
+    return {'issues': sorted(issues), 'sites': sites, 'table': {m: dict(v) for m, v in table.items()},
+            'base_unparsed': base_unparsed}
