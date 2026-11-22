@@ -14,7 +14,8 @@ does not end in .MakeScope.
 
 Sites: quoted strings in the organization's gui/ and data_binding/ files and
 values in its localization files (file names nesnd_congress*, nesnd_org*,
-nesnd_agenda*, nesnd_cw*).
+nesnd_agenda*, nesnd_cw*), plus the gui/, data_binding/ and localization files
+listed in PATHS (root-relative, e.g. git diff --name-only of a batch).
 """
 from __future__ import annotations
 from pathlib import Path
@@ -51,13 +52,13 @@ def expand_head(expr, macros, depth=0):
     return expand_head(body + expr[end:], macros, depth + 1)
 
 
-def sites(root):
-    """(where, text) for organization UI strings and localization values."""
+def sites(root, paths=None):
+    """(where, text) for organization UI strings and localization values, plus files listed in PATHS."""
     ui = [*(root / 'gui').rglob('*.gui'), *(root / 'data_binding').glob('*.txt')] if (root / 'gui').is_dir() else []
     for p in sorted(ui):
-        if not ORG_FILE.search(p.name):
-            continue
         rel = p.relative_to(root).as_posix()
+        if not ORG_FILE.search(p.name) and not (paths and rel in paths):
+            continue
         for i, line in enumerate(p.read_text(encoding='utf-8-sig').splitlines(), 1):
             for quoted in re.findall(r'"([^"]*)"', line):
                 if CALL.search(quoted):
@@ -65,15 +66,15 @@ def sites(root):
     loc = load_loc(root)
     for lang in LANGS:
         for key, (rel, line, text) in loc[lang].items():
-            if ORG_FILE.search(rel.rsplit('/', 1)[-1]) and CALL.search(text):
+            if (ORG_FILE.search(rel.rsplit('/', 1)[-1]) or (paths and rel in paths)) and CALL.search(text):
                 yield f'{rel}:{line}', text
 
 
-def scan(root):
+def scan(root, paths=None):
     root = Path(root)
     macros = load_macros(root)
     issues, count = set(), 0
-    for where, text in sites(root):
+    for where, text in sites(root, paths):
         for m in CALL.finditer(text):
             args, _ = split_args(text, m.end())
             if not args or len(args) != 1:

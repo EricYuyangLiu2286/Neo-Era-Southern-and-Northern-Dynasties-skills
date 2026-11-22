@@ -14,15 +14,21 @@ Mounts. Each localization key is attached where the organization's files name it
   <je>_reason and <je>_goal keys; progress bar name / desc / second_desc and
   the desc of a weekly/monthly/yearly_progress factor; event title / desc /
   flavor / option name; custom_tooltip and custom_tooltip_no_bullet keys;
-  scripted button name / desc; decision name and <decision>_desc.
+  scripted button name / desc; decision name and <decision>_desc; each
+  localization_key row of a customizable_localization definition, grouped by
+  the definition's type (journal_entry, country, ...).
   Keys inlined with $key$ belong to the same mount.
   GUI strings and GUI text/tooltip keys: a journal entry widget
   (gui/journal_entry_widgets/) has JournalEntry; any widget inside an element
   with datamodel or datacontext has the object that element sets, and so does
   anything inside a types/type/template definition (filled in where it is
   used); other bare contexts in a GUI have no base-game precedent.
-  customizable_localization rows inherit the caller's mount and are not judged
-  here (gate 18 covers their SCOPE reads).
+
+Files. Without PATHS the gate reads the organization's files (names
+nesnd_congress*, nesnd_org*, nesnd_agenda*, nesnd_cw*). PATHS (root-relative
+paths, e.g. git diff --name-only of a batch) adds those files: a mount written
+in one of them is judged, and so is any mount, wherever written, whose key or
+an inlined key is defined in a listed localization file.
 
 The allowed contexts of each mount are read from the base game the same way
 (scanning its journal entries, progress bars, events, effects and loc), with one
@@ -35,6 +41,7 @@ from collections import defaultdict
 from pathlib import Path
 import re
 from _international_org_nested_loc import ORG_FILE, LANGS, load_loc
+import pdx  # tools/lib, put on sys.path by _international_org_nested_loc
 
 SCRIPT = ('ROOT', 'SCOPE', 'THIS', 'PREV')
 HEAD = re.compile(r"(?<![\w.'$@])([A-Za-z_]\w*)(?=\s*\.)")
@@ -187,6 +194,20 @@ def mounts(root, keep):
             where = f'{rel}:{line_at(t, m.start())}'
             yield '决议名称', m[1], where
             yield '决议 _desc（隐含）', m[1] + '_desc', where
+    for p in files('common/customizable_localization'):
+        raw, rel = p.read_text('utf-8-sig', 'replace'), p.relative_to(root).as_posix()
+        try:
+            tree = pdx.parse(raw)
+        except ValueError:
+            continue
+        for n in tree.children or []:
+            if not n.key or not n.children:
+                continue
+            kind = n.scalar('type') or '?'
+            for t in n.all('text'):
+                for c in t.children or []:
+                    if c.key == 'localization_key' and c.value:
+                        yield f'自定义本地化行（type = {kind}）', pdx.unquote(c.value), f'{rel}:{line_at(raw, c.start)}'
 
 
 class Loc:
@@ -217,14 +238,19 @@ def base_table(game, ctx):
     return table
 
 
-def gui_strings(root):
+def selected(root, p, paths):
+    """Organization file, or listed in PATHS."""
+    return bool(ORG_FILE.search(p.name)) or (paths is not None and p.relative_to(root).as_posix() in paths)
+
+
+def gui_strings(root, paths=None):
     """(where, rel, value, provided) for quoted strings of organization GUI files.
 
     PROVIDED is True when an enclosing element sets datamodel or datacontext.
     """
     folder = root / 'gui'
     for p in sorted(folder.rglob('*.gui')) if folder.is_dir() else []:
-        if not ORG_FILE.search(p.name):
+        if not selected(root, p, paths):
             continue
         rel = p.relative_to(root).as_posix()
         text = p.read_text(encoding='utf-8-sig')
@@ -249,22 +275,30 @@ def gui_strings(root):
                 yield f'{rel}:{line_at(text, m.start())}', rel, None, tok[1:-1], stack[-1]
 
 
-def scan(root, game, data_types_dir):
+def scan(root, game, data_types_dir, paths=None):
+    """PATHS: None, or a set of root-relative paths to read besides the organization's files."""
     root, game = Path(root), Path(game)
     ctx = Contexts(data_types(data_types_dir))
     table = base_table(game, ctx)
     loc = Loc(root)
     issues, sites = set(), 0
-    for mount, key, where in mounts(root, lambda p: bool(ORG_FILE.search(p.name))):
+    # With PATHS every mount is collected; a mount counts when its own file is
+    # selected or a key it shows is defined in a listed localization file.
+    keep = (lambda p: bool(ORG_FILE.search(p.name))) if paths is None else (lambda p: True)
+    for mount, key, where in mounts(root, keep):
+        own = paths is None or selected(root, root / where.rsplit(':', 1)[0], paths)
         for lang in LANGS:
-            for k, text in loc.expanded(lang, key):
+            chain = loc.expanded(lang, key)
+            if not own and not any(loc.loc[lang][k][0] in paths for k, _ in chain):
+                continue
+            for k, text in chain:
                 found = ctx.in_loc(text)
                 sites += 1 if lang == LANGS[0] else 0
                 for c in sorted(found - set(table.get(mount, {}))):
                     allowed = '、'.join(sorted(table.get(mount, {}))) or '无'
                     via = '' if k == key else f'（经 ${k}$）'
                     issues.add(f'{where} {mount} {key}{via}：裸上下文 {c} 在此处无本体先例（本体此处可用：{allowed}）；{HINT}')
-    for where, rel, prop, value, provided in gui_strings(root):
+    for where, rel, prop, value, provided in gui_strings(root, paths):
         texts = []
         if prop and re.fullmatch(r'[\w.\-]+', value):
             for lang in LANGS:

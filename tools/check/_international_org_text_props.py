@@ -16,6 +16,8 @@ b. The final fontsize_min of a text element must be smaller than its fontsize.
    fontsize_min = 12 in base gui/shared/tab_bars.gui:14, then
    using = fontsize_small sets fontsize = 12 in gui/shared/defaults.gui:41).
    An element whose fontsize cannot be resolved is not judged.
+Files: the organization's gui files (nesnd_congress*, nesnd_cw*, ...), plus
+the gui files listed in PATHS (root-relative, e.g. git diff --name-only).
 """
 from __future__ import annotations
 from pathlib import Path
@@ -156,9 +158,11 @@ def walk(block):
             yield from walk(item)
 
 
-def scan(root, game):
+def scan(root, game, paths=None):
+    """PATHS: None, or root-relative paths whose gui files are read besides the organization's."""
     root, game = Path(root), Path(game)
-    org = [p for p in sorted((root / 'gui').rglob('*.gui')) if ORG_FILE.search(p.name)] if (root / 'gui').is_dir() else []
+    org = [p for p in sorted((root / 'gui').rglob('*.gui'))
+           if ORG_FILE.search(p.name) or (paths and p.relative_to(root).as_posix() in paths)] if (root / 'gui').is_dir() else []
     files = [(p, 'GAME/' + p.relative_to(game).as_posix()) for p in sorted((game / 'gui').rglob('*.gui'))]
     files += [(p, p.relative_to(root).as_posix()) for p in sorted((root / 'gui').rglob('*.gui'))]
     fonts = Fonts(files)

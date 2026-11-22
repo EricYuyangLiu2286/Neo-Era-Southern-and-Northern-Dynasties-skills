@@ -1,6 +1,6 @@
 """Read-only international-organization inventory and structural gates.
 
-Usage: python -B tools/check/international_org_check.py ROOT [--state-skeleton | --preview | --tooltip] [--game DIR] [--data-types DIR]
+Usage: python -B tools/check/international_org_check.py ROOT [--state-skeleton | --preview | --tooltip] [--game DIR] [--data-types DIR] [--paths FILE]
 ROOT is an unpacked mod tree, with common/, events/, gui/, localization/.
 Gate 14 compares persistent writes with references/international-org-state.md;
 --state-skeleton prints the extracted keys as that table's rows instead.
@@ -23,6 +23,8 @@ localization shown at a place whose base-game counterpart never supplies them
 Gate 22 finds GUI text = "..." that is neither one key nor one [ ] expression,
 and text elements whose resolved fontsize_min is not below their fontsize
 (follows widget types and using templates through the base game's gui/).
+Gates 20-22 read the organization's files; --paths FILE (one root-relative
+path per line, e.g. git diff --name-only <start> HEAD) adds those files.
 Writes Markdown to stdout only; exit 0 = all gates pass, 1 = findings,
 2 = invalid input. This checks structure, not engine execution or gameplay.
 """
@@ -103,7 +105,7 @@ def table(headers, rows):
     return '| '+' | '.join(headers)+' |\n|'+'---|'*len(headers)+'\n'+'\n'.join('| '+' | '.join(map(cell,row))+' |' for row in rows)
 
 
-def run(root,state_table=state.TABLE,game=GAME,data_types=DATA_TYPES):
+def run(root,state_table=state.TABLE,game=GAME,data_types=DATA_TYPES,paths=None):
     inv=load(root)
     data=structure.sources(root)
     routes=structure.collect(data)
@@ -317,13 +319,13 @@ def run(root,state_table=state.TABLE,game=GAME,data_types=DATA_TYPES):
     timers=venue_timers.scan(root)
     for item in timers['issues']:issue('会场日志不放限时变量','',item)
     gates['SetRoot 取作用域']
-    roots=setroot.scan(root)
+    roots=setroot.scan(root,paths)
     for item in roots['issues']:issue('SetRoot 取作用域','',item)
     gates['本地化数据上下文']
-    contexts=loc_context.scan(root,game,data_types)
+    contexts=loc_context.scan(root,game,data_types,paths)
     for item in contexts['issues']:issue('本地化数据上下文','',item)
     gates['界面文字属性']
-    props=text_props.scan(root,game)
+    props=text_props.scan(root,game,paths)
     for item in props['issues']:issue('界面文字属性','',item)
     # Four audit tables. Calls use exact tokens and parameter-expanded ORG.
     edges=Counter();refs=defaultdict(list)
@@ -362,6 +364,7 @@ def run(root,state_table=state.TABLE,game=GAME,data_types=DATA_TYPES):
     for item in tips['hints']: print('- '+item)
     print()
     print(f"第 18 关查了 {nested['sites']} 处嵌套取键、{nested['keys']} 个被取的键；第 19 关查了 {timers['files']} 个组织文件。\n")
+    print('第 20–22 关的文件范围：组织命名的文件'+(f"，另加 --paths 列出的 {len(paths)} 个文件" if paths is not None else '（未给 --paths）')+'。\n')
     print(f"第 20 关查了 {roots['sites']} 处 SetRoot；第 21 关查了 {contexts['sites']} 处挂载的文字（含 $键$ 展开）；第 22 关查了 {props['texts']} 处 text、{props['sized']} 个能算出字号和最小字号的文字框（模板 {props['templates']} 个、类型 {props['types']} 个）。\n")
     print('### 第 21 关挂处表（本体先例）\n')
     print(table(['挂处','可用的裸上下文：本体出处'],[(m,'\n'.join(f'{c}：{w}（{k}）' for c,(w,k) in sorted(v.items()))) for m,v in sorted(contexts['table'].items())]))
@@ -380,6 +383,7 @@ def main():
     parser.add_argument('--tooltip',action='store_true',help='run only gate 16 (tooltip reads of hidden_trigger saves) and print its issues and hints')
     parser.add_argument('--game',type=Path,default=GAME,help='base game folder for gates 21 and 22 (default: tools/lib/catalog.py GAME); read only')
     parser.add_argument('--data-types',type=Path,default=DATA_TYPES,help='logs/data_types dump for gate 21 (default: the user documents folder)')
+    parser.add_argument('--paths',type=Path,help='file listing root-relative paths, one per line (e.g. git diff --name-only <start> HEAD); gates 20-22 also read these files')
     args=parser.parse_args()
     if hasattr(sys.stdout,'reconfigure'):sys.stdout.reconfigure(encoding='utf-8')
     try:
@@ -402,7 +406,10 @@ def main():
             return int(bool(tips['issues']))
         if not (args.game/'gui').is_dir():parser.error('--game must contain gui/')
         if not any(args.data_types.glob('data_types_*.txt')):parser.error('--data-types must contain data_types_*.txt')
-        return run(args.root.resolve(),args.state_table,args.game,args.data_types)
+        paths=None
+        if args.paths:
+            paths={line.strip().replace('\\','/').removeprefix('./') for line in args.paths.read_text(encoding='utf-8-sig').splitlines() if line.strip()}
+        return run(args.root.resolve(),args.state_table,args.game,args.data_types,paths)
     except (ValueError,KeyError,OSError,AssertionError) as exc:
         print(f'INPUT_OR_STRUCTURE_ERROR: {exc}',file=sys.stderr)
         return 2
