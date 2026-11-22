@@ -1,7 +1,7 @@
 # 国际组织持久状态键表
 何时读：新增或删除组织状态、写组织的解散、核对某个键由谁写谁清。不必读：只改文字或数值。
 
-共 183 行（183 个键，同一键的变量与修正各占一行）：组织 16、调度 8、会期 81、表决 25、议题 10、发出物 22、界面 20、外部 1。依据大陆会议开发副本提交 33f24cf（O1：删调度层 nesnd_$ORG$_order、议题层 nesnd_$ORG$_grievances，组织层加会场日志上的 nesnd_congress_order_wars）。更早依据 24bca3f（U1；与 c8225fb 相比：界面层加特殊议程的事务筛选 nesnd_cw_affair、事务名单 nesnd_cw_affair_topics 和会务类名单 nesnd_cw_group_4，nesnd_cw_begin_affair 写 step，catalogued 改由 nesnd_cw_open_catalogue 写）。
+共 185 行（185 个键，同一键的变量与修正各占一行）：组织 16、调度 10、会期 81、表决 25、议题 10、发出物 22、界面 20、外部 1。依据大陆会议开发副本 O2（调度层加成员退出的 nesnd_$ORG$_left_recently、nesnd_$ORG$_exits_this_year）。更早依据 33f24cf（O1：删调度层 nesnd_$ORG$_order、议题层 nesnd_$ORG$_grievances，组织层加会场日志上的 nesnd_congress_order_wars）。更早依据 24bca3f（U1；与 c8225fb 相比：界面层加特殊议程的事务筛选 nesnd_cw_affair、事务名单 nesnd_cw_affair_topics 和会务类名单 nesnd_cw_group_4，nesnd_cw_begin_affair 写 step，catalogued 改由 nesnd_cw_open_catalogue 写）。
 
 收录：组织文件（[国际组织](international-org.md) §2、§12 所列各层及会议的事件、on_actions、日志、按钮、决议）写下的国家变量、全局变量、变量名单、全局变量名单、日志变量、修正（add_modifier 与日志的 modifiers_while_active）和组织建立的日志；以及组织文件以外写入名字含 congress 或 $ORG$ 的键。不收局部变量、临时名单和作用域。键照源码写；只在 congress 文件写死的键写 congress 原名。
 
@@ -38,6 +38,8 @@
 | 键 | 种类 | 持有者 | 写入（文件：定义） | 平时何时清 | 解散时 |
 |---|---|---|---|---|---|
 | je_nesnd_congress | 日志 | 会场（context = none 的全局日志，没有持有国） | journal_entries/nesnd_congress：je_nesnd_congress（nesnd_congress_started 成立后由引擎按 possible 建立） | 不结束（无结局） | 结束日志 |
+| nesnd_$ORG$_exits_this_year | 全局变量 | — | nesnd_org_flow：nesnd_org_flow_leave、nesnd_org_flow_yearly | 年度结算时删（nesnd_org_flow_yearly） | 删除 |
+| nesnd_$ORG$_left_recently | 国家变量（带期限） | 退出的国家（连同随宗主国退出的附属国） | nesnd_org_flow：nesnd_org_flow_leave_one | 到期（五年） | 删除 |
 | nesnd_$ORG$_parent_held_seat | 国家变量 | 起义国 | nesnd_org_flow：nesnd_org_flow_prune_members、nesnd_org_flow_record_uprising | 起义结束时删（nesnd_org_flow_finish_uprising） | 删除 |
 | nesnd_$ORG$_succession_close | 国家变量 | 起义国 | nesnd_org_flow：nesnd_org_flow_prune_members | 起义结束时删 | 删除 |
 | nesnd_$ORG$_succession_paid | 国家变量 | 起义国 | nesnd_org_flow：nesnd_org_flow_prune_members | 起义结束时删 | 删除 |
