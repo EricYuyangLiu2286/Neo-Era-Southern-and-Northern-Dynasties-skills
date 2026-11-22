@@ -1,6 +1,6 @@
 """Read-only international-organization inventory and structural gates.
 
-Usage: python -B tools/check/international_org_check.py ROOT [--state-skeleton | --preview | --tooltip]
+Usage: python -B tools/check/international_org_check.py ROOT [--state-skeleton | --preview | --tooltip] [--game DIR] [--data-types DIR]
 ROOT is an unpacked mod tree, with common/, events/, gui/, localization/.
 Gate 14 compares persistent writes with references/international-org-state.md;
 --state-skeleton prints the extracted keys as that table's rows instead.
@@ -15,6 +15,14 @@ Gate 18 finds localization keys reached through a nested lookup (Localize,
 SelectLocalization key arguments, Localize(Concatenate(...)), GetCustom) that
 read SCOPE.
 Gate 19 finds timed variables set on the venue journal entry.
+Gate 20 finds SetRoot arguments that, after data_binding macro expansion, do
+not end in .MakeScope.
+Gate 21 finds bare data contexts (ROOT, SCOPE, JournalEntry, Country, ...) in
+localization shown at a place whose base-game counterpart never supplies them
+(reads the base game and logs/data_types; --game, --data-types).
+Gate 22 finds GUI text = "..." that is neither one key nor one [ ] expression,
+and text elements whose resolved fontsize_min is not below their fontsize
+(follows widget types and using templates through the base game's gui/).
 Writes Markdown to stdout only; exit 0 = all gates pass, 1 = findings,
 2 = invalid input. This checks structure, not engine execution or gameplay.
 """
@@ -33,6 +41,12 @@ import _international_org_tooltip as tooltip
 import international_org_doc_aliases as doc_aliases
 import _international_org_nested_loc as nested_loc
 import _international_org_venue_timers as venue_timers
+import _international_org_setroot as setroot
+import _international_org_loc_context as loc_context
+import _international_org_text_props as text_props
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lib'))
+from catalog import GAME, MOD
+DATA_TYPES = MOD.parent / 'logs' / 'data_types'
 
 # Stable public interface schema. Topic membership comes from register, never
 # from a fixed topic count. Removing an entire dispatcher must also fail.
@@ -89,7 +103,7 @@ def table(headers, rows):
     return '| '+' | '.join(headers)+' |\n|'+'---|'*len(headers)+'\n'+'\n'.join('| '+' | '.join(map(cell,row))+' |' for row in rows)
 
 
-def run(root,state_table=state.TABLE):
+def run(root,state_table=state.TABLE,game=GAME,data_types=DATA_TYPES):
     inv=load(root)
     data=structure.sources(root)
     routes=structure.collect(data)
@@ -302,6 +316,15 @@ def run(root,state_table=state.TABLE):
     gates['会场日志不放限时变量']
     timers=venue_timers.scan(root)
     for item in timers['issues']:issue('会场日志不放限时变量','',item)
+    gates['SetRoot 取作用域']
+    roots=setroot.scan(root)
+    for item in roots['issues']:issue('SetRoot 取作用域','',item)
+    gates['本地化数据上下文']
+    contexts=loc_context.scan(root,game,data_types)
+    for item in contexts['issues']:issue('本地化数据上下文','',item)
+    gates['界面文字属性']
+    props=text_props.scan(root,game)
+    for item in props['issues']:issue('界面文字属性','',item)
     # Four audit tables. Calls use exact tokens and parameter-expanded ORG.
     edges=Counter();refs=defaultdict(list)
     for d in inv.DEFS.values():
@@ -339,6 +362,10 @@ def run(root,state_table=state.TABLE):
     for item in tips['hints']: print('- '+item)
     print()
     print(f"第 18 关查了 {nested['sites']} 处嵌套取键、{nested['keys']} 个被取的键；第 19 关查了 {timers['files']} 个组织文件。\n")
+    print(f"第 20 关查了 {roots['sites']} 处 SetRoot；第 21 关查了 {contexts['sites']} 处挂载的文字（含 $键$ 展开）；第 22 关查了 {props['texts']} 处 text、{props['sized']} 个能算出字号和最小字号的文字框（模板 {props['templates']} 个、类型 {props['types']} 个）。\n")
+    print('### 第 21 关挂处表（本体先例）\n')
+    print(table(['挂处','可用的裸上下文：本体出处'],[(m,'\n'.join(f'{c}：{w}（{k}）' for c,(w,k) in sorted(v.items()))) for m,v in sorted(contexts['table'].items())]))
+    print()
     count=sum(map(len,gates.values()))
     print(f'总计：{len(kinds)} 种议题，{len(routes)} 个分发器，{len(inv.DEFS)} 个定义；{len(gates)} 项门槛，{count} 处问题。')
     return int(bool(count))
@@ -351,6 +378,8 @@ def main():
     parser.add_argument('--state-table',type=Path,default=state.TABLE,help='key table to compare (default: references/international-org-state.md)')
     parser.add_argument('--preview',action='store_true',help='run only gate 15 (preview reads) and print its issues and hints')
     parser.add_argument('--tooltip',action='store_true',help='run only gate 16 (tooltip reads of hidden_trigger saves) and print its issues and hints')
+    parser.add_argument('--game',type=Path,default=GAME,help='base game folder for gates 21 and 22 (default: tools/lib/catalog.py GAME); read only')
+    parser.add_argument('--data-types',type=Path,default=DATA_TYPES,help='logs/data_types dump for gate 21 (default: the user documents folder)')
     args=parser.parse_args()
     if hasattr(sys.stdout,'reconfigure'):sys.stdout.reconfigure(encoding='utf-8')
     try:
@@ -371,7 +400,9 @@ def main():
             print('\n## 提示（不计入门槛）\n')
             for item in tips['hints']:print('- '+item)
             return int(bool(tips['issues']))
-        return run(args.root.resolve(),args.state_table)
+        if not (args.game/'gui').is_dir():parser.error('--game must contain gui/')
+        if not any(args.data_types.glob('data_types_*.txt')):parser.error('--data-types must contain data_types_*.txt')
+        return run(args.root.resolve(),args.state_table,args.game,args.data_types)
     except (ValueError,KeyError,OSError,AssertionError) as exc:
         print(f'INPUT_OR_STRUCTURE_ERROR: {exc}',file=sys.stderr)
         return 2
