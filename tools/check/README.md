@@ -11,6 +11,18 @@
 | `toolkit_check.py` | 用 Paradox Modding Toolkit 的语言服务器检查指定文件，带“多一个右括号”的反例对照 | 改完脚本或本地化后 | `python tools/check/toolkit_check.py --out <报告目录> <MOD 相对路径>…` |
 | `tiger_delta.py` | 对改动前备份和当前源目录各跑一次 vic3-tiger，只列改动文件新增的报错 | 交付前 | `python tools/check/tiger_delta.py --before <备份>/mod --out <报告目录>` |
 
+### 第 1 关的具体议题旗标
+
+从效果登记表的 `register` 行取得议题名。对 `common/scripted_triggers`、`common/script_values`、`common/scripted_effects` 下所有 `nesnd_org_*.txt` 和 `nesnd_congress*.txt` 逐处检查 `flag:<已登记议题>`，包括会议组织、外交、窗口与调参文件。三个目录各自的 `nesnd_org_registry.txt` 承担议题分发，由登记集合与叶契约检查核对。注释中的旗标不计。
+
+历史具名转介仅限 `common/scripted_effects/nesnd_congress.txt` 内以下三处。豁免只认 `nesnd_org_file_referral`、`nesnd_org_register_pending`、`nesnd_org_agenda_candidates` 调用的直接 `KIND = flag:…` 实参，函数里的其他比较照常报出。
+
+| 所属效果 | 允许的 KIND | 用途 |
+|---|---|---|
+| `nesnd_congress_request_peace` | `poland_land`、`poland_guarantee` | 波兰战后割地与保证转介 |
+| `nesnd_congress_fill_docket` | `breach`、`admission` | 违约与入会的法定转介 |
+| `nesnd_congress_default_motion` | `aid_economic`、`levy_raise` | 主席在议程空缺时提出经济援助或提高会费 |
+
 外部检查器：
 
 | 工具 | 位置 | 用途 |

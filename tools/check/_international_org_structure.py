@@ -72,25 +72,47 @@ def ui_check(root,kinds):
             for call in calls.findall(line):
                 if call not in entries:problems.append(f'{path}:{i} core {call}')
     return problems
+# The registry owns the motion-to-leaf dispatch tables. All other organization
+# and shared scripts in these three directories must use the registry interfaces.
+SCRIPT_DIRS = {'scripted_effects', 'scripted_triggers', 'script_values'}
+REGISTRIES = {f'common/{folder}/nesnd_org_registry.txt' for folder in SCRIPT_DIRS}
+
+# Historical callers may supply these literal KIND arguments to filing interfaces.
+NAMED_FILINGS = {
+    'nesnd_congress_request_peace': {'poland_land', 'poland_guarantee'},
+    'nesnd_congress_fill_docket': {'breach', 'admission'},
+    'nesnd_congress_default_motion': {'aid_economic', 'levy_raise'},
+}
+FILING_CALLS = {'nesnd_org_file_referral', 'nesnd_org_register_pending', 'nesnd_org_agenda_candidates'}
+
+
+def mask_named_filings(src):
+    edits = []
+    for owner in pdx.parse(src).children:
+        if owner.key not in NAMED_FILINGS:
+            continue
+        allowed = {'flag:' + kind for kind in NAMED_FILINGS[owner.key]}
+        for call in owner.walk():
+            if call.key in FILING_CALLS and call.op == '=':
+                for arg in call.all('KIND'):
+                    if arg.op == '=' and arg.value in allowed:
+                        edits.append((arg.vstart, arg.vend, ''))
+    return pdx.replace_spans(src, edits)
+
+
 def check(root):
     data=sources(root);routes=collect(data);kinds=set(routes['register']['rows']);problems=[]
     pat=re.compile(r'\bflag:('+'|'.join(sorted(kinds))+r')\b')
     for path,src in data.items():
-        if not (path.rsplit('/',1)[-1] in ('nesnd_org_session.txt','nesnd_org_ballot.txt') or path=='common/scripted_effects/nesnd_congress.txt'):continue
-        owner=None
-        filings={
-            'nesnd_congress_request_peace':{'poland_land','poland_guarantee'},
-            'nesnd_congress_fill_docket':{'breach','admission'},
-            'nesnd_congress_default_motion':{'aid_economic','levy_raise'},
-        }
-        for i,line in enumerate(src.splitlines(),1):
-            heading=re.match(r'^(nesnd_\w+)\s*=',line)
-            if heading:owner=heading[1]
-            line=line.partition('#')[0]
-            # Explicit filing and candidate requests from named story/statutory/default sponsors.
-            if path=='common/scripted_effects/nesnd_congress.txt' and owner in filings:
-                line=re.sub(r'(nesnd_org_(?:file_referral|register_pending|agenda_candidates)\s*=\s*\{[^{}\n]*?\bKIND\s*=\s*)flag:(\w+)',lambda m:m[1]+'<specified>' if m[2] in filings[owner] else m[0],line)
-            if pat.search(line):problems.append(f'{path}:{i} {line.strip()}')
+        parts = Path(path).parts
+        if (parts[0] != 'common' or parts[1] not in SCRIPT_DIRS or path in REGISTRIES
+                or not parts[-1].startswith(('nesnd_org_', 'nesnd_congress'))):
+            continue
+        if path == 'common/scripted_effects/nesnd_congress.txt':
+            src = mask_named_filings(src)
+        for i, line in enumerate(src.splitlines(), 1):
+            for match in pat.finditer(line.partition('#')[0]):
+                problems.append(f'{path}:{i} named motion {match[0]}')
     defs={ (path.split('/')[1],n.key):(n,src[n.start:n.end]) for path,src in data.items() if path.startswith('common/') and ('/nesnd_agenda_' in path or path.endswith('/nesnd_org_registry.txt')) for n in pdx.parse(src).children }
     for hook,spec in routes.items():
         path=spec['path'];src=data[path];name=spec['name'];rows=spec['rows']
