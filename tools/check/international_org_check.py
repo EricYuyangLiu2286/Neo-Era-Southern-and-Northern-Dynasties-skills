@@ -23,7 +23,10 @@ localization shown at a place whose base-game counterpart never supplies them
 Gate 22 finds GUI text = "..." that is neither one key nor one [ ] expression,
 and text elements whose resolved fontsize_min is not below their fontsize
 (follows widget types and using templates through the base game's gui/).
-Gates 20-22 read the organization's files; --paths FILE (one root-relative
+Gate 23 finds organization gui properties that hand GetPlayer to a scripted
+gui or SetRoot with no observer guard (GetMetaPlayer.IsObserver or
+GetPlayer.IsValid) in the value, the element's visible or an enclosing visible.
+Gates 20-23 read the organization's files; --paths FILE (one root-relative
 path per line, e.g. git diff --name-only <start> HEAD) adds those files.
 Writes Markdown to stdout only; exit 0 = all gates pass, 1 = findings,
 2 = invalid input. This checks structure, not engine execution or gameplay.
@@ -46,6 +49,7 @@ import _international_org_venue_timers as venue_timers
 import _international_org_setroot as setroot
 import _international_org_loc_context as loc_context
 import _international_org_text_props as text_props
+import _international_org_observer as observer
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lib'))
 from catalog import GAME, MOD
 DATA_TYPES = MOD.parent / 'logs' / 'data_types'
@@ -327,6 +331,9 @@ def run(root,state_table=state.TABLE,game=GAME,data_types=DATA_TYPES,paths=None)
     gates['界面文字属性']
     props=text_props.scan(root,game,paths)
     for item in props['issues']:issue('界面文字属性','',item)
+    gates['观察者取玩家']
+    watch=observer.scan(root,paths)
+    for item in watch['issues']:issue('观察者取玩家','',item)
     # Four audit tables. Calls use exact tokens and parameter-expanded ORG.
     edges=Counter();refs=defaultdict(list)
     for d in inv.DEFS.values():
@@ -364,8 +371,8 @@ def run(root,state_table=state.TABLE,game=GAME,data_types=DATA_TYPES,paths=None)
     for item in tips['hints']: print('- '+item)
     print()
     print(f"第 18 关查了 {nested['sites']} 处嵌套取键、{nested['keys']} 个被取的键；第 19 关查了 {timers['files']} 个组织文件。\n")
-    print('第 20–22 关的文件范围：组织命名的文件'+(f"，另加 --paths 列出的 {len(paths)} 个文件" if paths is not None else '（未给 --paths）')+'。\n')
-    print(f"第 20 关查了 {roots['sites']} 处 SetRoot；第 21 关查了 {contexts['sites']} 处挂载的文字（含 $键$ 展开）；第 22 关查了 {props['texts']} 处 text、{props['sized']} 个能算出字号和最小字号的文字框（模板 {props['templates']} 个、类型 {props['types']} 个）。\n")
+    print('第 20–23 关的文件范围：组织命名的文件'+(f"，另加 --paths 列出的 {len(paths)} 个文件" if paths is not None else '（未给 --paths）')+'。\n')
+    print(f"第 20 关查了 {roots['sites']} 处 SetRoot；第 21 关查了 {contexts['sites']} 处挂载的文字（含 $键$ 展开）；第 22 关查了 {props['texts']} 处 text、{props['sized']} 个能算出字号和最小字号的文字框（模板 {props['templates']} 个、类型 {props['types']} 个）；第 23 关查了 {watch['sites']} 处把玩家交给界面脚本的属性（类型定义 {watch['types']} 个）。\n")
     print('### 第 21 关挂处表（本体先例）\n')
     if contexts['base_unparsed']:print('本体有 '+str(len(contexts['base_unparsed']))+' 个文件 pdx.parse 读不下，未收先例：'+'、'.join(contexts['base_unparsed'])+'\n')
     print(table(['挂处','可用的裸上下文：本体出处'],[(m,'\n'.join(f'{c}：{w}（{k}）' for c,(w,k) in sorted(v.items()))) for m,v in sorted(contexts['table'].items())]))
@@ -384,7 +391,7 @@ def main():
     parser.add_argument('--tooltip',action='store_true',help='run only gate 16 (tooltip reads of hidden_trigger saves) and print its issues and hints')
     parser.add_argument('--game',type=Path,default=GAME,help='base game folder for gates 21 and 22 (default: tools/lib/catalog.py GAME); read only')
     parser.add_argument('--data-types',type=Path,default=DATA_TYPES,help='logs/data_types dump for gate 21 (default: the user documents folder)')
-    parser.add_argument('--paths',type=Path,help='file listing root-relative paths, one per line (e.g. git diff --name-only <start> HEAD); gates 20-22 also read these files')
+    parser.add_argument('--paths',type=Path,help='file listing root-relative paths, one per line (e.g. git diff --name-only <start> HEAD); gates 20-23 also read these files')
     args=parser.parse_args()
     if hasattr(sys.stdout,'reconfigure'):sys.stdout.reconfigure(encoding='utf-8')
     try:
