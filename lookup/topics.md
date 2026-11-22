@@ -21,6 +21,7 @@
 | 具体人物的出场、任职、保护与退场 | [character-design](../references/character-design.md) | — |
 | 多国路线、历史人物、小国、势力 | [regional-history-and-survival](../references/regional-history-and-survival.md) | — |
 | 世界观、南北朝制度、人物 | — | [canon/narrative-context](../lookup/canon/narrative-context.md)、[canon/north-south-institutions](../lookup/canon/north-south-institutions.md)、canon/worldbook.json、canon/character-book.json |
+| 复核代理交回的批次（逐文件按种类、找出处、v3tree 追衔接、走完整流程、反证、模拟） | 使用 nesnd-analysis 技能，读它的 references/batch-review.md | — |
 | 服装与 UI 兼容、人物像崩溃 | [compatibility](../references/compatibility.md) | — |
 
 标为 1.13.11 的条目是旧版本证据；[engine-facts.md](../lookup/engine-facts.md) 与 [numeric-facts.md](../lookup/numeric-facts.md) 逐条注明 1.15.0 是否已复核，用未复核的条目前先对照当前 GAME。

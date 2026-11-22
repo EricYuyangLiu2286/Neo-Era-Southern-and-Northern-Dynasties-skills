@@ -1,6 +1,6 @@
 ---
 name: nesnd-analysis
-description: 分析 NESND（Neo-Era Southern and Northern Dynasties）维多利亚3 MOD 而不直接修改。在要梳理内容树、核查触发链与可达性、估算概率与节奏、审核代理稿、只出报告时使用。要动手修改时改用 nesnd-fix 或 nesnd-new-content。
+description: 分析 NESND（Neo-Era Southern and Northern Dynasties）维多利亚3 MOD 而不直接修改。在要梳理内容树、核查触发链与可达性、估算概率与节奏、审核代理稿、复核代理交回的批次、只出报告时使用。要动手修改时改用 nesnd-fix 或 nesnd-new-content。
 ---
 
 # NESND：分析
@@ -11,6 +11,7 @@ description: 分析 NESND（Neo-Era Southern and Northern Dynasties）维多利�
 
 1. [content-tree.md](references/content-tree.md)：内容树与防幻觉检查。
 2. nesnd-victoria3 技能的 `references/tools.md`。
+3. 复核代理交回的批次：[batch-review.md](references/batch-review.md)。
 
 ## 可选
 
