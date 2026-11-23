@@ -181,7 +181,7 @@ Error: Failed to fetch variable for 'nesnd_congress_pending_lane' due to not bei
 
 **无方向条约没有 source_country、target_country。** 同盟（alliance）、共同防御（defensive_pact）这类条款没有方向，读 `source_country`、`target_country` 报 `Can only get source_country of directed articles. defensive_pact is not directed`（T6 重跑，波兰保证案条件提示，全部出自窗口的条件悬停）。条件提示会对条约的每一款逐行求值，即使前一行 `has_type` 已不成立，所以只在有方向的条款上读两端：`trigger_if = { limit = { is_directed = yes } source_country = … }`，本体 `common/treaty_articles/31_ship_transfer.txt` 第 288–292 行。判断一国是否为某条约的一方用条约作用域的 `binds = <国家>`（docs/triggers.log「binds」）；无方向条约的双方取条约的 `first_country`、`second_country`（docs/event_targets.log 第 7–23 行）。
 
-**嵌套取到的键看不到 SCOPE。**〔T7 run12，2026-11-21〕顶层键（事件 title／desc／option name、custom_tooltip 的键、界面 text 属性）和用 `$键$` 内联进来的文字能读 `SCOPE`。经 `Localize('键')`、`SelectLocalization(条件,'键1','键2')` 的键名参数、`Localize(Concatenate(…))` 拼出的键、`X.GetCustom('名')` 选中的键取到的那一层另建求值环境，`SCOPE` 为空：读它就报错，这段文字是空的。T7 中每次显示报一组三条（13 次选票 39 条；军援确认页每帧一组，暂停中 27,561 条）。外层的 SelectLocalization 不报错，进到被取的键里第一处读 SCOPE 才报：
+**嵌套取到的键看不到 SCOPE。** 2026-11-23，1.15.2 观察者悬停吴国「第二次靖难」军心条，标签打开的内层读取 `SCOPE.sCountry`，同一秒连报七组错误，随后游戏以 `EXCEPTION_ACCESS_VIOLATION` 崩溃。见文档目录 `Victoria 3/crashes/victoria3_01261023_003501/` 的 `logs/error.log` 末尾与 `exception.txt`。〔T7 run12，2026-11-21〕顶层键（事件 title／desc／option name、custom_tooltip 的键、界面 text 属性）和用 `$键$` 内联进来的文字能读 `SCOPE`。经 `Localize('键')`、`SelectLocalization(条件,'键1','键2')` 的键名参数、`Localize(Concatenate(…))` 拼出的键、`X.GetCustom('名')` 选中的键取到的那一层另建求值环境，`SCOPE` 为空：读它就报错，这段文字是空的。T7 中每次显示报一组三条（13 次选票 39 条；军援确认页每帧一组，暂停中 27,561 条）。外层的 SelectLocalization 不报错，进到被取的键里第一处读 SCOPE 才报：
 
 ```
 Promote 'SCOPE' returned nullptr, in 'nesnd_congress_text_kind('nesnd_congress_','congress_venue','congress_motion_index').IsSet'

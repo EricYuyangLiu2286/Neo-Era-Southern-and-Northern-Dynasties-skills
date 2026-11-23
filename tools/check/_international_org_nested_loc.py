@@ -203,20 +203,20 @@ class Scan:
                 out.append((f"GetCustom({args[0]})", {k for k in rows if k in self.loc[lang]}))
         return out
 
-    def sites(self):
-        """(lang, where, label, text) for organization localization values and UI strings."""
+    def sites(self, *, all_files=False):
+        """(lang, where, label, text) for localization values and UI strings (organization files by default)."""
         for lang in LANGS:
             for key, (rel, line, text) in self.loc[lang].items():
-                if ORG_FILE.search(rel.rsplit('/', 1)[-1]):
+                if all_files or ORG_FILE.search(rel.rsplit('/', 1)[-1]):
                     yield lang, f'{rel}:{line}', key, text
-        ui = [*(self.root / 'gui').rglob('*.gui'), *(self.root / 'data_binding').glob('*.txt')] if (self.root / 'gui').is_dir() else []
+        ui = [*(self.root / 'gui').rglob('*.gui'), *(self.root / 'data_binding').glob('*.txt')]
         for p in sorted(ui):
             rel = p.relative_to(self.root).as_posix()
-            if not ORG_FILE.search(p.name):
+            if not all_files and not ORG_FILE.search(p.name):
                 continue
             for i, line in enumerate(p.read_text(encoding='utf-8-sig').splitlines(), 1):
                 for quoted in re.findall(r'"([^"]*)"', line):
-                    if CALL.search(quoted):
+                    if CALL.search(quoted) or (all_files and 'GetTooltipTag' in quoted):
                         for lang in LANGS:
                             yield lang, f'{rel}:{i}', rel.rsplit('/', 1)[-1], quoted
 

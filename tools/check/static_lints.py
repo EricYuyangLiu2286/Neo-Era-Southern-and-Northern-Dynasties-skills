@@ -10,7 +10,8 @@ Checks over the source folder (read only):
   deadhook a mod file appends to an on_action that nothing fires (not engine, not base game, not called).
   locsv  localisation reads ScriptValue('x') that neither the MOD nor the base game defines.
   tipctx key opened through #tooltip:[X.GetTooltipTag],key reads an object the tag does not pass,
-         or reads Country.MakeScope.ScriptValue inside a country tooltip (failed in game 2026-11-17).
+         reads Country.MakeScope.ScriptValue inside a country tooltip, or reads SCOPE in a key fetched
+         via tooltip markup, Localize, SelectLocalization or GetCustom.
   replace a localisation .yml outside localization/<language>/replace/ (author rule 2026-11-22:
          MOD localisation lives only under replace/). Any hit makes the run exit 1.
 
@@ -28,6 +29,7 @@ import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1] / 'lib'))  # shared modules: catalog, pdx
 from catalog import MOD
 from loc_layout import outside_replace
+from _international_org_nested_loc import Scan
 
 BOM = b'\xef\xbb\xbf'
 BOM_DIRS = ['common', 'events', 'localization']
@@ -180,7 +182,7 @@ def check_anyeq():
 
 
 LOC_LINE = re.compile(r'^\s*([\w.\-]+):\d*\s*"(.*)"\s*$')
-TIP = re.compile(r'#tooltip:\[([^\]]*?)\.?GetTooltipTag\],(\w+)')
+TIP = re.compile(r'[#;]tooltip:\[([^\]]+)\.GetTooltipTag\],([\w.-]+)')
 SV_READ = re.compile(r"ScriptValue\('(\w+)'\)")
 # Data roots a tooltip target may use, by the object its tag passes. ROOT, SCOPE and the other
 # objects are not passed into the target key.
@@ -224,27 +226,38 @@ def check_locsv():
 
 
 def check_tipctx():
-    """Keys opened through #tooltip:[X.GetTooltipTag],key get only the object X passes.
-    Flags (1) data roots in the key that the tag does not pass (ROOT, SCOPE, another object), and
-    (2) Country.MakeScope.ScriptValue inside a country tooltip: on 2026-11-17 nesnd_usm_mandate_rules
-    failed this way in game ("wanted context of type 'Country' ... got context 'TooltipInfo'"), while
-    the base game only reads Country.MakeScope.Var in such keys (content_204_l_english.yml:787)."""
-    out = []
-    keys = load_loc()
-    for k, (f, n, v) in keys.items():
-        for tag, target in TIP.findall(v):
-            want = TAG_ROOT.get(tag)
-            if not want or target not in keys:
+    """Check both tooltip markup forms and keys fetched by localization functions."""
+    scan = Scan(MOD, ())
+    issues = {}
+    for lang, where, caller, value in scan.sites(all_files=True):
+        keys = scan.loc[lang]
+
+        def report(target, problem):
+            path, line, _ = keys[target]
+            issues.setdefault((path, target, problem), {
+                'file': path, 'line': line, 'key': target, 'opened_from': caller,
+                'problem': problem,
+            })
+
+        for tag, target in TIP.findall(value):
+            if target not in keys:
                 continue
-            body = expand(keys, target)
-            tf, tn, _ = keys[target]
-            bad = sorted({r for r in DATA_ROOT.findall(body) if r != want})
-            if bad:
-                out.append({'file': tf, 'line': tn, 'key': target, 'opened_from': k, 'problem': f'reads {"/".join(bad)}; tag passes {want}'})
-            if want == 'Country' and re.search(r'Country\.MakeScope\.ScriptValue\(', body):
-                out.append({'file': tf, 'line': tn, 'key': target, 'opened_from': k, 'problem': 'Country.MakeScope.ScriptValue in a country tooltip (failed in game 2026-11-17); use Country.MakeScope.Var or move the number out'})
-    uniq = {(x['key'], x['problem']): x for x in out}
-    return list(uniq.values())
+            for key in scan.offenders(lang, target):
+                report(key, f'{target} reads SCOPE in a tooltip opened by {tag}')
+            want = 'Country' if tag.endswith('.GetCountry') else TAG_ROOT.get(tag)
+            if want:
+                body = expand(keys, target)
+                bad = sorted(set(DATA_ROOT.findall(body)) - {want, 'SCOPE'})
+                if bad:
+                    report(target, f'reads {"/".join(bad)}; tag passes {want}')
+                if want == 'Country' and 'Country.MakeScope.ScriptValue(' in body:
+                    report(target, 'Country.MakeScope.ScriptValue in a country tooltip; use Country.MakeScope.Var or move the number out')
+
+        for how, targets in scan.fetched(lang, value):
+            for target in sorted(targets):
+                for key in scan.offenders(lang, target):
+                    report(key, f'{how} fetches {target}, which reads SCOPE')
+    return list(issues.values())
 
 
 DOCS = Path(r'D:\Users\Eric Liu\Documents\Paradox Interactive\Victoria 3\docs')
