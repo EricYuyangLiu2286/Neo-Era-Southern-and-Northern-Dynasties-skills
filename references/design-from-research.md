@@ -4,7 +4,7 @@
 > 不必读：单个报错修复、只改文字、只调数值。
 > 本流程以 2026-11-24 印度线重做为原型。实例目录：工作台 `reports/2026-11-24-expansion-journal-patterns/`、`reports/2026-11-24-india-design-review/`。
 
-先学，再盘点，再复盘，最后设计。分批交给执行会话，每批复审后再写下一批。
+先学，再盘点、追出处、取证，再复盘，最后设计。分批交给执行会话，每批复审后再写下一批。
 
 ## 1. 学同类写法，记成体系笔记
 
@@ -25,9 +25,28 @@
 ## 3. 追出处：哪些是作者定的
 
 - 从对话记录里只抽人打的字：`"type":"user"`，且不是工具结果、跨会话消息或系统提醒。按关键词筛，原文照录，写明时间。
+- 对话记录在哪里：
+  - Claude 会话：`C:/Users/Eric Liu/.claude/projects/<项目文件夹>/*.jsonl`，文件很大，用脚本只抽人打的字；
+  - Codex 会话：`C:/Users/Eric Liu/.codex/sessions/<年>/<月>/<日>/`；
+  - 桌面版可以用会话管理的 `search_session_transcripts` 按关键词搜。
 - 列一张设计元素表，每项写：作者定了哪部分（给原话），代理定了哪部分（给文件和节号），作者后来改过或否过什么。
 - 从作者删改过的东西里归纳否决规律，例如绕过原版机制、为了开局能点而改开局、没有原版先例、太客气。写新设计时逐条对照。
 - 写着「待作者裁定」却被代理按默认处理了的，单独列出。
+
+## 3.5 设定素材取证
+
+设计的依据不只是代码和对话，还有作者的设定素材。逐项取证，列成一张表：事实｜出处｜适用年代｜类别。类别分四种：作者设定、文本明载、推算、本设计新拟。
+
+| 素材 | 位置与读法 |
+|---|---|
+| 世界观、制度、人物（技能内） | nesnd-victoria3 技能的 `lookup/canon/`：narrative-context.md、north-south-institutions.md、worldbook.json、character-book.json |
+| 列传的设定 | beiming-biography 技能的 `references/world-canon.md` |
+| 人物列传、PPT | 文案目录 `D:/Users/Eric Liu/OneDrive/文档/文案-EMP2286/Modings/北明战国世/` 下的北明人物列传.docx、北明ppet.pptx，用 beiming-biography 技能的 `scripts/extract_ooxml.py` 提取文字 |
+| 局势图 | 文案目录 `Modings/` 下的各年代地图。先缩小或按图例裁切，照抄图例，不凭颜色猜归属 |
+| 旧项目 | 文案目录 `Modings/` 下的旧 HOI4、EU4、V3 项目，只取设定，不取代码 |
+
+- 说法互相冲突时不调和，列给作者定。
+- 每条写明适用的年代。年代不同的设定不能直接套用到开局。
 
 ## 4. 对照复盘
 
