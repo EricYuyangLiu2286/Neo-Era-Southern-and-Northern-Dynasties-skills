@@ -21,6 +21,7 @@
 | 具体人物的出场、任职、保护与退场 | [character-design](../references/character-design.md) | — |
 | 多国路线、历史人物、小国、势力 | [regional-history-and-survival](../references/regional-history-and-survival.md) | — |
 | 世界观、南北朝制度、人物 | — | [canon/narrative-context](../lookup/canon/narrative-context.md)、[canon/north-south-institutions](../lookup/canon/north-south-institutions.md)、canon/worldbook.json、canon/character-book.json |
+| 给多方、多日志的内容线做顶层设计或重做（学同类写法、盘点、追出处、复盘、思路树、结局表、分批提示词、定时复审） | [design-from-research](../references/design-from-research.md) | — |
 | 复核代理交回的批次（逐文件按种类、找出处、v3tree 追衔接、走完整流程、反证、模拟） | 使用 nesnd-analysis 技能，读它的 references/batch-review.md | — |
 | 服装与 UI 兼容、人物像崩溃 | [compatibility](../references/compatibility.md) | — |
 

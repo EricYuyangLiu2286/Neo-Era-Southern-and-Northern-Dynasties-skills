@@ -21,4 +21,5 @@ description: 分析 NESND（Neo-Era Southern and Northern Dynasties）维多利�
 |---|---|
 | 防幻觉检查 | `references/verification.md` §1 |
 | 概率与节奏 | `references/numeric-scale-contract.md` |
+| 复盘一条内容线、出顶层设计与分批提示词 | `references/design-from-research.md` |
 | 其他主题 | `lookup/topics.md` |
