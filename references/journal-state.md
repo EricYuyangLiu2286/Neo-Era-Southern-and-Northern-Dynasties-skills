@@ -20,11 +20,33 @@
 
 GAME/common/scripted_progress_bars/scripted_progress_bars.md与本MOD ce_french_empire_progress_bars.txt支持monthly_progress/yearly_progress内具名add={desc=... value=...}，value可用脚本值或有守卫的变量。先用原生明细呈现来源，勿用长篇更新说明替代空白条。
 
-已有国家变量供存档与事件使用时，允许同一条公式供原生明细与实际结算共同调用；原生条先于同周期JE脉冲运行，随后JE更新国家变量并绝对set_bar_progress。必须在同一JE完成周期计分与同步；不得再把已经自动增长的bar读回后加同一增量。跨父子JE年度顺序无此保证。新建/旧档、月年同日、按钮改变与临时scope预览都分别查；源码公式相同不等于引擎验收。
-
 一次性schema/init标记与可恢复running标记分开。若开场事件在父JE加入前初始化，孤儿清理可删running；后续恢复不可因init已存在而永远跳过。实际父JE有效且无终局时，恢复running并用has_journal_entry保护显式补齐子JE；不重置进度/信心。on_fail/on_invalid与旧档迁移都应覆盖。
 
 州按钮的开始与暂停都看所属州是否仍存在于本国。原生on_state_owner_change/on_state_created的root为state（GAME/00_code_on_actions，ip4_on_actions有移除州modifier实例）；检查父JE有效后清理失去的州，再用具名国家事件清理对应国家/人物惩罚，保留其他州。补周度检查覆盖旧档与部分割地。普通脚本战争与原生revolution/secession分别判定，不能用is_at_war代替内战。
+
+### 进度条就是状态：读条与何时保留变量（2026-11-24，源目录提交 46d2d80）
+
+日志自己的量（团结、信心、连续月数）存在进度条里，不另存国家变量再每期 `set_bar_progress` 覆盖条，也不把条每期抄回变量。
+
+- **A 类，每期累加的量**：条的 `monthly_progress`/`weekly_progress` 用具名 `add` 逐项累加。按钮、事件改它用 `add_progress`（GAME `common/character_interactions/00_character_interactions.txt:702`）。样板：日本国民团结（见 cohesion-journal.md §1）、西秦朝争 `nesnd_qe1_intrigue_bar`。
+- **B 类，每期按现值重算的量或计数**：唯一写入者直接 `set_bar_progress`（GAME `common/journal_entries/02_brazilian_slavery.txt:248`），计数用 `add_progress = 1`、归零 `set_bar_progress = 0`。样板：西秦三方份额、菲律宾 `nesnd_phi_continuity_bar`。
+- 条值被 `min_value`/`max_value` 截住（GAME `common/scripted_progress_bars/scripted_progress_bars.md:8–9`）。
+
+读条有三种写法：
+
+| 位置 | 写法 | 实例 |
+|---|---|---|
+| 日志作用域的触发器（结局、状态行、`scope:journal_entry = { }`） | `scripted_bar_progress = { name = <条> value >= N }`，只在 journal_entry 作用域可用 | GAME `common/journal_entries/00_player_objectives_great_game.txt:405` |
+| 国家作用域的触发器 | `je:<日志> ?= { scripted_bar_progress = { name = <条> value >= $V$ } }`，日志不在时为假；包成带参数的 scripted trigger，调用写 `<名>_at_least = { V = 60 }` | 源目录 `common/scripted_triggers/nesnd_per_campaign.txt:3` |
+| 算术（脚本值、`scaling_modifiers_while_active`） | 日志里写 `"scope:journal_entry.scripted_bar_progress(<条>)"`；国家作用域写 `"je:<日志>.scripted_bar_progress(<条>)"`，外面用 `has_journal_entry` 守卫并给默认值 | GAME `common/journal_entries/00_communism.txt:466`；源目录 `common/script_values/nesnd_jp_development.txt:135` |
+
+**C 类，保留变量**：符合下面任一条，才用国家或全局变量存值，再写进条。
+- 日志不在时还要读或接续：日志加入前已开始计数；结束后还要读（如结束后才结算的默认结局）；日志失效后会重新加入，数值要接续（A 类重开时条从 `start_value` 起算）；两个日志共用一个池，或政体切换后由另一日志接续。
+- 别国读。跨国读条（`c:X = { je:… ?= { … } }`）没找到原版实例。
+- 全局变量，多国共读或多国累加。
+- 本地化在国家上下文用 `Var('…')` 显示，没有核实过的读条替代。
+
+C 类的写法：变量只有一个写入者，同一日志在周期回调里结算后绝对 `set_bar_progress`；条的 `monthly_progress` 只作明细或不写，不能再加同一增量（原生条先于同周期日志脉冲运行）。跨父子日志的年度顺序没有这个保证。新建、旧档、月年同日、按钮改变与临时 scope 预览都分别查。
 
 ## 2. 父子日志、阶段与终局
 

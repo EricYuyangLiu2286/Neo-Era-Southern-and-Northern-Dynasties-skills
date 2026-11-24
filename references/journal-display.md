@@ -6,7 +6,7 @@
 
 适用于玩家看得到的位置：按钮 `possible`、日志 `possible`/`complete`/`fail` 与非隐藏结局的 `trigger`、决议 `possible`、事件选项 `trigger`，以及按钮和选项的效果栏。按钮 `visible` 不显示，不在此列。scripted trigger/effect 要逐层展开后再查。
 
-**1. 条件里不出现原生的“国家有/没有相关变量”。** 身份、存在性、防重复、内部阶段用 `hidden_trigger`。对玩家有意义的条件写成具名 `custom_tooltip`，一句说清是什么条件（“本年已向会议提案”“距上次答复已满一年”）。法律、建筑、首都、州等原生能说清的条件仍用原生勾叉（见 §1）。
+**1. 条件里不出现原生的“国家有/没有相关变量”。** 身份、存在性、防重复、内部阶段用 `hidden_trigger`。对玩家有意义的条件写成具名 `custom_tooltip`，一句说清是什么条件（“本年已向会议提案”“距上次答复已满一年”）。法律、建筑、首都、州等原生能说清的条件仍用原生勾叉（见 §1）。`if`、`trigger_if` 的 `limit` 不显示，不在此列（见 §1「公开条件逐层展开」）。
 - 反例（2026-11-17 波兰线，部署 5dc18f1c）：「提交波兰议程」`common/scripted_buttons/nesnd_congress.txt`（5dc18f1c 第 18–35 行）的 possible 写 `nesnd_congress_room = yes`、`NOT = { has_variable = nesnd_congress_pending }`、`NOT = { has_variable = nesnd_congress_proposal_cooldown }`，展开后界面显示四行“国家没有相关变量”，玩家看不出缺什么。
 - 正例：原版 `common/scripted_buttons/00_balkan_wars_buttons.txt:164–169` 用 `custom_tooltip = { text = balkan_got_tech_cooldown_tt NOT = { has_variable = balkan_got_tech_cooldown } }` 写冷却。同文件 `:284–285` 把内部标记包进 `hidden_trigger`。`08_tsarpoints_buttons.txt:915–920` 用 `hidden_trigger` 藏完成标记。
 
@@ -36,12 +36,14 @@
 ### 公开条件逐层展开
 
 - 从玩家入口`possible/complete/fail`递归展开scripted trigger后审查。身份枚举、初始化和防重复记录用`hidden_trigger`；影响玩家决定的前置、等待、正在进行的选择，各用一句具名条件；法律、建筑、合法性等仍用原生条件。不要把`visible`或状态分支内的变量误计为屏幕上的裸变量。`any_*`中的国家身份比较见下一小节。
+- 效果 `if`/`else_if` 与触发器 `trigger_if` 的 `limit` 只做判断，不显示在界面上：触发器显示的是 `trigger_if` 的主体，效果显示的是成立那一支的效果。limit 里直接写裸条件（`has_variable` 等），不要包具名 `custom_tooltip`；玩家要看的条件写进主体。原版 `common/scripted_buttons/00_scripted_buttons.txt:55–62`：按钮 `possible` 的 `trigger_if` 用裸 `has_variable` 写 limit，只把主体包进具名提示（同样写法 `05_austria_buttons.txt:951–953`）。2026-11-24 源目录提交 46d2d80 拆掉 759 处 limit 里的具名提示，删了 231 个 `nesnd_ui_` 键。
+- 例外：limit 虽不显示，引擎仍为它生成说明，`any_*` 内部随遍历对象变化的比较照样刷屏，按下一小节把整个 `any_*` 包进具名 `custom_tooltip`。
 
 ### `any_*` 里随遍历对象变化的比较（1.15.1，三次实际刷屏）
 
 规则：会被生成说明的条件里，`any_*` 内部（含经 scripted trigger 展开的部分）不能有 `c:X ?= this`、`this = scope:…` 这类随被遍历对象变化的比较。把整个 `any_*` 包进一句具名 `custom_tooltip`，内部条件不改。包在 scripted trigger 定义里，所有调用处一次修好。
 
-- 会生成说明的位置：按钮 `possible`、事件选项 `trigger`、日志 `possible`/结局 `trigger`、决议 `possible`，以及这些位置效果里 `if` 的 limit。`triggered_desc`、on_action、`hidden_trigger` 只判断，不生成说明。
+- 会生成说明的位置：按钮 `possible`、事件选项 `trigger`、日志 `possible`/结局 `trigger`、决议 `possible`，以及这些位置效果里 `if` 的 limit（limit 不给玩家看，但仍生成说明）。`triggered_desc`、on_action、`hidden_trigger` 只判断，不生成说明。
 - 报错原文：`country_c_equal: Scope dependent values in localization inside an any trigger; consider using a custom_tooltip; at <文件>:<行>`。每生成一次说明，报“国家数 × 内部比较处数”条。界面显示时逐帧重建，几秒就能把 error.log 轮转一遍。
 - 反例：`nesnd_south_unresolved_holdouts = { any_country = { nesnd_south_mainland_holdout = yes … } }`，内部展开出 11 处 `c:X ?= this`，2026-11-12 一局报 28 万多条。
 - 正例：`nesnd_south_unresolved_holdouts = { custom_tooltip = { text = nesnd_south_unresolved_holdouts_tt any_country = { … } } }`。同类修复：`nesnd_europe_america.txt:12`（任务 57）、`scripted_buttons/nesnd_sha_restore_yan.txt:38`。

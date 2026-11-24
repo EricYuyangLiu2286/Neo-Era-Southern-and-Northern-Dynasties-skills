@@ -7,9 +7,9 @@
 ## 1. 结构
 
 ```
-进度条（明细，引擎先算）──┐
+进度条（就是团结值，先算）┐
                           ▼
-月脉冲 <P>_monthly：更新团结值 → 执行上月预选 <P>_settle → 清空 → 为下月预选 <P>_prepare
+月脉冲 <P>_monthly：读团结值   → 执行上月预选 <P>_settle → 清空 → 为下月预选 <P>_prepare
                                       ▲                                   │
                                       │ 同一个条件                         ▼ 写
                                <P>_plan_valid ◄──────────── 国家变量 <P>_next_*（模式、州、Pop、源/目标文化）
@@ -19,7 +19,8 @@
                                       └──────── 本地化：Var(...).GetState / GetCulture、ScriptValue(...) ┘
 ```
 
-- **权威值只有一个。** 用国家变量记团结值，月脉冲末 `set_bar_progress` 覆盖条；条的 `monthly_progress` 只用来显示明细。引擎先跑条的月更新，再跑日志月脉冲（GAME `common/scripted_progress_bars/scripted_progress_bars.md:17`），所以不会重复计分。也可以反过来以条为准、脉冲把条值读进变量（唐衣大食），但同一日志只能选一种。
+- **团结值就是进度条的读数。** 条的 `monthly_progress` 逐项具名累加，不另存国家变量，月脉冲也不 `set_bar_progress` 覆盖条。条的根是日志，各项的国家数值用 `owner.<脚本值>` 取。引擎先跑条的月更新，再跑日志月脉冲（GAME `common/scripted_progress_bars/scripted_progress_bars.md:17`），月脉冲读到的已是本月新值。别处一律经脚本值 `<P>_value` 读条，日志不在时取默认值。日本是这个写法：条 源目录 `common/scripted_progress_bars/nesnd_jp_development.txt`，读数 `nesnd_jp_cohesion_value`（源目录 `common/script_values/nesnd_jp_development.txt:135`）。
+- 只有符合 journal-state.md §1「进度条就是状态」C 类的才另存变量。西秦 `nesnd_qe1_unity_bar` 被波斯读、日志加入前已有值，仍是国家变量加同步写条；唐衣大食是条每月抄进变量的反向镜像，尚未整理。两者都不要照抄。
 - **转化目标在上个月末抽定。** 执行时只读变量，不再抽签。显示与执行调用同一个有效性 trigger，复核失败时两边同时变成“不转化”。
 - **时间写“下次月结”。** 脚本存不了日期，周计数又耗性能（作者 2026-11-12 否决），所以状态行写“下次月结”和“届时团结度须仍低于／高于 X”。
 
@@ -37,7 +38,7 @@
     can_revolution_inherit = no
     is_shown_when_inactive = { <P>_country = yes }
     possible = { <P>_country = yes }
-    immediate = { if = { limit = { NOT = { has_variable = <P>_cohesion } } set_variable = { name = <P>_cohesion value = 70 } } <P>_sync = yes }
+    immediate = { <P>_prepare = yes }
     scripted_progress_bar = <P>_bar
     on_monthly_pulse = { effect = { <P>_monthly = yes } }
     status_desc = {
@@ -56,8 +57,18 @@
         effect = { <P>_clear_plan = yes }
     }
 }
+# scripted_progress_bars（条的根是日志，国家数值用 owner 取）
+<P>_bar = {
+    name = <P>_bar_name
+    desc = <P>_bar_desc
+    min_value = 0 max_value = 100 start_value = 70 default_green = yes
+    monthly_progress = {
+        add = { desc = <P>_order_desc value = owner.<P>_order }      # 每个来源一行
+        add = { desc = <P>_living_desc value = owner.<P>_living }
+    }
+}
 # script_values
-<P>_value = { value = 70 if = { limit = { has_variable = <P>_cohesion } value = var:<P>_cohesion } }
+<P>_value = { value = 70 if = { limit = { has_journal_entry = <P>_journal } value = "je:<P>_journal.scripted_bar_progress(<P>_bar)" } }
 <P>_next_size = {
     value = 0
     if = { limit = { <P>_plan_valid = yes }
@@ -66,11 +77,9 @@
 }
 # scripted_effects
 <P>_monthly = {
-    change_variable = { name = <P>_cohesion add = <P>_delta }
-    clamp_variable = { name = <P>_cohesion min = 0 max = 100 }
+    # 本月增减已由 <P>_bar 先行计入，这里只结算上月预选、为下月预选
     <P>_settle = yes
     <P>_prepare = yes
-    <P>_sync = yes
 }
 <P>_settle = {
     if = { limit = { <P>_plan_valid = yes }
@@ -119,7 +128,8 @@
 
 | 不要这样写 | 应该这样写 | 原因 |
 |---|---|---|
-| 别国也会求值的 value／条件里直接读 `var:<P>_cohesion` | `has_variable` 分支或带默认值的 `<P>_value` | 未设置变量刷 error.log（任务 23） |
+| 另存国家变量 `<P>_cohesion`，月脉冲累加后 `set_bar_progress` 覆盖条 | 条的 `monthly_progress` 自己累加，读数经 `<P>_value` 读条 | 同一个量两份状态；2026-11-24 日本等 A、B 类已改成读条（源目录提交 46d2d80），规则见 journal-state.md §1 |
+| 日志不在时也会求值的 value／条件里直接读 `"je:<P>_journal.scripted_bar_progress(…)"` 或 `var:` | 带 `has_journal_entry` 守卫和默认值的 `<P>_value`；触发器用 `je:<P>_journal ?= { … }` | 对象不存在刷 error.log（任务 23） |
 | 按钮费用读一个只在点击后才写的变量 | 有守卫的 script value | 首次点击报错（任务 36） |
 | 改文化、改宗分两次随机比例 | 先转入过渡文化，再整体改宗、改文化；每次先清残留的过渡文化 | 保证两者落在同一批人身上；中断会留下孤儿文化（西秦，Git 4014560） |
 | `NOT = { culture = scope:目标 }`、`culture = prev.var:目标` | 目标作为参数直接写 `cu:键`；从变量取的文化用 `var:x = { this = cu:键 }` 分支 | 1891 档每次比较都报 “Invalid right side during comparison”，转化静默跳过，刷 1 万条（任务 38） |
@@ -135,7 +145,7 @@
 
 ## 4. 新建清单
 
-- [ ] 团结值只有一个写入者；条 desc 只放读数。
+- [ ] 团结值就是条的读数，由 `monthly_progress` 累加，不另存变量（例外见 journal-state.md §1「进度条就是状态」C 类）；条 desc 只放读数。
 - [ ] 每个预选变量都有写、读（执行、显示或规模值）、清理；用 `v3tree near var:<名>` 核对。
 - [ ] 显示和执行调用同一个 `<P>_plan_valid`；规模值用执行时的同一比例。
 - [ ] 抽签只在预选时做；“不抽”也存；读档入口（bootstrap）不重抽。
