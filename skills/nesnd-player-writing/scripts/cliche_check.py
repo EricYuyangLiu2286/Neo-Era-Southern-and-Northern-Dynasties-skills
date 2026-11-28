@@ -9,6 +9,7 @@
 
 规则 FL1–FL9、EN-FL 来自 2026-11-12 flavor 审核（WORK/reports/2026-11-12-ai-cliche-audit/r3/flavor_check.py），
 FL11–FL14 与收尾统计是 2026-11-15 选国描述返工后补的。
+FL16 处方句、FL17 双三项是 2026-11-28 作者否决「教育规范化」正文后补的（no-invention.md 第 8 节「处方句」）。
 """
 import argparse
 import glob
@@ -33,7 +34,10 @@ RULES = [
     ("FL13 谁就", r"谁[^。]{2,40}[，,]谁(就|便|才)"),
     ("FL14 程度呼应", r"(多久|多少|多远|几分)[^。]{0,20}[，,][^。]{0,20}(就|便)[^。]{0,10}(多久|多少|多远|几分)"),
     ("FL15 网文金句", r"(这一次|到那时|那时候|届时)[，,][^。]{0,14}(代价|账|机会)|机会才会出现"),
+    ("FL16 处方句", r"(若要|要想|只有|要让|要使|要有|要把|要在)[^。”]{2,30}(就必须|就得|必须|才能|才算)|前提是"),
 ]
+# 一句里两组「A、B和C」：常与处方句同出（记账、造册和审案……课程、大学、纸张）。
+TRIAD = r"[^、，。”]{1,10}、[^、，。”]{1,10}(和|与|及|或)[^、，。”]{1,10}"
 EN_RULES = [
     ("EN-FL", r"\b(Same \w+, same|Only now|used to [^.]*\. Now|for the first time|the first thing [^.]* was|is none of our business|still the same)\b"),
     ("EN-FL12", r"\b(does not|do not|cannot|will not)\b[^.;]{3,60},\s*and\b[^.;]{3,60}\b(does not|do not|cannot|will not)\b"),
@@ -83,6 +87,8 @@ def main():
         h = [n for n, rx in RULES if re.search(rx, body)]
         if re.search(FOREIGN, body) and re.search(OLDWORDS, body):
             h.append("FL8 语域错位")
+        if any(len(re.findall(TRIAD, s)) >= 2 for s in re.split(r"[。！？]", body)):
+            h.append("FL17 双三项")
         if h:
             hits.setdefault(k, []).extend(h)
     for k, body in en.items():
