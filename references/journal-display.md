@@ -74,6 +74,14 @@
 
 依据：2026-11-04作者纠正；西秦旧 `nesnd_qe1_unity_laws` 混合公民权、宗教与军队法组，印度共同认同又把社会动荡与公民权混在一起。当前来源与实施要求见 WORK/reports/canon-route-execution-20261104/unity-inventory-and-native-contract.md、batch-b-unity-plan.md；最终是否通过以该批验证报告为准。
 
+### 按选择显示不同的推进条件：用普通 if 包住（作者 2026-11-28 定）
+
+日志有互斥的路线或阶段、各有一组推进条件时，把每组 `progress_condition` 整体包进一个普通 `if`，`limit` 写路线判断。没选的那组不出现在推进条件列表里，每行的 `limit` 不再重复写路线，行名也不加「路线：」前缀。不要改用「把路线写进每行 limit、没选的显示空框」的写法，也不必为此再问作者。
+
+- 原版：GAME `common/scripted_progress_bars/00_victoria_progress_bars.txt:10–17`（`if` 内的 `progress_condition`）。
+- 两组都要起作用的行（固定扣减、与路线无关的惩罚）留在 `if` 外。
+- 本 MOD 用例：「海峡彼岸」`common/scripted_progress_bars/nesnd_jp_korea.txt`，科举、关白两组。
+
 ## 4. 1.15 可见结局与自动激活（2026-11-06）
 
 用户要求独立剧情日志有可见的关闭条件。按当前 `GAME/common/journal_entries/journal_entries.md:135–194`，`outcome` 的 `hidden invalid_outcome` 不显示在结局面板。结构合法不等于玩家能知道如何结束。查每个实际启用的日志：常驻政策可直接显示原有终止条件，不另造满条胜利、奖励或一套存在性分支；真正依附父日志的条目注明父日志，并核实际存续依赖。暂时无目标而允许恢复的隐藏失效，才与长期退出分开。
