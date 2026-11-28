@@ -74,12 +74,12 @@
 
 依据：2026-11-04作者纠正；西秦旧 `nesnd_qe1_unity_laws` 混合公民权、宗教与军队法组，印度共同认同又把社会动荡与公民权混在一起。当前来源与实施要求见 WORK/reports/canon-route-execution-20261104/unity-inventory-and-native-contract.md、batch-b-unity-plan.md；最终是否通过以该批验证报告为准。
 
-### 按选择显示不同的推进条件：用普通 if 包住（作者 2026-11-28 定）
+### 不想显示的推进条目：用普通 if 包住（作者 2026-11-28 定）
 
-日志有互斥的路线或阶段、各有一组推进条件时，把每组 `progress_condition` 整体包进一个普通 `if`，`limit` 写路线判断。没选的那组不出现在推进条件列表里，每行的 `limit` 不再重复写路线，行名也不加「路线：」前缀。不要改用「把路线写进每行 limit、没选的显示空框」的写法，也不必为此再问作者。
+某些推进条目在某种情况下不该出现在推进条件列表里，就把这些 `progress_condition` 包进一个普通 `if`，`limit` 写什么情况下显示。`if` 的 limit 不成立时，里面的条目既不计入，也不显示。互斥路线只是其中一种用法：每条路线一组，各包一个 `if`，没选的那组不出现，每行的 `limit` 不再重复写路线，行名也不加「路线：」前缀。不要改用「把条件写进每行 limit、不适用的显示空框」的写法，也不必为此再问作者。
 
 - 原版：GAME `common/scripted_progress_bars/00_victoria_progress_bars.txt:10–17`（`if` 内的 `progress_condition`）。
-- 两组都要起作用的行（固定扣减、与路线无关的惩罚）留在 `if` 外。
+- 什么情况下都该让玩家看到的行（固定扣减、始终适用的惩罚）留在 `if` 外。
 - 本 MOD 用例：「海峡彼岸」`common/scripted_progress_bars/nesnd_jp_korea.txt`，科举、关白两组。
 
 ## 4. 1.15 可见结局与自动激活（2026-11-06）
