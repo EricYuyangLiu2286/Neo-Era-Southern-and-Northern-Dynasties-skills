@@ -42,6 +42,16 @@ var:bolshevik_leader ?= { is_character_alive = yes }
 
 依据：GAME `common/journal_entries/journal_entries.md:48–68`、`common/on_actions/ip5_on_actions.txt:153–157`、`common/on_actions/_on_actions.md:46`。
 
+### 去掉重复判断（作者 2026-11-29）
+
+写完或改完一个条件，按下面五问对照同一条日志（含进度条、结局、按钮、事件选项、AI）里的全部条件，重复的删去一方。
+
+1. 游戏机制保证 A 成立时 B 必然成立，就不再判断 B。例：别国有 GDP 归本国所有，本国必然持有该国的投资权，游戏里没有不合法的投资，判断了 `gdp_ownership_ratio` 就不再查投资权条约。依据是引擎规则，不是脚本写法。
+2. 两个条件判断同一对象、读同一个值、门槛相同，或一个包含另一个，只留一个。例：「已经立足」改成外资比例 > 0.05 后与进度条的资本一项相同，应删去前者。
+3. 同一组条件不写两份。不要并存「不带提示」与「带提示」、AI 与玩家两个版本；需要隐藏提示时用 `custom_tooltip` 包住同一个触发器。可搜 `_raw`、`_ai`、`_tt` 等后缀的定义对比内容。
+4. 名单只在当次效果里建、筛、清，且筛选条件与入单条件相同，就不建名单，直接用原版迭代器（如战略区下的 `ordered_scope_country`，`effects.log:15554–15556`）。名单只在跨月保存、跨事件传递或来源不能直接迭代时使用。
+5. 原版或本项目已有的触发器内部已经检查的条件，外面不再重复。改之前打开定义看内部写了什么，例：GAME `common/scripted_triggers/00_diplomacy_triggers.txt:70` 的 `has_treaty_foreign_investment_rights_with`。
+
 ## 2. 覆盖原版与编码
 
 按目录分别验证同路径替换、数据库条目替换与追加。现代 `REPLACE:key` 可见于本 MOD 的文化和定义，但不能据此假设 history 文件有同等语义。重复国家/地区定义必须审查有效加载结果。不要用 `.bak` 作活动文件；备份在 WORK/backups 的独立目录。
