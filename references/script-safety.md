@@ -40,6 +40,10 @@ trigger_else = { always = no }
 - 国家脉冲不再判断当前国家是否存活。
 - 已用 `c:X ?= this` 确认身份后不再检查 `exists = c:X`。
 - 只服务一个或几个国家的月度逻辑写在生命周期相符的国家日志月脉冲，或放在有 `trigger` 的国家月脉冲子 on_action。
+- 已知相关国家或地区时，从该国、州地区的实际持有者、关系或日志参与名单取对象；需要发现新成员时，从项目的地域和资格反推候选，同一对象只入名单一次。
+- 写循环或算式前先明确要检验的是阶层、全国均值、精确总量还是存在性，核对原版和引擎已有接口的作用域与数值口径；可直接取值或用等价判定时直接使用，两者都不能满足时才自行计算。
+
+范围与指标实例：GAME `common/journal_entries/07_korea_colonization.txt:40`、`common/journal_entries/00_peoples_springtime_je.txt:443`、`common/script_values/ip5_je_values.txt:529–533`；`event_targets.log:1689–1692`（国家或州的 average_sol）。
 
 依据：GAME `common/journal_entries/journal_entries.md:48–68`、`common/on_actions/ip5_on_actions.txt:153–157`、`common/on_actions/_on_actions.md:46`。
 
