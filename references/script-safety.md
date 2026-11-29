@@ -14,15 +14,10 @@
 4. **延迟回复核整个生命周期。** 沿按钮→请求标记/对象→延迟事件→选项/AI权重→取消/过期清理检查。接收国、发起国、pending、target、双方 sponsor 均可能失效。过期事件用安全的 cancellation_trigger 收尾；接受执行重新检查资格，拒绝清理只操作仍指向本事件接收国的请求。保留冷却与窗口设计，不能未经可达性核对就断言旧事件会覆盖新请求。
 5. **可用条件和实际选择同一集合。** `any_*` 的候选条件应与 `random_*`/`ordered_*` 的 limit 一致，特别是 alive、owner、已有 modifier 等排除项。检查实际执行对象，不以按钮亮起替代结果验证。
 
-条件骨架（country scope；对象有效时才比较）：
+对象变量中的人物须存活时，可以直接检查该人物。原版见 GAME `common/journal_entries/08_bolsheviks.txt:147`。
 
 ```text
-trigger_if = {
-    limit = { exists = var:partner }
-    var:partner = { is_country_alive = yes }
-    NOT = { has_war_with = var:partner }
-}
-trigger_else = { always = no }
+var:bolshevik_leader ?= { is_character_alive = yes }
 ```
 
 查原版链条时可定位 GAME `events/commander_events.txt` 的 saved scope、cancellation_trigger 与 option；`common/scripted_triggers/00_scripted_triggers.txt` 的 trigger_if。原版也存在并列 exists 写法，不能据此覆盖本项目已有的真实失败证据。以修复后的外部援助条件和供给 display 为项目安全实例。
