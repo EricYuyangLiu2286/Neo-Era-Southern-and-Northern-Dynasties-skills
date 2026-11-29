@@ -7,22 +7,17 @@
 适用当前 1.13.11 / build 24799966。供给按钮原生日志已经证明缺失 scope/变量会在预览中报错；外部援助与进度条的同形修复见 [按钮修复记录](<D:/Users/Eric Liu/Documents/Paradox Interactive/Victoria 3/nesnd-workbench/reports/button-guards-20261101/release-notes.md>)。本轮源码/Tiger/MCP检查不是新的引擎验收。
 
 1. **对象先分支，再使用。** `exists`、`has_variable` 与读取并列，以及普通 AND/OR，不构成短路保证。对象变量用 `exists = var:...` 检查可解析对象；数值用 `has_variable` 检查已赋值。保护实际读取的完整链，例如 `s:STATE_TENASSERIM.region_state:DEI`，不是只检查 state_region。`has_war_with`、`has_truce_with`、`relations(...)`、条约国家参数的右侧对象也属于读取。
-2. **谓词缺对象明确返回 false。** `trigger_if` 的 limit 只做安全存在性判断，进入分支后再访问对象；配 `trigger_else = { always = no }`。多层依赖按层嵌套。检查 overlord 时按 `is_subject` 分支；独立国走 this，不让另一并列 AND 求值空 overlord。`?=` 适合允许跳过的副作用，不能单靠它证明“有效目标”条件成立。
+2. **缺失对象的判定。** 优先用 `?=` 安全比较或进入可选作用域；只有对象可能缺失且读取会报错时才写 `trigger_if`。其 limit 不成立时本段不参与判断；需要“对象不存在即为假”的条件应显式表达，不给条件分支例行配 `trigger_else = { always = no }`。原版可选对象见 GAME `common/journal_entries/journal_entries.md:51–54`；单纯判断是否存在见 `triggers.log:7115–7118`。
 3. **预览与执行分开。** `visible`/`possible`/选项 `trigger` 不保护 effect 的预览；`hidden_effect` 也不建立安全边界。effect 内重新检查实际前置条件。预览不能假定前面的 `set_variable` 或 `save_scope_as` 已执行：进度条读取临时 scope 前加存在性分支；读取数值再核变量。缺值无明确默认语义时跳过刷新，不能给对象塞零。只有“未累计周数=0”等有定义的数值才用安全 script_value。
-进度条的数值函数也须独立处理未初始化上下文，不能把JE的possible、is_shown_when_inactive或immediate当作读取保护。2026-11-03真实QE1日志和存档显示：其他国家持有未激活JE，数值函数仍触发缺变量报错。用script_value的has_variable分支返回无变化值；状态文字/完成条件用trigger_if并明确缺值false。不要为消除错误向所有国家写入西秦变量，也不要重置已有进度。回归证据：WORK/reports/qe1-variable-20261103/diagnosis.md。
+进度条的数值函数也须独立处理未初始化上下文，不能把JE的possible、is_shown_when_inactive或immediate当作读取保护。2026-11-03真实QE1日志和存档显示：其他国家持有未激活JE，数值函数仍触发缺变量报错。用script_value的has_variable分支返回无变化值；状态文字和完成条件按第 2 条处理缺值。不要为消除错误向所有国家写入西秦变量，也不要重置已有进度。回归证据：WORK/reports/qe1-variable-20261103/diagnosis.md。
 
 4. **延迟回复核整个生命周期。** 沿按钮→请求标记/对象→延迟事件→选项/AI权重→取消/过期清理检查。接收国、发起国、pending、target、双方 sponsor 均可能失效。过期事件用安全的 cancellation_trigger 收尾；接受执行重新检查资格，拒绝清理只操作仍指向本事件接收国的请求。保留冷却与窗口设计，不能未经可达性核对就断言旧事件会覆盖新请求。
 5. **可用条件和实际选择同一集合。** `any_*` 的候选条件应与 `random_*`/`ordered_*` 的 limit 一致，特别是 alive、owner、已有 modifier 等排除项。检查实际执行对象，不以按钮亮起替代结果验证。
 
-条件骨架（country scope；对象有效时才比较）：
+对象变量中的人物须存活时，可以直接检查该人物。原版见 GAME `common/journal_entries/08_bolsheviks.txt:147`。
 
 ```text
-trigger_if = {
-    limit = { exists = var:partner }
-    var:partner = { is_country_alive = yes }
-    NOT = { has_war_with = var:partner }
-}
-trigger_else = { always = no }
+var:bolshevik_leader ?= { is_character_alive = yes }
 ```
 
 查原版链条时可定位 GAME `events/commander_events.txt` 的 saved scope、cancellation_trigger 与 option；`common/scripted_triggers/00_scripted_triggers.txt` 的 trigger_if。原版也存在并列 exists 写法，不能据此覆盖本项目已有的真实失败证据。以修复后的外部援助条件和供给 display 为项目安全实例。
@@ -32,6 +27,20 @@ trigger_else = { always = no }
 修改闭包后检查引用缺失、取消/过期、对象转属与预览四类边界；外部检查须绑定文件 SHA。现有回归工具为 `WORK/tools/check_button_guards_20261101.py`，覆盖真实源码结构及数据不变性，不模拟 Jomini。原生日志复发时扩展相应断言。读取 MCP 嵌套结构用精确 key_path（例如 `cancellation_trigger.NOT`），`[block]` 只表示未展开。
 
 局部重写保留原 token 的引号、重复键和注释；尤其 `"relations(scope:...)"` 不能由宽松 parser 的 emitter 丢掉引号。格式化只限受改定义，以保序 AST 等价及独立 Tiger 复核。新脚本采用 UTF-8 BOM；原文件保留编码/换行。
+
+## 周期入口
+
+- 日志依开启条件激活，周期入口不补开日志。
+- 进度条是状态，直接读条；跨日志或多国共读按 journal-state.md 的 C 类处理。
+- 国家脉冲不再判断当前国家是否存活。
+- 已用 `c:X ?= this` 确认身份后不再检查 `exists = c:X`。
+- 只服务一个或几个国家的月度逻辑写在生命周期相符的国家日志月脉冲，或放在有 `trigger` 的国家月脉冲子 on_action。
+- 已知相关国家或地区时，从该国、州地区的实际持有者、关系或日志参与名单取对象；需要发现新成员时，从项目的地域和资格反推候选，同一对象只入名单一次。
+- 写循环或算式前先明确要检验的是阶层、全国均值、精确总量还是存在性，核对原版和引擎已有接口的作用域与数值口径；可直接取值或用等价判定时直接使用，两者都不能满足时才自行计算。
+
+范围与指标实例：GAME `common/journal_entries/07_korea_colonization.txt:40`、`common/journal_entries/00_peoples_springtime_je.txt:443`、`common/script_values/ip5_je_values.txt:529–533`；`event_targets.log:1689–1692`（国家或州的 average_sol）。
+
+依据：GAME `common/journal_entries/journal_entries.md:48–68`、`common/on_actions/ip5_on_actions.txt:153–157`、`common/on_actions/_on_actions.md:46`。
 
 ## 2. 覆盖原版与编码
 
