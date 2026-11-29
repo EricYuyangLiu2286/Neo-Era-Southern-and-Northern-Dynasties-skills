@@ -18,7 +18,9 @@ Checks over the source folder (read only):
 The anyeq check is a text scan. A hit is a risk to review, not proof of an error: it fires only
 when the condition is actually described in the UI.
 
-    python tools/check/static_lints.py [--root DIR] [--checks bom,color,anyeq,locsv,tipctx,deadhook,replace] [--out report.json]
+  pulseguards  country monthly children without a trigger and constant-false else on periodic paths.
+
+    python tools/check/static_lints.py [--root DIR] [--checks bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards] [--out report.json]
 """
 import argparse
 import json
@@ -292,6 +294,70 @@ def check_deadhook():
     return out
 
 
+
+def check_pulse_guards():
+    """Find unguarded country hooks and constant-false else branches on periodic paths."""
+    from collections import defaultdict, deque
+    import pdx
+
+    actions = defaultdict(list)
+    scripts = defaultdict(list)
+    timers = []
+    monthly_hooks = []
+    periods = {'on_daily_pulse', 'on_weekly_pulse', 'on_monthly_pulse', 'on_yearly_pulse',
+               'daily_progress', 'weekly_progress', 'monthly_progress', 'yearly_progress'}
+    for folder in ('on_actions', 'journal_entries', 'scripted_progress_bars',
+                   'scripted_effects', 'scripted_triggers', 'script_values'):
+        for path in sorted((MOD / 'common' / folder).glob('*.txt')):
+            source, root = pdx.read(path)
+            rel = path.relative_to(MOD).as_posix()
+            for node in root.children or ():
+                if not node.key or node.children is None:
+                    continue
+                name = node.key.removeprefix('REPLACE:')
+                entry = (rel, source, node, name)
+                if folder == 'on_actions':
+                    actions[name].append(entry)
+                    if re.match(r'^on_\w+_pulse(?:_|$)', name):
+                        timers.append(entry)
+                    if name == 'on_monthly_pulse_country':
+                        for group in node.all('on_actions'):
+                            monthly_hooks.extend(group.values())
+                elif folder in ('journal_entries', 'scripted_progress_bars'):
+                    timers.extend((rel, source, child, name) for child in node.children if child.key in periods)
+                else:
+                    scripts[name].append(entry)
+
+    issues = []
+    for name in sorted(set(monthly_hooks)):
+        for rel, source, node, owner in actions[name]:
+            if node.get('trigger') is None:
+                issues.append({'file': rel, 'line': line_of(source, node.start), 'key': owner,
+                               'rule': 'country-monthly-without-trigger'})
+
+    queue = deque(timers)
+    seen = set()
+    while queue:
+        rel, source, node, owner = queue.popleft()
+        identity = (rel, node.start)
+        if identity in seen:
+            continue
+        seen.add(identity)
+        for child in node.walk():
+            if child.key == 'trigger_else' and len(child.children or ()) == 1 and child.scalar('always') == 'no':
+                issues.append({'file': rel, 'line': line_of(source, child.start), 'key': owner,
+                               'rule': 'pulse-constant-false-else'})
+            if child.key == 'on_actions':
+                for target in child.values():
+                    queue.extend(actions.get(target, ()))
+            elif child.key == 'trigger_on_action':
+                queue.extend(actions.get(child.value or child.scalar('on_action'), ()))
+            if child is not node:
+                queue.extend(scripts.get(child.key, ()))
+                queue.extend(scripts.get(child.value, ()))
+    return sorted(issues, key=lambda hit: (hit['file'], hit['line'], hit['rule']))
+
+
 def check_replace():
     return [{'file': rel, 'rule': '本地化 yml 必须放在 localization/<语言>/replace/ 下'} for rel in outside_replace(MOD)]
 
@@ -300,12 +366,12 @@ def main():
     global MOD
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--root', type=Path, help='MOD tree to scan (default: catalog.MOD, the source folder)')
-    ap.add_argument('--checks', default='bom,color,anyeq,locsv,tipctx,deadhook,replace')
+    ap.add_argument('--checks', default='bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards')
     ap.add_argument('--out', type=Path)
     a = ap.parse_args()
     if a.root:
         MOD = a.root.resolve()
-    fns = {'bom': check_bom, 'color': check_color, 'anyeq': check_anyeq, 'locsv': check_locsv, 'tipctx': check_tipctx, 'deadhook': check_deadhook, 'replace': check_replace}
+    fns = {'bom': check_bom, 'color': check_color, 'anyeq': check_anyeq, 'locsv': check_locsv, 'tipctx': check_tipctx, 'deadhook': check_deadhook, 'replace': check_replace, 'pulseguards': check_pulse_guards}
     res = {c: fns[c]() for c in a.checks.split(',')}
     for c, items in res.items():
         print(f'{c}: {len(items)}')
