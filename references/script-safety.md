@@ -36,6 +36,7 @@ var:bolshevik_leader ?= { is_character_alive = yes }
 - 已用 `c:X ?= this` 确认身份后不再检查 `exists = c:X`。
 - 只服务一个或几个国家的月度逻辑写在生命周期相符的国家日志月脉冲，或放在有 `trigger` 的国家月脉冲子 on_action。
 - 已知相关国家或地区时，从该国、州地区的实际持有者、关系或日志参与名单取对象；需要发现新成员时，从项目的地域和资格反推候选，同一对象只入名单一次。
+- 每月重算的缓存计数直接赋值（作者 2026-11-29：「不用清零，每个月赋值」）：先现数，再 `set_variable` 写入新数，失去对象时赋 0 或去掉。不要写「月初按名单清零、首见赋 0、再逐项累加」：国家有变量却不在名单里时（如国家对象被替换、变量被继承），计数会逐月叠加。实例：印度次大陆地区数曾累加到 352（实际 17），见源提交 cf31799。
 - 写循环或算式前先明确要检验的是阶层、全国均值、精确总量还是存在性，核对原版和引擎已有接口的作用域与数值口径；可直接取值或用等价判定时直接使用，两者都不能满足时才自行计算。
 
 范围与指标实例：GAME `common/journal_entries/07_korea_colonization.txt:40`、`common/journal_entries/00_peoples_springtime_je.txt:443`、`common/script_values/ip5_je_values.txt:529–533`；`event_targets.log:1689–1692`（国家或州的 average_sol）。
