@@ -2,11 +2,11 @@
 
 > 何时读：游戏更新时复查被整文件覆盖的原版文件；新增或撤回同路径覆盖时。不必读：只改本 MOD 自有文件。重新生成：`python tools/lookup/vanilla_overrides.py`（见 [tools.md](../references/tools.md)）。
 
-对照 Victoria 3 1.15.2，Steam build 26763837。文件夹从 MOD 根目录或原版 `game/` 起算，拼上文件名即可定位双方文件。
+对照 Victoria 3 1.15.3，Steam build 27028128。文件夹从 MOD 根目录或原版 `game/` 起算，拼上文件名即可定位双方文件。
 
 本表用于复查整文件覆盖。新增、撤回同路径覆盖，或完成版本迁移时，按源目录中的运行文件与本机原版重新比对，并同步技能副本。独立文件中的 `REPLACE:` 按覆盖的定义另行比对；例如秀全的通用选人条件对应 `common/scripted_triggers/00_ep2_victoria_scripted_triggers.txt` 中的 `character_is_valid_for_events`。
 
-## 科举投票制涉及的单条原版覆盖（1.15.2 已核：四个原版对象在 1.15.2 均未改动）
+## 科举投票制涉及的单条原版覆盖（1.15.3 已核：四个原版对象在 1.15.2、1.15.3 均未改动）
 
 | 原版文件 | 单条覆盖键 | MOD 文件 | 复查内容 |
 | --- | --- | --- | --- |
@@ -15,9 +15,9 @@
 | `common/amendments/00_amendments_historical_04.txt` | `amendment_electoral_clientelism`、`amendment_tradition_of_free_elections` | `common/amendments/nesnd_keju_voting_overrides.txt` | 两条适用法律清单分别加入科举 |
 | `common/scripted_triggers/00_ep2_victoria_scripted_triggers.txt` | `country_is_abolishing_bakufu` | `common/scripted_triggers/nesnd_keju_voting.txt` | 废除幕府的颁布判断加入科举 |
 
-## AI 触发器的单条原版覆盖（1.15.2 已核，2026-11-14 由整文件覆盖改来）
+## AI 触发器的单条原版覆盖（1.15.3 已核，2026-11-14 由整文件覆盖改来）
 
-原版 `common/scripted_triggers/00_ai_triggers.txt` 不再整文件覆盖。MOD 文件 `common/scripted_triggers/ce_ai_triggers.txt` 用 `REPLACE:` 只替换下面 4 个键，原版其余 71 个触发器照常加载。版本更新时，把这 4 个键与新原版逐条比对，再把 MOD 的改动合并进去。1.15.2 只改了 `has_je_conquest_reason`（加俄国 `ecumenical_question_var` 一项），已合入。
+原版 `common/scripted_triggers/00_ai_triggers.txt` 不再整文件覆盖。MOD 文件 `common/scripted_triggers/ce_ai_triggers.txt` 用 `REPLACE:` 只替换下面 4 个键，原版其余 71 个触发器照常加载。版本更新时，把这 4 个键与新原版逐条比对，再把 MOD 的改动合并进去。1.15.2 只改了 `has_je_conquest_reason`（加俄国 `ecumenical_question_var` 一项），已合入。1.15.3 只新增 `ai_is_threatening_neighbor`，这 4 个键未改。
 
 | 单条覆盖键 | 与原版的差异 |
 | --- | --- |
@@ -40,7 +40,16 @@
 | `je_tp_tsar_gendarme_of_europe`（`common/journal_entries/08_tsarpoints.txt`） | `common/journal_entries/CE_08_tsar_gendarme_disabled.txt` | MOD 已停用，原版只改地图配色，不跟 |
 | `je_great_game_control`（`common/journal_entries/00_player_objectives_great_game.txt`） | `common/journal_entries/nesnd_disable_great_game.txt` | MOD 为停用空壳，不跟 |
 
-## 内容有改动（195 个）
+## 用 `REPLACE:`/`INJECT:` 覆盖、1.15.3 原版改过的对象（2026-12-04 迁移时逐个比对）
+
+| 原版对象（文件） | MOD 文件 | 1.15.3 的处理 |
+| --- | --- | --- |
+| `law_chiefdom`、`law_colonial_administration`、`law_theocracy`、`law_corporate_state`（`common/laws/00_governance_principles.txt`） | `common/laws/nesnd_sha_governance_lock.txt` | 原版 `can_enact` 开头加「附属国不得是共主邦联或王冠领地」，MOD 照加，登莱解锁条件保留 |
+| `law_peasant_proprietorship`（`common/laws/01_land_reform.txt`） | `common/laws/nesnd_cne_ai_agenda_overrides.txt` | 自耕农政治力量由 `_mult = 0.15` 改为 `country_farmers_pol_str_add = 0.25`，MOD 照改 |
+| `guarantee_independence`（`common/treaty_articles/02_guarantee_independence.txt`） | `common/treaty_articles/nesnd_egypt_guarantee_overrides.txt` | `mutual_exclusions` 加两个新条款 `establish_protectorate`、`establish_tributary`，MOD 照加 |
+| `law_religious_schools`（`common/laws/01_education_system.txt`） | `common/laws/nesnd_education_system.txt` | MOD 只 `INJECT` 了 `is_visible`，原版改动（信仰集团政治力量改 `country_clergymen_pol_str_add = 5`）直接生效 |
+
+## 内容有改动（197 个）
 
 | 文件夹 | 文件名 |
 | --- | --- |
@@ -62,10 +71,11 @@
 | `common/history/buildings` | `13_australasia.txt`、`14_siberia.txt`、`15_russia.txt` |
 | `common/history/characters` | `dei - dutch east indies.txt`、`fra - france.txt`、`jap - japan.txt`、`mug - hindustan.txt`、`per - persia.txt` |
 | `common/history/characters` | `phi - philippines.txt`、`rus - russia.txt` |
-| `common/history/countries` | `aus - austria.txt`、`dei - dutch east indies company.txt`、`ezo - ezochi.txt`、`fra - france.txt`、`frm - frankfurt am main.txt` |
-| `common/history/countries` | `gbr - great britain.txt`、`jap - japan.txt`、`kra - krakow.txt`、`lkt - lakota.txt`、`mug - mughals.txt` |
-| `common/history/countries` | `net - netherlands.txt`、`per - persia.txt`、`phi - philippines.txt`、`pru - prussia.txt`、`rus - russia.txt` |
-| `common/history/countries` | `spa - spain.txt`、`spc - carlist spain.txt`、`swe - sweden.txt`、`tas - tasmania.txt`、`tib - tibet.txt` |
+| `common/history/countries` | `aus - austria.txt`、`bhu - bhutan.txt`、`dei - dutch east indies company.txt`、`ezo - ezochi.txt`、`fra - france.txt` |
+| `common/history/countries` | `frm - frankfurt am main.txt`、`gbr - great britain.txt`、`jap - japan.txt`、`kra - krakow.txt`、`lkt - lakota.txt` |
+| `common/history/countries` | `mug - mughals.txt`、`net - netherlands.txt`、`per - persia.txt`、`phi - philippines.txt`、`pru - prussia.txt` |
+| `common/history/countries` | `rus - russia.txt`、`spa - spain.txt`、`spc - carlist spain.txt`、`swe - sweden.txt`、`tas - tasmania.txt` |
+| `common/history/countries` | `tib - tibet.txt` |
 | `common/history/diplomacy` | `00_relations.txt`、`00_rivalries.txt`、`00_subject_relationships.txt`、`00_truces.txt` |
 | `common/history/diplomatic_plays` | `00_carlist_war.txt` |
 | `common/history/lobbies` | `00_lobbies.txt` |
@@ -112,8 +122,8 @@
 | `gui` | `culture_panel.gui` |
 | `map_data` | `adjacencies.csv`、`default.map`、`heightmap.png`、`packed_heightmap.png`、`province_terrains.txt` |
 | `map_data` | `provinces.png`、`rivers.png` |
-| `map_data/state_regions` | `00_west_europe.txt`、`05_north_america.txt`、`08_middle_east.txt`、`09_central_asia.txt`、`11_east_asia.txt` |
-| `map_data/state_regions` | `12_indonesia.txt`、`13_australasia.txt`、`14_siberia.txt`、`15_russia.txt` |
+| `map_data/state_regions` | `00_west_europe.txt`、`05_north_america.txt`、`08_middle_east.txt`、`09_central_asia.txt`、`10_india.txt` |
+| `map_data/state_regions` | `11_east_asia.txt`、`12_indonesia.txt`、`13_australasia.txt`、`14_siberia.txt`、`15_russia.txt` |
 
 ## 仅编码标记或换行有差异（1 个）
 
