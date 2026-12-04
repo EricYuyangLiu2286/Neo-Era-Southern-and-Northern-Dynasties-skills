@@ -52,6 +52,7 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
 
    技能里没有对应条目时，说明缺什么，按 nesnd-tools 技能提出补充，不顺手改。
    反例：作者说南方倾向公式不对，接着调舰队系数。正例：指出没读 [numeric-scale-contract.md](references/numeric-scale-contract.md) 第 1 条（GDP、陆军数、舰队数不同层，不能直接相加），按它查公式各项和同批公式，再改。
+9. **新内容先写进已有文件，不为单个条目新建文件。** 文件按原版该文件夹的分法归类，例如法律是一个法律组一个文件。同类已有 MOD 文件的，新条目和对原版条目的 REPLACE 覆盖都写进去，本地化写进同一题目已有的 yml。原版和 MOD 都没有同类文件时才新建，文件名照原版的分类取。写任务给执行者时，在任务里写明放进哪个已有文件。
 
 ## 4. 按任务用对应技能
 
