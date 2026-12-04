@@ -24,7 +24,7 @@
 
 条约预检与创建的商品字段（`good` / `goods`）见[原生条约、供给和援助](native-treaty-aid.md)，1.15.0 已核。
 
-### 战争目标被作废：先查 settings，再查 valid〔1.15.1，2026-11-18 存档证据；去掉设置后的效果待实机确认。`war_goal_types.md` 的引文 1.15.2 已核〕
+### 战争目标被作废：先查 settings，再查 valid〔1.15.1，2026-11-18 存档证据；去掉设置后的效果待实机确认。`war_goal_types.md` 的引文 1.15.3 已核（文件未改）〕
 
 - 现象：议和界面“索取的战争目标”里少了一方的目标。解码存档（tools/logs-saves 的 Rakaly）后，在 `war_goal_manager` 里找到该 `type`，会看到 `status=discarded`。目标一旦作废就不会恢复，复测必须重新开战。
 - 作废有两层检查。一层是脚本 `valid`；另一层是引擎按 `settings` 做的代码检查（GAME `common/war_goal_types/war_goal_types.md`：valid 是 “in addition to some basic validation code-side”）。代码检查不过，`valid` 写得再宽也照样作废。所以先核对 settings 里每一项都与原版同类目标一致，再去查 valid。
@@ -50,9 +50,9 @@
 
 ## 加载期要求与说明的数据上下文
 
-〔1.15.1 已核：2026-11-12 本机 error.log 与 GAME 源码；本节引用的 GAME 行（`ai_regional_objectives_l_english.yml:5`、`agitators_4_l_simp_chinese.yml:238`、`00_tutorial.txt:871`、`ip2_misc_01_l_english.yml:497`）1.15.2 已核，报错行为未在 1.15.2 复测〕
+〔1.15.1 已核：2026-11-12 本机 error.log 与 GAME 源码；本节引用的 GAME 行（`ai_regional_objectives_l_english.yml:5`、`agitators_4_l_simp_chinese.yml:238`、`00_tutorial.txt:871`、`ip2_misc_01_l_english.yml:497`）1.15.3 已核（文件未改），报错行为未在 1.15.2、1.15.3 复测〕
 
-- 数据函数的单引号参数中引用本地化键须写 `$键|q$`。写成 `$键$` 会在游戏加载时报 `missing required quote-escaping`。〔报错 1.15.1 已核；本体写法 1.15.2 已核〕本体 `localization/english/ai_regional_objectives_l_english.yml:5` 用 `Concept('concept_claim', '$concept_claims|q$')`；字面文字可直接写在单引号内，见 `localization/simp_chinese/agitators_4_l_simp_chinese.yml:238` 的 `Concept('concept_pop', '人群')`。工作台 `tools/loc_link_check.py` 目前不检查该转义。
+- 数据函数的单引号参数中引用本地化键须写 `$键|q$`。写成 `$键$` 会在游戏加载时报 `missing required quote-escaping`。〔报错 1.15.1 已核；本体写法 1.15.3 已核〕本体 `localization/english/ai_regional_objectives_l_english.yml:5` 用 `Concept('concept_claim', '$concept_claims|q$')`；字面文字可直接写在单引号内，见 `localization/simp_chinese/agitators_4_l_simp_chinese.yml:238` 的 `Concept('concept_pop', '人群')`。工作台 `tools/loc_link_check.py` 目前不检查该转义。
 - `variable_list_size`：script_docs 写 `{ name = X target >= Y }`，引擎读不进 `target`（`Failed to read 'target' for 'variable_list_size'`），条件结果不可靠。另一个已启用 MOD 写 `value <= 15`，本 MOD 已改为 `value = …`，是否生效以下次 error.log 为准。
 - `.type` 能从建筑、法律等多种对象取类型（`docs/event_targets.log` 的 `### type`）。写成 `currently_enacting_law.type = { is_same_law_group_as = … }` 时，引擎按 building_type 解析，报 `Inconsistent trigger scopes (building_type vs. law_type)`。把 `.type` 放到被比较的一边：`law_type:law_tenant_farmers = { is_same_law_group_as = root.currently_enacting_law.type }`（GAME `00_tutorial.txt:871`）。
 - 事件正文没有 Date 上下文，`[Date.GetString]` 报 `No context supplied … 'Date'`。原版只在代码提供日期的冷却提示里用它，事件正文用 `[TimeKeeper.GetCurrentDate.GetString]`（GAME `ip2_misc_01_l_english.yml:497` 等）。
@@ -62,7 +62,7 @@
 - 脚本与本地化缺 UTF-8 BOM 时，加载报 `should be in utf8-bom encoding`（仍会读取）。原版纹章文件 BOM 混用，引擎不报。
 - 可见结局缺 `color`、日志类型写了 `possible`（任何条件）就挡住 `add_journal_entry`：见 [journal-display.md §4](../references/journal-display.md)。
 
-### 名单长度、效果期限和窗口容器〔Victoria 3 1.15.2〕
+### 名单长度、效果期限和窗口容器〔实机行为 1.15.2；引用的本体行 1.15.3 已核〕
 
 - `variable_list_size`、`global_variable_list_size` 和 `local_variable_list_size` 的比较项写 `value`，保留所需比较符。例为 `variable_list_size = { name = nesnd_restoration_enemy_land value = var:nesnd_restoration_land_count }`。同版实机对全局、局部名单分别报 `Failed to read 'target' for 'global_variable_list_size'` 和 `Failed to read 'target' for 'local_variable_list_size'`。triggers.log 的 `target` 与引擎不符。可核正式源提交 3cb9862 的 common/scripted_triggers/nesnd_american_restoration.txt 第 184 行、common/scripted_effects/nesnd_europe_america.txt 第 142 行。
 - `set_variable`、`trigger_event` 等效果的期限写数字或已定义的脚本数值名。本体 common/journal_entries/06_lusosphere.txt 第 226 行为 `set_variable = { name = completed_uk_var days = short_modifier_time }`。期限直接写块式算式时报 `error reading time duration (list end expected)`，写变量引用时报 `Named value not found: global_var:nesnd_congress_interval: global_var:nesnd_congress_interval`。固定算式可提为命名脚本数值；有限的可选年数可在分支中分别写数字。
@@ -101,7 +101,7 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 
 - 停用contextless日志仍在最终覆盖中明确 `should_be_involved = { always = no }`；保留关闭条件。优先检查最后生效定义，早期文件有字段不代表最终覆盖仍有。
 
-### 效果 `conclude_journal_entry`〔1.15.2 新增；出处为本机 `binaries/victoria3.exe` 内嵌的效果说明，原版脚本无用例，script_docs 尚未重导出，未实机〕
+### 效果 `conclude_journal_entry`〔1.15.2 新增；出处为本机 `binaries/victoria3.exe` 内嵌的效果说明，原版脚本无用例，script_docs 尚未重导出，未实机；1.15.3 本机 exe 仍含该效果名与「has no journal entry」报错文本，引用的本体行未改〕
 
 - 写法：`conclude_journal_entry = { type = <日志键> outcome = <结局的 effect_header 键> hidden = yes }`，在国家作用域执行。引擎按 `effect_header` 找该日志的常规结局并以它结束；`hidden = yes` 跳过 `on_journal_entry_concluded`。
 - 它在国家作用域执行，只用于挂在国家上的日志。context = none 的全局日志没有持有国（见「界面预览与全局日志」），用最上层 outcome 的 trigger 结束，照本体 `common/journal_entries/00_player_objectives_great_game.txt` 第 334 行（该日志第 10 行 context = none）。
@@ -109,7 +109,7 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 - 结局要写 `effect_header` 才能被它选中；没写 `effect_header` 的结局（包括 `hidden invalid_outcome`）用它选不到，属推断。
 - 与**控制台命令** `conclude_journal_entry <日志键> <结局序号>` 不是一回事：控制台按结局序号，只作用于玩家国家，不允许 invalid 与 timeout 结局；1.15.1 起就有。脚本效果按 `effect_header` 键，作用于当前国家作用域。
 
-## 1.15.2 移除或改写的接口〔1.15.2 已核：本机 GAME 与 1.15.1 基线对比〕
+## 1.15.2 移除或改写的接口〔1.15.2 已核：本机 GAME 与 1.15.1 基线对比；1.15.3 复核仍成立：附属类型无该键，`00_laws.txt` 文件头仍写新字段，`regime_change_target_allowed_trigger` 在 `00_scripted_triggers.txt` 第 2656 行〕
 
 - 附属国类型的 `breaks_if_subject_not_protected` 已删，原版全部类型都去掉了它，`on_diplo_play_subject_released`、`on_diplo_play_subject_released_overlord` 及两条通知同时删除。宗主在博弈中不保护附属国就解除关系的规则不复存在，没有替代键。
 - 法律组的 `affected_by_regime_change = yes/no` 改为 `regime_change_min_progressiveness_difference = <数>`：政体更迭只在双方该组法律的进步度差不小于此数时强加持有者的法律；不写或为 0 即不强加（`common/law_groups/00_laws.txt` 文件头注释）。原全局 define `WAR_GOAL_REGIME_CHANGE_MIN_LAW_PROGRESSIVENESS_DIFFERENCE = 50` 删去，原版权力结构各组改写 50，经济制度、贸易政策 25，工会 75。
@@ -137,11 +137,11 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 
 在战争作用域里写 `diplomatic_play ?= prev.var:<存的博弈>` 会报 "Invalid right side during comparison 'var'"，每次求值都报，触发器按假处理。要判断“它应召的那场博弈还在打、它还在和吴打仗”，改为 `var:<博弈> = { is_war = yes }` 加 `has_war_with = c:USM`（`nesnd_jingnan_may_receive_rebel_journal`）。`change_variable` 作用在尚不存在的变量上会报 "Variable not of the 'value' scope type. Type: empty"，改动丢失，先 `set_variable` 为 0。
 
-## on_action 是否由引擎触发〔1.15.1，2026-11-17；「原版没有 `on_weekly_pulse_country`」1.15.2 已核，`docs/on_actions.log` 仍是 1.15.0 导出〕
+## on_action 是否由引擎触发〔1.15.1，2026-11-17；「原版没有 `on_weekly_pulse_country`」1.15.3 已核，`docs/on_actions.log` 仍是 1.15.0 导出〕
 
 `on_weekly_pulse_country` 不是引擎事件：`docs/on_actions.log` 标为 "From Code: No"，原版也没有它，挂在上面的效果从不执行。国家级最短的引擎脉冲是 `on_monthly_pulse_country`；需要每周跑的，挂在日志的 `on_weekly_pulse` 里。南朝战后收尾（`nesnd_south_holdout_weekly`）因此从未运行，2026-11-17 改挂月度脉冲。挂新钩子前在 `docs/on_actions.log` 查它的 From Code；`tools/check/static_lints.py --checks deadhook` 会列出挂在非引擎 on_action 上、又没有别处触发的钩子。
 
-## 名单、显示时钟和作用域〔Victoria 3 1.15.2〕
+## 名单、显示时钟和作用域〔实机行为 1.15.2；引用的本体行 1.15.3 已核〕
 
 | 接口 | 引擎的表现 | 我们的改法 |
 |---|---|---|
@@ -151,7 +151,7 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 | 对象相等比较 | `Left side and right side during comparison were of different types (left was 'country', right was 'journal_entry')`（run9-F6/error.log 第 390–397 行）。 | 在默认议案分支写名义提案标记。需要比较可能由国家或日志持有的两项记录时，比较唯一登记号。改法待实机证实。 |
 | 地块（province）上的变量 | 地块作用域不能存变量，读写都报错：`set_variable effect [ This scope doesn't support variables. Scope: 地块 x0AC4E5（30678） ]`、`remove_variable effect [ This scope does not have variables ]`（2026-11-22 error.log，部署 8ac873a，正式源 common/scripted_effects/nesnd_acw_slavery_question.txt 改前第 94、103、104 行）。写入失败后读取永远为空，按变量判断的条件从不成立。地块本身可以放进州地区或国家的变量名单，遍历名单能走到地块（同一日志）。 | 按地块记的数据存在州地区或国家的名单里：「属于 X」写成「在 X 的名单里」，加入前用 `is_target_in_variable_list` 查重，查之前先 `has_variable_list`。例：正式源 ff264b6 的西进，美方国家上的 `nesnd_hus_west_held_land`、州地区上的 `nesnd_hus_west_awarded_land`。改法待实机证实。 |
 
-## 界面预览与全局日志〔Victoria 3 1.15.2；T6 run10 的 error.log、存档与 debug.log，F8 2026-11-21〕
+## 界面预览与全局日志〔实机行为 1.15.2；T6 run10 的 error.log、存档与 debug.log，F8 2026-11-21；引用的本体行 1.15.3 已核〕
 
 **界面预览会走效果。** 事件选项、scripted_button 的 effect、决议 when_taken、以 ExecuteTooltip 调用的 scripted_gui effect，显示时按预览方式求值，包在 hidden_effect 里也一样；事件打开、按钮悬停期间每帧都走。预览中 set_variable、change_variable 等变量效果不执行，if、else_if 的 limit 照常求值。所以同一条链里先写、后在 limit 或比较里读的变量，要写 `var:X ?= 值` 或先 `has_variable`。T6 中丹麦打开「修改会期」事件，每帧报三条，第一条：
 
@@ -173,7 +173,7 @@ Error: Failed to fetch variable for 'nesnd_congress_pending_lane' due to not bei
   common/scripted_triggers/nesnd_agenda_collective_defence.txt:11
   ```
 
-  写法：保存放在 hidden_trigger 外，写在同一触发器最前面（有存在性检查守着的，紧接在检查之后），hidden_trigger 里只留 is_country_alive、exists 之类的判断。保存本身不产生提示行。本体在显示条件列表的 possible 里直接保存：`common/treaty_articles/02_guarantee_independence.txt` 第 42–45 行（含只装一句保存的作用域切换）；`common/scripted_buttons/04_russia_buttons.txt` 第 58–61 行（custom_tooltip 里保存，外面再读）。结构检查第 16 关查这一条。
+  写法：保存放在 hidden_trigger 外，写在同一触发器最前面（有存在性检查守着的，紧接在检查之后），hidden_trigger 里只留 is_country_alive、exists 之类的判断。保存本身不产生提示行。本体在显示条件列表的 possible 里直接保存：`common/treaty_articles/02_guarantee_independence.txt` 第 44–47 行（1.15.3）（含只装一句保存的作用域切换）；`common/scripted_buttons/04_russia_buttons.txt` 第 58–61 行（custom_tooltip 里保存，外面再读）。结构检查第 16 关查这一条。
 - 本体守护实例（都在事件选项里）：`var:X ?= 值` `events/balkans_events/00_ip3_hungary_events.txt` 第 2298 行；`scope:X ?= 值` `events/agitators_events/garibaldi_events.txt` 第 966–967 行；`scope:X ?= { 效果 }` `events/1848.txt` 第 448 行；`has_variable` `events/agitators_events/algeria_events.txt` 第 986 行；`exists = scope:X` `events/agitators_events/dreyfus_events.txt` 第 559 行。
 - 结构检查第 15 关按这一条查国际组织的入口（`tools/check/README.md`）。
 
@@ -199,11 +199,11 @@ Data error in loc string 'nesnd_congress_doc_ballot_bound'
 
 **save_scope_value_as 的 value 不收布尔变量。** value 按数值求，读一个存着 yes／no 的变量会报类型错，存下来的是数值，之后 `?= yes` 再报一次。T6 重跑原文：`Value of wrong type in 'common/scripted_effects/nesnd_org_ballot.txt:261'. Got value of type 'boolean'`，随后 `Left side and right side during comparison were of different types (left was 'value', right was 'boolean')`（events/nesnd_congress.txt:77）。要复制一个是非标志，按字面量存：`if = { limit = { $SIGNATURE$ ?= yes } save_scope_value_as = { name = X value = yes } } else = { save_scope_value_as = { name = X value = no } }`（大陆会议副本 nesnd_org_ballot.txt 第 264–268 行，F9）。用字面量 `value = yes` 保存、再经变量 `= yes` 比较的写法在同一轮没有报错。
 
-## 国家集团〔效果说明出自 `docs/effects.log`（1.15.0 导出，1.15.2 未重导出）；defines、身份与原则 1.15.2 本体已核，2026-11-21〕
+## 国家集团〔效果说明出自 `docs/effects.log`（1.15.0 导出，1.15.2 未重导出）；defines、身份与原则 1.15.3 本体已核，2026-12-04〕
 
 | 事实 | 出处 |
 |---|---|
-| 授权点数上限 `MAX_MANDATES = 3`；`add_power_bloc_mandate = N` 在集团作用域执行，超出上限的部分被截掉（说明原文 capped by MAX_MANDATES），所以一次给 3 点即补满，写 4 也只到 3。 | `common/defines/00_defines.txt` 第 1406 行；effects.log 第 365 行 |
+| 授权点数上限 `MAX_MANDATES = 3`；`add_power_bloc_mandate = N` 在集团作用域执行，超出上限的部分被截掉（说明原文 capped by MAX_MANDATES），所以一次给 3 点即补满，写 4 也只到 3。 | `common/defines/00_defines.txt` 第 1409 行；effects.log 第 365 行 |
 | 原则只能 `add_principle`、`remove_principle`（集团作用域，值为 power_bloc_principles 的键）。没有改身份的效果：身份只在 `create_power_bloc` 里给，改身份只能解散再建。 | effects.log 第 377、33196 行；全文只有第 1052 行 create_power_bloc 一处出现 identity |
 | `create_power_bloc = { name map_color founding_date identity principle member }`，在国家作用域执行，该国成为盟主。name 是本地化键，map_color 写 `{ R G B }` 或 hsv，founding_date 可省，principle、member 可重复。 | effects.log 第 1047 行；用例 `common/history/power_blocs/` |
 | 新建集团时盟主的附属国自动加入，不必写 member。 | 本体 `events/iberia_events/ip4_lusosphere_events.txt` 第 302 行注释；NESND `common/history/power_blocs/ce_power_blocs.txt` 法国「大陆体系」同样只写盟主 |
@@ -211,5 +211,5 @@ Data error in loc string 'nesnd_congress_doc_ballot_bound'
 | `leave_power_bloc = yes` 只对核心成员有效，附属国随宗主；盟主离开时领导权交给下一个合格成员，没有就解散集团。 | effects.log 第 7517 行 |
 | `destroy_power_bloc = yes` 在集团作用域执行，解散并移出全部成员，不发通知；说明写明只应由盟主调用、引擎不强制，先用 `is_power_bloc_leader = yes` 守住。原版用例 `events/russia_events/russian_civil_war_events.txt` 第 1069 行。 | effects.log 第 1234 行；triggers.log 第 9860 行 |
 | 作用域链：国家 `.power_bloc` 到集团，集团 `.identity`、`.num_mandates`、`.power_bloc_leader`；触发器 `is_in_power_bloc`、`is_power_bloc_leader`、`can_leave_power_bloc`、`has_identity`。 | event_targets.log 第 1460、1905、1910、1915 行；triggers.log 第 9435、9860、6298、7792 行 |
-| 贸易联盟身份 `identity_trade_league` 本身带 `power_bloc_customs_union_bool = yes`，即统一市场；原则 `principle_market_unification_2`、`_3` 也各带一份。所以只去掉市场统一原则分不了市（[regional-history-and-survival](../references/regional-history-and-survival.md) 的 1.13.11 记录，1.15.2 复核仍成立）。 | `common/power_bloc_identities/00_power_bloc_identities.txt` 第 3 行；`common/power_bloc_principles/00_power_bloc_principles.txt` 第 191、213 行 |
-| 加入后 6 个月内不能离开（`LEAVE_COOLDOWN_MONTHS = 6`）；集团至少 2 个成员（含盟主）才算存续（`MIN_MEMBERS = 2`）；成员威望超过盟主 1.2 倍时开始争夺领导权。脚本 `leave_power_bloc` 是否也受冷却限制，未查到用例。 | `00_defines.txt` 第 1400、1401、1408 行 |
+| 贸易联盟身份 `identity_trade_league` 本身带 `power_bloc_customs_union_bool = yes`，即统一市场；原则 `principle_market_unification_2`、`_3` 也各带一份。所以只去掉市场统一原则分不了市（[regional-history-and-survival](../references/regional-history-and-survival.md) 的 1.13.11 记录，1.15.3 复核仍成立）。 | `common/power_bloc_identities/00_power_bloc_identities.txt` 第 3 行；`common/power_bloc_principles/00_power_bloc_principles.txt` 第 191、213 行 |
+| 加入后 6 个月内不能离开（`LEAVE_COOLDOWN_MONTHS = 6`）；集团至少 2 个成员（含盟主）才算存续（`MIN_MEMBERS = 2`）；成员威望超过盟主 1.2 倍时开始争夺领导权。脚本 `leave_power_bloc` 是否也受冷却限制，未查到用例。 | `00_defines.txt` 第 1403、1404、1411 行 |
