@@ -28,6 +28,8 @@ run162626冷日志真实新增三条 `travel_connection_definition.cpp:128 Port 
 
 `WORK/tools/map_transport_preflight.py --candidate <MOD根> --regions <受改STATE...> --out <报告.json>`先对全部有效地区做naval_exit编号存在性、唯一性和海域类型检查，再检查指定州的splnet逐字节往返、重号、悬空strip/connection、hub的locator/anchor、陆路图连通和harbor至naval_exit。早先旧F三处missing harbor能检出、13新州通过，仅是当时的局部结果；新门禁已用D2只指定福建两州仍检出全球26个旧海域失效编号。它不验证整条路径地形或引擎NavMesh；像素/海面采样和真实交通仍另验。
 
+preflight 不查条带方向和两州是否相邻。拆州或改 splnet 后，接着跑 `WORK/tools/route_audit.py --mod <源目录>`：它与原版逐项对比，查条带方向、不相邻两州的连线、陆路穿第三州或不可通行省、海路上岸、hub 锚点归属。原版为 0 的项目（方向、不相邻），MOD 新增一条就要修；原版本来就有的项目（穿第三州、海路贴岸），只看新增的是否合理。
+
 ### 海域版本迁移：编号有效不等于地理正确
 
 1.13.11本轮反例：夏威夷继承的naval_exit_id=3001已不存在；另有旧编号被其它海域沿用。不能只检查编号存在，或因harbor在全球连通海网中能到达该编号就放行。旧检查只跑新州，漏掉未改历史文件继承的过期引用；这种依赖错误应修复全部实际受影响地区，即使对应TAG剧情尚未完善，也不改变其领土/人口/产业设计。

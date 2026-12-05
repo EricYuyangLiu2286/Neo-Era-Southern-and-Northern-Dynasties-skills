@@ -51,6 +51,8 @@ BUILDINGS = {
 
 条带方向〔1.15.3 原版实文件与 error.log 实证〕：原版 hub—hub、harbor/海区—harbor/海区条带全部从编号小的锚点走到编号大的锚点。锚点改号或新建条带后，首端编号大于末端的，要把锚点序列倒过来；否则游戏按小→大找条带找不到，error.log 刷 `Spline strip from hub anchor A ... to hub anchor B ... was not found`。改完逐条核对这一点，preflight 不查方向。
 
+跨州连线只连相邻两州〔1.15.3 原版实文件与 error.log 实证〕：原版没有一条 hub—hub 连线连着 provinces.png 上不相邻的两州。拆州后，旧连线可能跨过新州连着已不相邻的两端，游戏刷 `Upper Spline strip from hub anchor A ... to B ... was not found`。这类连线要删掉，并确认途经的中间州与两端各有直连。原版有 116 条陆路途经第三州，这一项只作提示，不必改。
+
 ## 原生编辑器与军队界面操作（1.13.11 实测）
 
 原生编辑器实测（1.13.11）：Spline Strip Tool 在左栏线网图标；右侧地区筛选支持 `|`，清空按钮比全选替换可靠。选择地区后工具提示为 `Automatically place all hub anchors for currently selected territories` 的按钮会按现有 locators 生成节点。右侧 AnchorID 搜索可定位节点，双击输入框原有数字可替换搜索；点结果会把相机聚焦节点。视口右键取得焦点后分次滚轮缩放。**不要修改已有连线的 anchor index**：本轮把 49401 改为 315900 时原生编辑器崩溃（04:10:01，E06D7363）；先另存检查点，解除旧连线／删除重建后再连接，编号应在首次连接前确定。崩溃证据在 WORK/map-projects/spline-authoring-20261031T035657Z；`map_editor_runtime.py <map-project> --resume` 复用隔离工程并先归档旧日志/崩溃，不覆盖证据。
