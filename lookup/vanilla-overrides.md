@@ -49,7 +49,7 @@
 | `guarantee_independence`（`common/treaty_articles/02_guarantee_independence.txt`） | `common/treaty_articles/nesnd_egypt_guarantee_overrides.txt` | `mutual_exclusions` 加两个新条款 `establish_protectorate`、`establish_tributary`，MOD 照加 |
 | `law_religious_schools`（`common/laws/01_education_system.txt`） | `common/laws/nesnd_education_system.txt` | MOD 只 `INJECT` 了 `is_visible`，原版改动（信仰集团政治力量改 `country_clergymen_pol_str_add = 5`）直接生效 |
 
-## 内容有改动（197 个）
+## 内容有改动（203 个）
 
 | 文件夹 | 文件名 |
 | --- | --- |
@@ -122,8 +122,10 @@
 | `gui` | `culture_panel.gui` |
 | `map_data` | `adjacencies.csv`、`default.map`、`heightmap.png`、`packed_heightmap.png`、`province_terrains.txt` |
 | `map_data` | `provinces.png`、`rivers.png` |
-| `map_data/state_regions` | `00_west_europe.txt`、`05_north_america.txt`、`08_middle_east.txt`、`09_central_asia.txt`、`10_india.txt` |
-| `map_data/state_regions` | `11_east_asia.txt`、`12_indonesia.txt`、`13_australasia.txt`、`14_siberia.txt`、`15_russia.txt` |
+| `map_data/state_regions` | `00_west_europe.txt`、`01_south_europe.txt`、`02_east_europe.txt`、`03_north_africa.txt`、`04_subsaharan_africa.txt` |
+| `map_data/state_regions` | `05_north_america.txt`、`06_central_america.txt`、`07_south_america.txt`、`08_middle_east.txt`、`09_central_asia.txt` |
+| `map_data/state_regions` | `10_india.txt`、`11_east_asia.txt`、`12_indonesia.txt`、`13_australasia.txt`、`14_siberia.txt` |
+| `map_data/state_regions` | `15_russia.txt` |
 
 ## 仅编码标记或换行有差异（1 个）
 
