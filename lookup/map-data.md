@@ -49,6 +49,8 @@ BUILDINGS = {
 
 当前1.13.11实文件的节点约定：陆地port锚点`state_id*100+3`；独立harbor锚点`(1<<23)+state_id*100`；海域锚点同为`(1<<23)+sea_region_id*100`。原广东harbor8438308用type3条带1121027连南海8694208；原CA harbor8421208用type3条带1577219连太平洋8703908。节点编码来自当前原生文件实证，换版本须重新核对，不把经验公式当永久API。海面connection键与端点/条带类型保持原生同形；港口陆地→harbor连接由引擎按对应ID识别，不能用陆地铁路替代。
 
+条带方向〔1.15.3 原版实文件与 error.log 实证〕：原版 hub—hub、harbor/海区—harbor/海区条带全部从编号小的锚点走到编号大的锚点。锚点改号或新建条带后，首端编号大于末端的，要把锚点序列倒过来；否则游戏按小→大找条带找不到，error.log 刷 `Spline strip from hub anchor A ... to hub anchor B ... was not found`。改完逐条核对这一点，preflight 不查方向。
+
 ## 原生编辑器与军队界面操作（1.13.11 实测）
 
 原生编辑器实测（1.13.11）：Spline Strip Tool 在左栏线网图标；右侧地区筛选支持 `|`，清空按钮比全选替换可靠。选择地区后工具提示为 `Automatically place all hub anchors for currently selected territories` 的按钮会按现有 locators 生成节点。右侧 AnchorID 搜索可定位节点，双击输入框原有数字可替换搜索；点结果会把相机聚焦节点。视口右键取得焦点后分次滚轮缩放。**不要修改已有连线的 anchor index**：本轮把 49401 改为 315900 时原生编辑器崩溃（04:10:01，E06D7363）；先另存检查点，解除旧连线／删除重建后再连接，编号应在首次连接前确定。崩溃证据在 WORK/map-projects/spline-authoring-20261031T035657Z；`map_editor_runtime.py <map-project> --resume` 复用隔离工程并先归档旧日志/崩溃，不覆盖证据。
