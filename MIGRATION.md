@@ -322,3 +322,9 @@
 
 - `references/international-org.md` §17 整节移到 `references/international-org-lifecycle.md`，原处只留一行指向；`lookup/topics.md` 的「组织的解散与改组」「国家集团」两行改指新页。状态键表 `international-org-state.md` 是工具读的数据表，仍是一个文件。
 - 同批按作者决定改写：解散流程从核心层 nesnd_org_dissolve 改为调度层 nesnd_org_flow_dissolve，核心层只提供 nesnd_org_core_forget，「核心层例外」与工具放行一条删去；会场日志不再经 owner 调 conclude_journal_entry，改用第一个 outcome 读全局变量 nesnd_$ORG$_dissolved 结束；改组新集团的身份由 identity_military_treaty_organization 改为 identity_trade_league。
+
+## 12. 2026-12-08 撤下大陆会议线
+
+- 作者 2026-12-08：大陆会议线不再推进，封存。撤下 `references/international-org.md`、`international-org-agenda.md`、`international-org-lifecycle.md`、`international-org-state.md` 四页，和 `tools/check/international_org_check.py`、`international_org_doc_aliases.py` 及其 11 个内部模块。原文在本仓库 Git 历史（撤下前 3ee40d2），另有一份压进工作台 `backups/continental-congress-scripts-20261208.zip` 的 `skill/` 下。
+- 留下 `tools/check/_international_org_nested_loc.py`：`static_lints.py` 用它扫嵌套取到的键读 SCOPE，登记在 tools/check 细则的 static_lints 一行。
+- 引用改掉：topics 三行（国家集团一行改指 engine-facts §国家集团）、tools.md 两行、tools/check 细则的两行与「第 1 关」一节、批次审查的结构检查一条与秩序条实例、新内容技能的选读一行、SKILL.md 本地化硬规则里的「会议结构检查第 24 关」、engine-facts 选键一条末尾的指向、`tools/lib/loc_layout.py` 的说明。engine-facts 里在大陆会议副本上观察到的引擎事实保留。

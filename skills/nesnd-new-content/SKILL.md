@@ -23,5 +23,4 @@ description: 为 NESND（Neo-Era Southern and Northern Dynasties）维多利亚3
 
 | 需要 | 选读 |
 |---|---|
-| 国际组织、大陆会议、新增议题 | nesnd-victoria3 技能的 references/international-org.md |
 | 一条牵涉多方、多日志的内容线要顶层设计或重做 | nesnd-victoria3 技能的 references/design-from-research.md |

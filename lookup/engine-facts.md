@@ -193,7 +193,7 @@ Data error in loc string 'nesnd_congress_doc_ballot_bound'
 
 - 规则：读 SCOPE 或保存作用域的文字只作顶层键，或经 `$键$` 内联进顶层键。Localize、SelectLocalization 的键名参数、Localize(Concatenate(…))、GetCustom 只取不读 SCOPE 的键：静态名字，以及读 GetPlayer、全局变量、GetStaticModifier、界面数据上下文的键。结构检查第 18 关查。
 - 在同一层用条件守护、直接写表达式：本体 `localization/english/caucasus_l_english.yml` 第 60 行 `SelectLocalization(SCOPE.sCountry('russia_scope').IsValid, SCOPE.sCountry('russia_scope').GetName, 'RUS')`。同一行里被 SelectLocalization 选中的几个键（je_caucasian_war_reason_russia 等）都不读 SCOPE。
-- 按条件换整段文字，在事件脚本里选键：`first_valid = { triggered_desc = { trigger = { … } desc = 键 } … }`，选中的键是顶层键。desc 列表里 first_valid 可以和别的项并列：本体 `events/oscar_wilde.txt` 第 8–21 行。本体没有 triggered_desc 里再嵌块、first_valid 里再嵌 first_valid 的写法。大陆会议的事件文书按本案槽位号这样选（[国际组织](../references/international-org.md) §16）。
+- 按条件换整段文字，在事件脚本里选键：`first_valid = { triggered_desc = { trigger = { … } desc = 键 } … }`，选中的键是顶层键。desc 列表里 first_valid 可以和别的项并列：本体 `events/oscar_wilde.txt` 第 8–21 行。本体没有 triggered_desc 里再嵌块、first_valid 里再嵌 first_valid 的写法。
 - GetCustom 的情形（T6 重跑）：`X.GetCustom('名')` 以 X 为根，自定义本地化触发器里的 `scope:名字` 都没有值，选不到依赖它的那一行，落到兜底；选票 .1、.8、.7 当时全部显示通用兜底。要用保存的对象，把它当接收者：`localization/english/brazil_2_l_english.yml` 第 16 行 `SCOPE.sCountry('britain_scope').GetCustom('royal_navy_loc')`，自定义本地化 `common/customizable_localization/bp1_custom_loc.txt` 只判断根国家本身。
 - 本体里经 SelectLocalization 取到、又读 SCOPE 的键只见 `localization/english/events_l_english.yml` 第 397–398 行（远征通知），在通知里是否有效未知，不作依据。F9 曾把事件文书改成在本地化里读槽位、再 Localize 别名键，正是这种嵌套，T7 证实全部取不到。
 

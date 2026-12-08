@@ -33,7 +33,7 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
 - **静态检查通过不等于游戏内验证**；交付时分开写（`STATIC_PASS` / `ENGINE_VERIFIED`，见 [verification.md](references/verification.md) §3）。参考文件不再逐条重复这句。
 - 修复、迁移另有只适用于本类任务的硬规则，写在 `nesnd-fix`、`nesnd-migration` 开头，同样不可变通。
 - 不改既有译名和名词；作者的改稿优先于任何代理稿。
-- **MOD 的本地化 yml 只放 `localization/simp_chinese/replace/` 与 `localization/english/replace/`**，新建、改名、生成都一样；不在 replace 之外建 yml（作者 2026-11-22）。`static_lints.py` 的 replace 项、会议结构检查第 24 关、源目录 `deploy.bat check` 都会拦。
+- **MOD 的本地化 yml 只放 `localization/simp_chinese/replace/` 与 `localization/english/replace/`**，新建、改名、生成都一样；不在 replace 之外建 yml（作者 2026-11-22）。`static_lints.py` 的 replace 项和源目录 `deploy.bat check` 都会拦。
 - **严格限制新建文件（作者 2026-12-08）。** 源目录运行文件里的新内容（含 REPLACE 覆盖）一律写进已有文件，归类照原版同一文件夹：原版按内容包归一个文件的（国家定义、成形、国旗、动态国名、外交博弈、`history/global`、on_actions、脚本值、触发、效果、静态修正、进度条），一条大线只一个文件（美洲是 `nesnd_americas.txt`）；按主题分的（日志、事件、按钮、本地化）写进本主题已有的文件；法律一个法律组一个文件。
   - 只三种情形可新建：① 整份覆盖原版，与原版同名；② 作者交办的全新内容线，该文件夹还没有它的文件，只建一个，名字照原版分类取；③ 工具整份生成的文件。拿不准就写进已有文件。不为条目、议题、子主题、一批新键、修复或批次建文件，不拆已有文件。
   - 同一 on_action 的挂钩合进已有那一行，`history/global` 写进已有的 `GLOBAL` 块。给执行者的任务写明放进哪个已有文件；审查时新增文件逐个对照三种情形，不合的并回去。

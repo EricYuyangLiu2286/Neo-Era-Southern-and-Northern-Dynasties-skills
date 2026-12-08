@@ -3,8 +3,7 @@
 Author rule, 2026-11-22 (S16): every MOD localization .yml sits in
 localization/simp_chinese/replace/ or localization/english/replace/ - new,
 renamed and generated files alike. Nothing goes in localization/<language>/
-outside replace/. Used by tools/check/static_lints.py (check "replace") and
-tools/check/international_org_check.py (gate 24); deploy/deploy.ps1 in the
+outside replace/. Used by tools/check/static_lints.py (check "replace"); deploy/deploy.ps1 in the
 source folder makes the same check in PowerShell.
 """
 from __future__ import annotations

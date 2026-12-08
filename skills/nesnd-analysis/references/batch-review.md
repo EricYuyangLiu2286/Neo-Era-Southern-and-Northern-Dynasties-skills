@@ -32,13 +32,12 @@
    例：S10 复核时，自定义本地化行的探针没报出，引出 F16；F16 复核时，空格缩进的波兰按钮没报出，引出 F17（审查-S10.md、审查-F16.md）。
 
 7. **亲自跑检查，只看新增。**
-   - 国际组织线跑结构检查，带本批改动文件：`git diff --name-only <开工提交> HEAD > paths.txt`，从 nesnd-victoria3 技能根运行 `python -B tools/check/international_org_check.py <目录> --paths paths.txt`。
    - 工作台 `tools/loc_link_check.py --root <目录>`，与改前比。
    - nesnd-victoria3 技能的 `tools/check/tiger_delta.py --before <开工提交的 git archive 导出> --after <目录> --out <审查目录>`。只看新增；先忽略行号再比，排除行号移动。
    各项的退出码写进记录。
 
 8. **模拟（7b）。** 批次改到数值、概率、进度条、计时或 AI 权重时，照 nesnd-victoria3 技能的 `tools/simulate/README.md` 用 Python 逐月模拟，脚本放审查目录的 `sim/`。要求：每条规则注明脚本出处；AI 与玩家情景分开；参数扫三四档；假设写明。规则一变就重跑。
-   实例：南朝易代政治天平（README「实例」一节）；大陆会议秩序条 `reports/2026-11-18-continental-congress/sim/order_bar_sim.py`，它算出波兰低门槛几乎碰不到，引出 F15 第 5 条。
+   实例：南朝易代政治天平（README「实例」一节）。
 
 9. **记录。** 写进 `reports/<主题>/审查-<批次>.md`：按种类一行一格写结论，问题编号；v3tree 看到的衔接单列一节；各项检查写退出码。
 
