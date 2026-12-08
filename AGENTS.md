@@ -33,7 +33,7 @@ nesnd-victoria3/              仓库根目录，同时是共用技能 nesnd-vict
 |---|---|---|---|
 | 修复 | nesnd-fix | `references/debugging.md` | verification、journal-ui、script-safety、journal-state/display、compatibility、engine-facts、tools |
 | 新内容 | nesnd-new-content | — | content-design、verification、topics 及各主题文件 |
-| 文字 | nesnd-player-writing | voice、fields、no-invention、period-voices、author-samples、dynamic-loc | journal-ui、canon、script-safety |
+| 文字 | nesnd-player-writing | voice、fields、no-invention、author-samples、english-vanilla-benchmarks、dynamic-loc | journal-ui、canon、script-safety |
 | 迁移 | nesnd-migration | `references/game-update.md`、`references/migration.md` | vanilla-overrides、engine-facts、map-transport、verification |
 | 工具 | nesnd-tools | `references/skill-maintenance.md` | tools、verification、paths |
 | 分析 | nesnd-analysis | `references/content-tree.md` | tools、verification、numeric-scale-contract |

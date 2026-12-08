@@ -14,7 +14,7 @@
 - 反例：「向巴黎求援」`common/scripted_buttons/nesnd_poland_diet.txt`（5dc18f1c 第 31–44 行）的说明写“法国的意志提高10点，白党获得支持”，效果只有 `set_variable = nesnd_poland_paris_appeal` 和 `je:… = { add_progress = { name = nesnd_poland_red_white_bar value = -8 } }`，效果栏是空的。
 - 正例：原版 `events/agitators_events/algeria_events.txt:72–77` 把 `add_progress` 包进 `custom_tooltip = { text = bonapartist_progress_increase_15_tt … }`。原版 `common/scripted_buttons/00_balkan_wars_buttons.txt:71–75` 在 `if` 之后写 `else = { custom_tooltip = { text = balkan_league_expanded_tt } }`，注释原文“displays tooltip when the above is not available”。
 
-**3. 每个非隐藏事件都要有中英 `flavor`（`.f`）。** 写法按 nesnd-player-writing 技能的 `references/period-voices.md` 和 `references/no-invention.md` §8：先定体裁，只复述正文已有的事实，署体裁或出处，不署“一名某某”。
+**3. 每个非隐藏事件都要有中英 `flavor`（`.f`）。** 写法按 nesnd-player-writing 技能的 `references/voice.md` §4 和 `references/no-invention.md` §6：先定体裁，只复述正文已有的事实，署体裁或出处，不署“一名某某”。
 - 反例：「波兰的要求」`events/nesnd_congress.txt`（5dc18f1c 第 143 行）的 `nesnd_congress.3` 没有 `flavor`，第三批的会议、窗口、内战、议会事件大都没有。
 - 正例：作者原作（tag `original-20261030`）`events/ce_fra_unrest_events.txt:1472` 写 `flavor = fra_unrest.13.f`，文本是街头口号（`localization/simp_chinese/replace/ce_french_empire_journals_l_simp_chinese.yml:147`，英文同名文件 `:146`）。`events/flavorCNE_ce.txt:189` 的 `flavorCNE.4.f` 是民谣（`ce_cne_events_l_simp_chinese.yml:80`）。
 

@@ -20,7 +20,7 @@ def skill_files(root):
     """Map skill name -> its files, for every SKILL.md under root (any depth, .system skipped).
     A skill's files exclude any skill nested inside it (nesnd-victoria3 holds the others in skills/)."""
     dirs = {p.parent for p in root.rglob('SKILL.md')
-            if '.system' not in p.parts and p.parent.name.startswith(SKILL_PREFIXES)}
+            if '.system' not in p.parts and (p.parent == root or p.parent.name.startswith(SKILL_PREFIXES))}
     out = {}
     for d in dirs:
         nested = [o for o in dirs if o != d and d in o.parents]

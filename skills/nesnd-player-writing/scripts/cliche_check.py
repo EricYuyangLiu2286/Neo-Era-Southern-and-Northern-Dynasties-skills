@@ -1,4 +1,4 @@
-"""检索玩家文字中的八股套式（no-invention.md 第 8 节）。
+"""检索玩家文字中的八股套式、UI 策划黑话与英文截断。
 
 在源目录运行：
     python <本技能>/scripts/cliche_check.py --keys "_lobby$"
@@ -9,8 +9,9 @@
 
 规则 FL1–FL9、EN-FL 来自 2026-11-12 flavor 审核（WORK/reports/2026-11-12-ai-cliche-audit/r3/flavor_check.py），
 FL11–FL14 与收尾统计是 2026-11-15 选国描述返工后补的。
-FL16 处方句、FL17 双三项是 2026-11-28 作者否决「教育规范化」正文后补的（no-invention.md 第 8 节「处方句」）；
+FL16 处方句、FL17 双三项是 2026-11-28 作者否决「教育规范化」正文后补的；
 FL2b 先立后翻、FL18 只缺一样是同日作者否决「举事的烽火」正文后补的。
+UI1–UI4、EN-TRUNC 与 OLDWORDS 增补（钱庄）是 2026-12-08 对齐双轨体系与 UI 去黑话红线后补的。
 """
 import argparse
 import glob
@@ -20,7 +21,14 @@ import sys
 from collections import Counter
 
 FOREIGN = "都灵|米兰|托斯卡纳|维也纳|柏林|科隆|莱茵|开罗|亚历山大|费城|纽约|库斯科|本地治里|巴黎|伊斯法罕|大不里士|几内亚|马尼拉|长崎|大阪|汉城|奥地利|普鲁士|埃及|波斯|印度|原住民|高原|草原|美洲|欧洲|天竺|丹那沙林|德意志|意大利|伦巴第|法国|法兰西|鲁尔|波兰|华沙|克拉科夫|nesnd_lobby_name_(?:fra|frm|aus|pru|usa|kra)"
-OLDWORDS = "学堂|衙门|账房|掌柜|书办|书吏|驿丞|老爷|先生|东家|伙计|主事|户曹|塾师|州县|府县|郡县|官署|县署"
+OLDWORDS = "学堂|衙门|账房|掌柜|钱庄|书办|书吏|驿丞|老爷|先生|东家|伙计|主事|户曹|塾师|州县|府县|郡县|官署|县署"
+UI_RULES = [
+    ("UI1 简称进度条", r"各方的条|两国的条|条最高|条高的一方|条各多|条多\s*#v"),
+    ("UI2 破壁按键词", r"只能按一次|不能再按"),
+    ("UI3 策划速记腔", r"各本日志|见日志结局|日志就此结束|背后的集团|另一国"),
+]
+UI4_OPT_KEY = re.compile(r"\.[a-z]$")
+UI4_OPT_VAL = re.compile(r"^(知道了|好吧)[。！.]?$")
 RULES = [
     ("FL1 条件格言", r"(在哪里|由谁|是谁|怎么|怎样|如何|多少)[^。”]{0,14}[，,][^。”]{0,6}(要看|看的是|取决于|全看|只看)"),
     ("FL2 转折包袱", r"[，,][^，。”]{0,14}(却|倒|反倒|偏偏|反而)[^，。”]{1,16}[。”]"),
@@ -88,6 +96,9 @@ def main():
     hits = {}
     for k, body in zh.items():
         h = [n for n, rx in RULES if re.search(rx, body)]
+        h.extend(n for n, rx in UI_RULES if re.search(rx, body))
+        if UI4_OPT_KEY.search(k) and UI4_OPT_VAL.match(body.strip()):
+            h.append("UI4 敷衍选项")
         if re.search(FOREIGN, body) and re.search(OLDWORDS, body):
             h.append("FL8 语域错位")
         if any(len(re.findall(TRIAD, s)) >= 2 for s in re.split(r"[。！？]", body)):
@@ -96,6 +107,11 @@ def main():
             hits.setdefault(k, []).extend(h)
     for k, body in en.items():
         h = [n for n, rx in EN_RULES if re.search(rx, body, re.I)]
+        en_s = body.strip()
+        if en_s.endswith("..."):
+            zh_s = zh.get(k, "").strip()
+            if not (zh_s.endswith("...") or zh_s.endswith("……")):
+                h.append("EN-TRUNC 英文偷懒截断")
         if h:
             hits.setdefault(k, []).extend(h)
     for k in sorted(hits):
