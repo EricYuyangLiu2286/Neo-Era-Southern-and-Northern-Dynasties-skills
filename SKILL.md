@@ -75,4 +75,5 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
 ## 5. 交付与维护
 
 - 交付说明的格式见 [verification.md](references/verification.md) §3；然后按 STATUS.md 末尾的规则更新它。
+- **会话日志压缩**（工作台 `SESSION_LOG.md`，作者 2026-12-08）：写日志行时，「日志」下满 10 行，就把最早 5 行压进文件开头的「此前摘要」：改写那几条要点，摘要始终不超过 5 条，只留别的会话还用得上的现状、规矩和未结事项；原行整行移到工作台 `reports/session-log-archive/<年-月>.md`。状态「进行中」且开始不到 3 天的行不压，留在原处。
 - 维护 nesnd-* 技能：使用 nesnd-tools 技能，并读技能仓库根目录的 `AGENTS.md`；2026-11-11 整理时各段的去向、2026-11-14 改为源目录与部署的记录见 [MIGRATION.md](MIGRATION.md)。
