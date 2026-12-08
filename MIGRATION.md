@@ -325,6 +325,4 @@
 
 ## 12. 2026-12-08 撤下大陆会议线
 
-- 作者 2026-12-08：大陆会议线不再推进，封存。撤下 `references/international-org.md`、`international-org-agenda.md`、`international-org-lifecycle.md`、`international-org-state.md` 四页，和 `tools/check/international_org_check.py`、`international_org_doc_aliases.py` 及其 11 个内部模块。原文在本仓库 Git 历史（撤下前 3ee40d2），另有一份压进工作台 `backups/continental-congress-scripts-20261208.zip` 的 `skill/` 下。
-- 留下 `tools/check/_international_org_nested_loc.py`：`static_lints.py` 用它扫嵌套取到的键读 SCOPE，登记在 tools/check 细则的 static_lints 一行。
-- 引用改掉：topics 三行（国家集团一行改指 engine-facts §国家集团）、tools.md 两行、tools/check 细则的两行与「第 1 关」一节、批次审查的结构检查一条与秩序条实例、新内容技能的选读一行、SKILL.md 本地化硬规则里的「会议结构检查第 24 关」、engine-facts 选键一条末尾的指向、`tools/lib/loc_layout.py` 的说明。engine-facts 里在大陆会议副本上观察到的引擎事实保留。
+- 作者 2026-12-08：大陆会议线不再推进。撤下国际组织四页参考与会议检查工具；`static_lints.py` 用的 `_international_org_nested_loc.py` 留下，登记在 tools/check 细则的 static_lints 一行。
