@@ -2,7 +2,7 @@
 何时读：增改议题或族。不必读：只改组织政策。
 
 ## 5　议题文件和接口
-common 下 E=scripted_effects、T=scripted_triggers、V=script_values。各建 nesnd_agenda_K.txt。K 是裸议题名，A(x)=nesnd_agenda_K_x，D(x)=nesnd_org_agenda_x。头列实参，同步 # Leaves。
+common 下 E=scripted_effects、T=scripted_triggers、V=script_values。议题写进本组织已有的议题文件 nesnd_agenda_*.txt，E/T/V 各一处：同族的写进族文件 nesnd_agenda_family_<族>，不成族的写进性质最近的已有议题的文件，不为一个议题新建文件（nesnd-victoria3 SKILL.md §2「严格限制新建文件」）。结构检查按定义名找议题，不按文件名。K 是裸议题名，A(x)=nesnd_agenda_K_x，D(x)=nesnd_org_agenda_x。头列实参，同步 # Leaves。
 
 | 叶接口 | 根与产物（实参见 §7） |
 |---|---|
@@ -54,7 +54,7 @@ localization/{english,simp_chinese}/replace/nesnd_congress_l_<语言>.yml 两边
 ## 9　两个实例
 **制裁 sanction。** E 的 register 见 §6；enact 给对象发 je_nesnd_$ORG$_sanctions，核对 resolution 与 agenda_serial，失败置 org_enact_result_$ORG$=3。candidates 取存活外国，AI 另要求 infamous 及关系至多 poor。ai_docket 加 flag:sanction；四个后果／说明叶为空。T 的五叶见 §7，still_valid 排除自己、要求对象存活。V 的 ai_offer=nesnd_congress_sanction_offer，ai_adjust 按对象恶名、关系差加分；lane=4、importance=2、ui_category=2，cost 引 nesnd_congress_sanction_cost（0），其余为 0。
 
-**谴责 censure。** 新建 E/T/V 三份 nesnd_agenda_censure.txt；按 §7–8 补 34+9 行及契约。
+**谴责 censure。** 写进 E/T/V 已有的 nesnd_agenda_sanction.txt（与制裁同属对一国施压）；按 §7–8 补 34+9 行及契约。
 1. still_valid 写 $TARGET$ = { is_country_alive = yes }，can_file 先调 nesnd_org_is_member = { ORG = $ORG$ } 再调 A(still_valid) = { TARGET = $TARGET$ }，offer_shown 也调后者。every_country 选存活国家，trigger_if 在 AI=yes 才查 `"relations(scope:agenda_author)" <= relations_threshold:poor`，再 `add_to_local_variable_list = { name = agenda_candidates target = this }`。ai_docket 写 add_to_local_variable_list = { name = agenda_offer_types target = flag:censure }。
 2. register 按 §6 返回 1、3、no、1、nesnd_$ORG$_censure_years、no、0、1；clear_saved_scope = agenda_beneficiary，scope:agenda_target ?= { save_scope_as = agenda_harmed }。enact 在 scope:agenda_target 执行 `add_modifier = { name = nesnd_$ORG$_censure years = nesnd_$ORG$_censure_years }`。四空效果、两恒真触发器照旧。
 3. ai_offer 给关系差的合格候选正分（用 nesnd_congress_sanction_offer），ai_adjust=0；lane=4，示例取 importance=1、ui_category=1，其余十四项（含 cost、side_taking、affair）均为 0。

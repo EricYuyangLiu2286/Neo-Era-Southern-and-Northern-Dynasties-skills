@@ -136,10 +136,13 @@ def run(root,state_table=state.TABLE,game=GAME,data_types=DATA_TYPES,paths=None)
                 issue('完整接口与议题文件',path+':1','missing dispatcher '+hook)
     if 'ai_adjust' not in routes:
         issue('完整接口与议题文件','common/script_values/nesnd_congress.txt:1','missing organization ai_adjust dispatcher')
+    # A topic may live in any existing nesnd_agenda_* file (no file per topic, SKILL.md §2):
+    # check that each of E/T/V holds at least one nesnd_agenda_<kind>_* definition.
+    defined={(str(d.file).replace(chr(92),'/').split('/')[1],n) for n,d in inv.DEFS.items() if n.startswith('nesnd_agenda_')}
     for kind in sorted(kinds):
         for folder in ('scripted_effects','scripted_triggers','script_values'):
-            p=f'common/{folder}/nesnd_agenda_{kind}.txt'
-            if p not in data: issue('完整接口与议题文件',p+':1','missing topic file')
+            if not any(f==folder and n.startswith(f'nesnd_agenda_{kind}_') for f,n in defined):
+                issue('完整接口与议题文件',f'common/{folder}/nesnd_agenda_*.txt:1',f'missing topic definitions nesnd_agenda_{kind}_*')
     for p in data:
         match=re.search(r'/nesnd_agenda_(.+)\.txt$',p)
         if match and not match[1].startswith('family_') and match[1] not in kinds:

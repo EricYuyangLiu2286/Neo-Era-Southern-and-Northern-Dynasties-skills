@@ -30,8 +30,9 @@ catalogue, which stay the only mapping sources:
 Usage (from the skill root):
   python -B tools/check/international_org_doc_aliases.py "<MOD root>" --org congress
   python -B tools/check/international_org_doc_aliases.py "<MOD root>" --org congress --check
---registry <file> reads a new organization's own selector file instead
-(nesnd_<ORG>_agenda_<selector>_text blocks keyed on scope:<ORG>_kind).
+--registry <file> reads another selector file. A new organization normally adds its
+nesnd_<ORG>_agenda_<selector>_text blocks (keyed on scope:<ORG>_kind) to the shared
+registry, so no new file is needed (SKILL.md §2, author 2026-12-08).
 --events and --select-effects name the event file and the generated effect file
 (defaults: events/nesnd_<ORG>.txt, common/scripted_effects/nesnd_<ORG>_doc_select.txt).
 --check writes nothing and exits 1 when any of the three differs from what

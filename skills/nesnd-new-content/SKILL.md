@@ -19,7 +19,7 @@ description: 为 NESND（Neo-Era Southern and Northern Dynasties）维多利亚3
 
 - 按主题挑对应文件：nesnd-victoria3 技能的 `lookup/topics.md`。
 - 玩家看到的文字使用 nesnd-player-writing 技能。
-- 新建本地化文件只放 `localization/<语言>/replace/`，见 nesnd-victoria3 技能 SKILL.md §2。
+- 放进哪个文件：nesnd-victoria3 技能 SKILL.md §2「严格限制新建文件」。新内容写进已有文件；本地化写进同一主题已有的 yml，只在 `localization/<语言>/replace/` 下。
 
 | 需要 | 选读 |
 |---|---|

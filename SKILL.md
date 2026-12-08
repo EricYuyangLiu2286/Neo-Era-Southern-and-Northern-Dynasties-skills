@@ -34,6 +34,9 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
 - 修复、迁移另有只适用于本类任务的硬规则，写在 `nesnd-fix`、`nesnd-migration` 开头，同样不可变通。
 - 不改既有译名和名词；作者的改稿优先于任何代理稿。
 - **MOD 的本地化 yml 只放 `localization/simp_chinese/replace/` 与 `localization/english/replace/`**，新建、改名、生成都一样；不在 replace 之外建 yml（作者 2026-11-22）。`static_lints.py` 的 replace 项、会议结构检查第 24 关、源目录 `deploy.bat check` 都会拦。
+- **严格限制新建文件（作者 2026-12-08）。** 源目录运行文件里的新内容（含 REPLACE 覆盖）一律写进已有文件，归类照原版同一文件夹：原版按内容包归一个文件的（国家定义、成形、国旗、动态国名、外交博弈、`history/global`、on_actions、脚本值、触发、效果、静态修正、进度条），一条大线只一个文件（美洲是 `nesnd_americas.txt`）；按主题分的（日志、事件、按钮、本地化）写进本主题已有的文件；法律一个法律组一个文件。
+  - 只三种情形可新建：① 整份覆盖原版，与原版同名；② 作者交办的全新内容线，该文件夹还没有它的文件，只建一个，名字照原版分类取；③ 工具整份生成的文件。拿不准就写进已有文件。不为条目、议题、子主题、一批新键、修复或批次建文件，不拆已有文件。
+  - 同一 on_action 的挂钩合进已有那一行，`history/global` 写进已有的 `GLOBAL` 块。给执行者的任务写明放进哪个已有文件；审查时新增文件逐个对照三种情形，不合的并回去。
 - **工作产物、备份、日志、临时文件都写到 D 盘工作台**（`nesnd-workbench` 的 `backups/`、`reports/<日期>-<主题>/`、`tools/`），不写到 C 盘。会话草稿目录只放用完即弃的中间文件。可改的缓存与输出路径见 [lookup/paths.md](lookup/paths.md#本机输出路径)。
 
 ## 3. 通用做法
@@ -53,7 +56,6 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
 
    技能里没有对应条目时，说明缺什么，按 nesnd-tools 技能提出补充，不顺手改。
    反例：作者说南方倾向公式不对，接着调舰队系数。正例：指出没读 [numeric-scale-contract.md](references/numeric-scale-contract.md) 第 1 条（GDP、陆军数、舰队数不同层，不能直接相加），按它查公式各项和同批公式，再改。
-9. **新内容先写进已有文件，不为单个条目新建文件。** 文件按原版该文件夹的分法归类，例如法律是一个法律组一个文件。同类已有 MOD 文件的，新条目和对原版条目的 REPLACE 覆盖都写进去，本地化写进同一题目已有的 yml。原版和 MOD 都没有同类文件时才新建，文件名照原版的分类取。写任务给执行者时，在任务里写明放进哪个已有文件。
 
 ## 4. 按任务用对应技能
 

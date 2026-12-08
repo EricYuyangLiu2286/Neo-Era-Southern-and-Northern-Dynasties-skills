@@ -22,7 +22,7 @@ description: 为 NESND／北明世界撰写或修订中英文玩家文本，包�
 - **交稿前连读整批，再跑检查。** 同一批条目连起来读一遍，看是否反复用同一种句式或结尾。然后运行 `python scripts/cliche_check.py --keys <键名正则>`（在源目录运行），命中的逐条改，或在交付说明里写明为何保留。
 - **玩家显示的三条硬规定**（作者 2026-11-17）：条件写成具名提示，不留“国家有/没有相关变量”；每个按钮和选项的效果栏都要有一句实际结果；每个非隐藏事件都有中英 flavor。全文与正反例在 nesnd-victoria3 技能的 `references/journal-display.md` §0，交稿前对照自查。
 - 改稿逐键保留函数、作用域、共用键、数字、格式参数和颜色；两种语言各自保持键唯一、UTF-8 BOM 和正确语言头（[dynamic-loc.md](lookup/dynamic-loc.md) 末条）。
-- 新建或改名本地化文件只放 `localization/simp_chinese/replace/` 与 `localization/english/replace/`（nesnd-victoria3 技能 SKILL.md §2 硬规则，作者 2026-11-22）。
+- 新键写进同一主题已有的 yml，不为一批新键新建文件（作者 2026-12-08）；本地化文件只在 `localization/simp_chinese/replace/` 与 `localization/english/replace/` 下（作者 2026-11-22）。两条都是 nesnd-victoria3 技能 SKILL.md §2 的硬规则。
 - 不用于人物列传（另用 `beiming-biography`），不做脚本验证（归 `nesnd-victoria3`）。
 
 ## 2. 路由表
