@@ -40,7 +40,7 @@ Get-ChildItem "$repo\skills" -Directory | Where-Object { Test-Path "$($_.FullNam
 
 ## 整理与防丢失
 
-大改结构前用 `nesnd-victoria3` 的 `scripts/backup.py --paths` 备份所有 `nesnd-*` 技能目录；改完跑 `python scripts/skill_loss_check.py --old <备份>/skills`。它把旧文件逐段（段落、列表项、表格行）与所有 `nesnd-*` 技能的新内容比对，列出找不到去向的条目；每条要么补回，要么在 `nesnd-victoria3` 的 `MIGRATION.md` 里写明去向或理由。
+大改结构前用 `nesnd-victoria3` 的 `scripts/backup.py --paths` 备份所有 `nesnd-*` 技能目录；改完跑 `python scripts/skill_loss_check.py --old <备份>/skills`。它把旧文件逐段（段落、列表项、表格行）与所有 `nesnd-*` 技能的新内容比对，列出找不到去向的条目；每条要么补回，要么在 `nesnd-victoria3` 的 `MIGRATION.md` 里写明去向或理由。核对通过并提交到技能仓库后，旧的技能改前备份按 `nesnd-victoria3` 的 `references/verification.md` §4 清理，只保留最新一份。
 
 ## 工具的增删
 

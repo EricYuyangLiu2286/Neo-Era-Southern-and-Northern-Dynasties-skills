@@ -46,6 +46,10 @@
 
 - 作者规则：本地只保留约三份完整源码，即原始版、本轮修改前、当前版；历史由 Git 保存。
 - 实质修改前用 `tools/upkeep/backup.py --status pre-change` 备份到工作台 `backups/`；交付后清理多余的中间副本，清理前确认作者的改稿已进 Git。
+- 备份清理规则（作者 2026-12-08）：
+  - 技能大改前的 `pre-change-*` 备份在核对通过并提交进技能仓库 Git 后，**只保留最新一份**，旧备份删掉（历史在 Git 中）。
+  - 内容线或专项任务修改结束并已提交进源目录 Git 后，其 `backups/` 与 `reports/` 下的 `before/`、`after/`、`git archive` 整树快照不再保留，报告只留对照的 Git 提交号与检查输出。
+  - 删除前确认备份里不含未入 Git 的作者改稿或工作台独有文件。
 - Git 仓库就在源目录里（2026-11-14 起；此前的工作台 `projects/nesnd-repository` 已停用）。MOD 文件夹是部署产物，不再与 Git 逐文件合并；要让游戏读到改动，运行部署脚本（[tools.md](tools.md) §4）。
 - 远端：`EricYuyangLiu2286/Neo-Era-Southern-and-Northern-Dynasties`。不直接推送 main；用分支，交由作者合并。
 
