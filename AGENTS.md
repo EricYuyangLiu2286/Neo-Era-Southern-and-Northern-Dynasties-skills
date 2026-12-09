@@ -58,5 +58,5 @@ nesnd-victoria3/              仓库根目录，同时是共用技能 nesnd-vict
 ## Git
 
 - 本文件夹就是仓库根目录；`.gitignore` 排除 `__pycache__/`。
-- 改完技能在这里提交。推送前先问作者。
+- 改完技能在这里提交并直接推送到远端（作者 2026-12-09）。
 - 2026-11-14 之前的技能历史在 MOD 仓库的 `development/nesnd-skill/`、`development/nesnd-player-writing/`（Git 历史中可查）。

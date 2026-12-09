@@ -51,6 +51,6 @@
   - 内容线或专项任务修改结束并已提交进源目录 Git 后，其 `backups/` 与 `reports/` 下的 `before/`、`after/`、`git archive` 整树快照不再保留，报告只留对照的 Git 提交号与检查输出。
   - 删除前确认备份里不含未入 Git 的作者改稿或工作台独有文件。
 - Git 仓库就在源目录里（2026-11-14 起；此前的工作台 `projects/nesnd-repository` 已停用）。MOD 文件夹是部署产物，不再与 Git 逐文件合并；要让游戏读到改动，运行部署脚本（[tools.md](tools.md) §4）。
-- 远端：`EricYuyangLiu2286/Neo-Era-Southern-and-Northern-Dynasties`。不直接推送 main；用分支，交由作者合并。
+- 远端：`EricYuyangLiu2286/Neo-Era-Southern-and-Northern-Dynasties`。提交到 `main` 后直接推送到远端 `origin/main`（作者 2026-12-09）。
 
 只备份将要改动的部分（例如技能目录、`AGENTS.md`、`docs/agents/`）时，用 `tools/upkeep/backup.py --paths <文件或目录>…`；路径须在源目录或技能目录内，备份目录同样带 SHA-256 清单。
