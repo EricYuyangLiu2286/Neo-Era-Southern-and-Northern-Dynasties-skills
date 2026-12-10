@@ -168,22 +168,27 @@ def main():
         check(zm["version"] == a.version and zm["supported_game_version"] == game,
               f"包内 metadata：{zm['version']} / {zm['supported_game_version']}")
         new_map = {i.filename: i.file_size for i in infos}
+        new_crc = {i.filename: i.CRC for i in infos}
     size = os.path.getsize(zp)
     log(f"zip：{zp}，{size:,} 字节（{size / 2**20:.1f} MiB）")
 
     if prev_zip:
         with zipfile.ZipFile(prev_zip) as z:
             old_map = {i.filename: i.file_size for i in z.infolist()}
+            old_crc = {i.filename: i.CRC for i in z.infolist()}
         added = sorted(set(new_map) - set(old_map))
         removed = sorted(set(old_map) - set(new_map))
+        changed = sorted(n for n in new_map if n in old_map and n != GUIDE and new_crc[n] != old_crc[n])
         log("")
         log(f"== 与上一版 {prev_ver}（{prev_zip}）对比")
         log(f"上一版 {len(old_map)} 条、{os.path.getsize(prev_zip):,} 字节；本版 {len(new_map)} 条、{size:,} 字节")
-        log(f"新增 {len(added)} 个，删去 {len(removed)} 个")
+        log(f"新增 {len(added)} 个，删去 {len(removed)} 个，内容改动 {len(changed)} 个（按 CRC，不含说明）")
         for n in added:
             log(f"    + {n}")
         for n in removed:
             log(f"    - {n}")
+        for n in changed:
+            log(f"    * {n}")
 
     log("")
     log("结论：" + ("PASS" if ok else "FAIL"))
