@@ -22,3 +22,4 @@ description: 编写、修改或运行 NESND（Neo-Era Southern and Northern Dyna
 | 需要 | 读 |
 |---|---|
 | 路径与读写范围 | nesnd-victoria3 技能的 `lookup/paths.md` |
+| 打贴吧周更版（百度网盘安装包） | nesnd-victoria3 技能的 `tools/deploy/README.md`「贴吧周更版」 |
