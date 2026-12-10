@@ -19,6 +19,7 @@ description: 维多利亚3 的游戏术语、系统与概念里容易用错的�
 |---|---|
 | 对象是否存在、ID 是什么 | GAME 与源目录的 `common/<类别>/`（`pop_types`、`interest_groups`、`cultures`、`religions`、`laws`、`buildings`、`goods`、`technology`、`institutions`、`country_definitions`） |
 | 游戏里显示什么名字 | GAME 与源目录的 `localization/<语言>/`，源目录的 `replace/` 优先。人口职业的名字在 `<键>_no_icon` |
+| 作者用中文名说的国家是哪个标签 | 在源目录 `localization/simp_chinese/replace/` 里搜这个中文名（如 `HUS: "华夏东洲共和国"`），或看存档里该国的 `definition=`。不要从标签字母推：东洲是 HUS，CNE 是大汉共和邦（2026-12-10 推错过） |
 | 某国的利益集团叫什么、有什么特质 | 源目录 `common/history/countries/<国家>.txt` 里的 `set_interest_group_name`、`set_ig_trait` |
 | 文本函数是否存在 | 用户目录 `logs/data_types/data_types_*.txt`，或工作台 `tools/loc_link_check.py` |
 | 触发器、效果、修正类型 | 用户目录 `docs/triggers.log`、`effects.log`、`modifiers.log` |
