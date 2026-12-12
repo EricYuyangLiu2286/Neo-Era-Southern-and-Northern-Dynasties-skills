@@ -101,6 +101,8 @@
 - 日志报 already has 而界面看不到时，到存档的日志记录里查该国实例的 `active=`，不要只看 add 有没有执行。
 - **重复 add 本身可以无视**（作者 2026-11-18）：game.log 的 `already has a journal entry of type <键>` 只要不影响日志正常出现（该国实例 `active=yes`，或日志在应出现时出现），就不算问题，不修，也不为消除这条记录加守卫。例如原版 1836.1.1 第二次调用 `je_tsarpoints_assign_missions`，`je_tp_pool_build_army` 报重复，但日志已在俄国激活。只有实例停在 `active=no`、日志该出现却没出现时才按上面几条处理。
 
+**开启那一刻完成条件已满足的日志，引擎直接删除条目**：不显示、不执行结局的 `effect`、已结束列表里也没有，之后不再自动出现（1.15.1 存档，2026-12-12）。目标是“排名前几”“已有几级”这类开启时可能已达成的状态时，在 `immediate` 里给 `scope:journal_entry` 设一个变量，完成条件的 `custom_tooltip` 里加 `scope:journal_entry ?= { has_variable = … }`，日志便先开启，再正常完成。目标写成“比开启时多 N”、读开启时存的基数的，本身就有这层保护。证据：东洲「东洲水师的使命」「东洲制造」，法国的原版 `je_camera`，条目都消失，没有完成标记和完成记录。已丢条目的存档可用控制台 `add_journal_entry <键>` 补回。
+
 触发器能判真，不代表其原生自动描述有正确数据上下文。本轮 `is_on_defending_side` 可执行，但经国家条件展开时原版 `TRIGGER_IS_ON_DEFENDING_SIDE` 读取 `War.GetName` 而没有War上下文。保留原布尔子树，以一句具名custom_tooltip包装这一判定；不改战争创建、阵营或和平规则，也不伪造全局原版翻译。
 
 工具与证据：WORK/reports/prose-icons-20261106/root/verify_delivery.py、outcomes/audit_native_outcomes.py、原始error-before.log。检查真实原缺陷和原版字段，主MOD后的检查不得要求旧缺陷仍存在。STATIC_PASS不代表游戏内显示已验证。
