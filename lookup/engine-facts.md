@@ -60,6 +60,7 @@
 - 社会阶层和等级制的 `pop_criteria` 里解析不了 `cu:` 链接（`this = cu:manchu` 报 `Invalid right side during comparison 'cu'`，一次读档 1,600 多条）。按人口的文化键判断用 `has_pop_culture = manchu`，原版说明 `common/social_classes/readme.md` 的写法是 `has_pop_religion = catholic`。每个受等级制管辖的人口必须恰好落入一个阶层，判断失败可能崩溃或损坏存档（同一 readme）。
 - 一国可以同时处在多个外交博弈中，已有博弈或战争不会阻止 `create_diplomatic_play` 再建一个（作者 2026-11-17 确认）。不要把“博弈建不起来”当作某个流程卡住的原因。
 - 脚本与本地化缺 UTF-8 BOM 时，加载报 `should be in utf8-bom encoding`（仍会读取）。原版纹章文件 BOM 混用，引擎不报。
+- `INJECT:` 注入 `modifier` 块时，同名数值与原版相加，不替换原版，所以只写差值。〔1.15.3 实机提示，作者 2026-12-12〕依据：原版 `decree_road_maintenance`（`common/decrees/00_decree.txt` 第 10–16 行）是 1／20／0.10，注入 1／30／0.10 后，游戏内法令提示显示 +2／+50／+20%。要把上限改成 30，就注入 `state_infrastructure_from_population_max_add = 10`（NESND `common/decrees/nesnd_decree_road_maintenance.txt`）。只对 `modifier` 块成立，别的块没有验证。
 - 可见结局缺 `color`、日志类型写了 `possible`（任何条件）就挡住 `add_journal_entry`：见 [journal-display.md §4](../references/journal-display.md)。
 
 ### 名单长度、效果期限和窗口容器〔实机行为 1.15.2；引用的本体行 1.15.3 已核〕
