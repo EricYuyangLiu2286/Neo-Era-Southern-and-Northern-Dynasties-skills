@@ -152,6 +152,10 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 | 对象相等比较 | `Left side and right side during comparison were of different types (left was 'country', right was 'journal_entry')`（run9-F6/error.log 第 390–397 行）。 | 在默认议案分支写名义提案标记。需要比较可能由国家或日志持有的两项记录时，比较唯一登记号。改法待实机证实。 |
 | 地块（province）上的变量 | 地块作用域不能存变量，读写都报错：`set_variable effect [ This scope doesn't support variables. Scope: 地块 x0AC4E5（30678） ]`、`remove_variable effect [ This scope does not have variables ]`（2026-11-22 error.log，部署 8ac873a，正式源 common/scripted_effects/nesnd_acw_slavery_question.txt 改前第 94、103、104 行）。写入失败后读取永远为空，按变量判断的条件从不成立。地块本身可以放进州地区或国家的变量名单，遍历名单能走到地块（同一日志）。 | 按地块记的数据存在州地区或国家的名单里：「属于 X」写成「在 X 的名单里」，加入前用 `is_target_in_variable_list` 查重，查之前先 `has_variable_list`。例：正式源 ff264b6 的西进，美方国家上的 `nesnd_hus_west_held_land`、州地区上的 `nesnd_hus_west_awarded_land`。改法待实机证实。 |
 
+### 脚本数值里的地区迭代器〔1.15.3 本体已核；2026-12-12 存档证据〕
+
+脚本数值里写 `every_state_in_<地区>`、`every_country_in_<地区>` 不报错，但结果恒为 0；原版 `common/script_values/ip5_je_values.txt:1460、1469` 也注明 `every_country_in_europe` 在此不起作用。改用 `every_state`、`every_country` 加 `limit = { is_in_geographic_region = … }`。触发里的 `any_country_in_<地区>` 可用（同文件 `:1572`）。
+
 ## 界面预览与全局日志〔实机行为 1.15.2；T6 run10 的 error.log、存档与 debug.log，F8 2026-11-21；引用的本体行 1.15.3 已核〕
 
 **界面预览会走效果。** 事件选项、scripted_button 的 effect、决议 when_taken、以 ExecuteTooltip 调用的 scripted_gui effect，显示时按预览方式求值，包在 hidden_effect 里也一样；事件打开、按钮悬停期间每帧都走。预览中 set_variable、change_variable 等变量效果不执行，if、else_if 的 limit 照常求值。所以同一条链里先写、后在 limit 或比较里读的变量，要写 `var:X ?= 值` 或先 `has_variable`。T6 中丹麦打开「修改会期」事件，每帧报三条，第一条：
