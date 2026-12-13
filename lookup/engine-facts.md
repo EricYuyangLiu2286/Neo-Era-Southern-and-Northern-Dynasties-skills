@@ -32,6 +32,8 @@
 - 反例：`wg_nesnd_japan_reorganization` 是 `kind = custom`，目标是存活的日本，却带了 `country_creation` 和三项冲突设置。存档里它的 `target.other=18`，即日本本身被当成了“要建立的国家”。1839.4 和 1844 两局都是开战即作废；前两次修复只改了 valid（2026-11-17 改靖难入口，2026-11-18 把 valid 放宽到只剩“吴对存活的日本”），新开战后目标仍被作废。
 - 正例：靠 `on_enforced` 用 `create_country` 建国的自定义目标，`settings = { require_target_be_part_of_war }` 就够了，与 `nesnd_kr_restoration` 相同。
 
+新建外交行动要在源目录 `gfx/interface/icons/lens_toolbar_icons/` 放一张与行动键同名的 `<键>.dds`：外交透镜的按钮按键名找图，行动里的 `texture` 只用于悬停提示，缺图时按钮显示粉脸。写了 `show_in_lens = no` 的不用。证据：作者截图与 error.log `Could not find texture … lens_toolbar_icons/da_nesnd_south_concede_autonomy.dds`，1.15.3，2026-12-13。
+
 ## 按钮、事件与 AI 权重
 
 〔1.15.0 已核：`07_meiji_buttons.txt:87、211、295` 仍为 script value 形状；`00_colonial_administration_buttons.txt:40` 现为 `value = 100`（旧文写 0）〕
