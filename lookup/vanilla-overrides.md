@@ -75,6 +75,13 @@
 | `prestige_good_baku_oil` | 优质油料 | `company_branobel` |
 | `prestige_good_sea_island_cotton` | 优质布料 | `company_lee_wilson` |
 
+另有两种改成 MOD 公司的专属，原来的拥有者用 `REPLACE_OR_CREATE:` 整段覆盖，改挂通用（只换名贵、加解锁条件）：
+
+| 原版名贵的键 | 现在的名字和公司 | 原版拥有者（原版文件），改挂 |
+| --- | --- | --- |
+| `prestige_good_brunn_type_engines` | 小型煤动电机，快进社 | `company_erste_brunner`（`00_companies_ip3.txt`），精工发动机 |
+| `prestige_good_philips_chapel_radio` | 真空二极管，标准电工 | `company_philips`（`00_companies_europe.txt`），标准电子元件 |
+
 ## 内容有改动（203 个）
 
 | 文件夹 | 文件名 |
