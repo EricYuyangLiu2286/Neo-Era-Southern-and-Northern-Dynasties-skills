@@ -71,7 +71,7 @@
 | 原版名贵的键 | 现在的名字 | 原版拥有者 |
 | --- | --- | --- |
 | `prestige_good_oerlikon_engines` | 精工发动机 | `company_maschinenfabrik_oerlikon` |
-| `prestige_good_ferranti_radios` | 标准无线电 | `company_ferranti_ltd` |
+| `prestige_good_ferranti_radios` | 标准电子元件 | `company_ferranti_ltd` |
 | `prestige_good_baku_oil` | 优质油料 | `company_branobel` |
 | `prestige_good_sea_island_cotton` | 优质布料 | `company_lee_wilson` |
 
