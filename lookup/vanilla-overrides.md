@@ -57,7 +57,7 @@
 | --- | --- |
 | `00_companies_asia.txt` | `company_sunhwaguk`、`company_b_grimm`、`company_nam_dinh`、`company_san_miguel`、`company_william_sandford` |
 | `00_companies_china.txt` | `company_hanyang_arsenal`、`company_jingdezhen`、`company_kaiping_mining` |
-| `00_companies_ep2.txt` | `company_noda_shoyu`、`company_oriental_consolidated_mining`、`company_tokyo_electric_light_company`、`company_a_markwald_and_company`、`company_guthrie`、`company_siam_electrical_company_limited`、`company_societe_francaise_charbonnages_du_tonkin`、`company_broken_hill_proprietary_company`、`company_sumitomo`、`company_yasuda` |
+| `00_companies_ep2.txt` | `company_noda_shoyu`、`company_oriental_consolidated_mining`、`company_tokyo_electric_light_company`、`company_a_markwald_and_company`、`company_guthrie`、`company_siam_electrical_company_limited`、`company_societe_francaise_charbonnages_du_tonkin`、`company_broken_hill_proprietary_company`、`company_sumitomo` |
 | `00_companies_europe.txt` | `company_nederlandse_petroleum` |
 | `00_companies_ip2.txt` | `company_bombay_burmah_trading_corporation`、`company_steel_brothers` |
 | `00_companies_japan.txt` | `company_mantetsu` |
