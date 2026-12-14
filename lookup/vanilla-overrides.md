@@ -49,6 +49,21 @@
 | `guarantee_independence`（`common/treaty_articles/02_guarantee_independence.txt`） | `common/treaty_articles/nesnd_egypt_guarantee_overrides.txt` | `mutual_exclusions` 加两个新条款 `establish_protectorate`、`establish_tributary`，MOD 照加 |
 | `law_religious_schools`（`common/laws/01_education_system.txt`） | `common/laws/nesnd_education_system.txt` | MOD 只 `INJECT` 了 `is_visible`，原版改动（信仰集团政治力量改 `country_clergymen_pol_str_add = 5`）直接生效 |
 
+## 公司扩充：原版公司的单条覆盖（1.15.3，2026-12-14，31 段）
+
+文件 `common/company_types/nesnd_vanilla_companies_overrides.txt`，全部用 `REPLACE_OR_CREATE:`。改动只有：初始与可选产业、通用名贵及其 `prestige_goods_trigger`、合并日志的母公司加的「没有合并公司」条件、两处图标。其余照 1.15.3 原版。游戏更新后逐段与新原版比对，把原版的新改动并进来。
+
+| 原版文件（`common/company_types/`） | 公司 |
+| --- | --- |
+| `00_companies_asia.txt` | `company_sunhwaguk`、`company_b_grimm`、`company_nam_dinh`、`company_san_miguel`、`company_william_sandford` |
+| `00_companies_china.txt` | `company_hanyang_arsenal`、`company_jingdezhen`、`company_kaiping_mining` |
+| `00_companies_ep2.txt` | `company_noda_shoyu`、`company_oriental_consolidated_mining`、`company_tokyo_electric_light_company`、`company_a_markwald_and_company`、`company_guthrie`、`company_siam_electrical_company_limited`、`company_societe_francaise_charbonnages_du_tonkin`、`company_broken_hill_proprietary_company`、`company_sumitomo`、`company_yasuda` |
+| `00_companies_europe.txt` | `company_nederlandse_petroleum` |
+| `00_companies_ip2.txt` | `company_bombay_burmah_trading_corporation`、`company_steel_brothers` |
+| `00_companies_japan.txt` | `company_mantetsu` |
+| `00_companies_mp1.txt` | `company_jiangnan_weaving_bureaus`、`company_ong_lung_sheng_tea_company`、`company_kinkozan_sobei`、`company_lanfang_kongsi` |
+| `00_companies_soi.txt` | `company_kirgizian_mining_company`、`company_moscow_irrigation_company`、`company_tashkent_railroad`、`company_west_ural_petroleum`、`company_hanseong_jeongi_hoesa` |
+
 ## 内容有改动（203 个）
 
 | 文件夹 | 文件名 |
