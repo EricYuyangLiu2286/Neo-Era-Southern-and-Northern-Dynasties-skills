@@ -64,6 +64,17 @@
 | `00_companies_mp1.txt` | `company_jiangnan_weaving_bureaus`、`company_ong_lung_sheng_tea_company`、`company_kinkozan_sobei`、`company_lanfang_kongsi` |
 | `00_companies_soi.txt` | `company_kirgizian_mining_company`、`company_moscow_irrigation_company`、`company_tashkent_railroad`、`company_west_ural_petroleum`、`company_hanseong_jeongi_hoesa` |
 
+### 借用原版四种专属名贵的键改成通用（2026-12-14）
+
+每种基础商品最多 3 种名贵（引擎上限），这四种商品已满，所以键不变，只换名字（`replace/`）、图标（同路径贴图）和解锁条件（同一文件里对拥有者用 `INJECT:` 加 `prestige_goods_trigger`）。解锁日志在 `common/journal_entries/nesnd_prestige_goods.txt`。
+
+| 原版名贵的键 | 现在的名字 | 原版拥有者 |
+| --- | --- | --- |
+| `prestige_good_oerlikon_engines` | 精工发动机 | `company_maschinenfabrik_oerlikon` |
+| `prestige_good_ferranti_radios` | 标准无线电 | `company_ferranti_ltd` |
+| `prestige_good_baku_oil` | 优质油料 | `company_branobel` |
+| `prestige_good_sea_island_cotton` | 优质布料 | `company_lee_wilson` |
+
 ## 内容有改动（203 个）
 
 | 文件夹 | 文件名 |
