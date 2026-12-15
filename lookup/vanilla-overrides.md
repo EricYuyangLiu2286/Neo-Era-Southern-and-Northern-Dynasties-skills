@@ -96,6 +96,7 @@
 | 原版内容 | MOD 位置 | 改了什么 |
 | --- | --- | --- |
 | `prestige_good_sikorsky_aeroplanes`（`common/prestige_goods/00_prestige_goods.txt`） | 名字在 `replace/nesnd_national_companies_l_*.yml`；贴图同路径 `gfx/interface/icons/goods_icons/prestige_goods/sikorsky_aeroplanes.dds` | 键不变，改成通用「安全飞行器」，解锁日志 `je_prestige_goods_nesnd_aeroplanes` |
+| `EGY_talaat_harb`（`common/character_templates/country_egy.txt`） | `common/character_templates/nesnd_national_company_executives.txt` | `REPLACE_OR_CREATE:` 整段照原版，公司条件改为 `company_misr` 或 `company_nesnd_talaat_harb`，latest 改为卒日 1941.8.13 |
 | `usa_jp_morgan_character_template`（`common/character_templates/country_usa.txt`） | `common/character_templates/nesnd_national_company_executives.txt` | `INJECT:` 只加 `company_nesnd_morgan` 的 `executive_usage`（1871–1913.3.31），其余照原版 |
 | `prestige_good_generic_fish`、`_artillery`、`_small_arms`、`_groceries`、`_explosives`（`localization/*/goods_l_*.yml`） | `replace/nesnd_national_companies_l_*.yml` | 只改中英文名：优质海鲜、精工火炮、精工枪械、精加工食品、安全炸药 |
 
