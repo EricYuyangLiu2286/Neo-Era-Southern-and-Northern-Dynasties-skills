@@ -64,9 +64,43 @@
 | `00_companies_mp1.txt` | `company_jiangnan_weaving_bureaus`、`company_ong_lung_sheng_tea_company`、`company_kinkozan_sobei`、`company_lanfang_kongsi` |
 | `00_companies_soi.txt` | `company_kirgizian_mining_company`、`company_moscow_irrigation_company`、`company_tashkent_railroad`、`company_west_ural_petroleum`、`company_hanseong_jeongi_hoesa` |
 
+## 公司扩充其余 15 区：原版公司的单条覆盖（1.15.3，2026-12-15，160 段）
+
+同一文件 `common/company_types/nesnd_vanilla_companies_overrides.txt`，接在上一节 31 段后面，全部用 `REPLACE_OR_CREATE:`。改动只有：初始与可选产业、通用名贵及其 `prestige_goods_trigger`、15 个合并日志的母公司加的「没有合并公司」条件（`company_schneider_creusot`、`company_putilov_company` 只加这一条）。苏伊士、巴拿马两家运河公司的产业去掉了贸易中心。下一节原来用 `INJECT:` 的四家（厄利孔、费兰蒂、诺贝尔兄弟、李·威尔逊）和整段覆盖的 `company_erste_brunner`、`company_philips`，已并进本节的整段覆盖，旧段删去。游戏更新后逐段与新原版比对。
+
+| 原版文件（`common/company_types/`） | 公司 |
+| --- | --- |
+| `00_companies_africa.txt` | `company_misr`、`company_suez_company`、`company_egyptian_rail` |
+| `00_companies_americas.txt` | `company_hbc`、`company_fundidora_monterrey`、`company_panama_company`、`company_el_aguila`、`company_caribbean_petroleum`、`company_peruvian_amazon`、`company_csfa`、`company_la_rosada`、`company_famae`、`company_bunge_born`、`company_kablin` |
+| `00_companies_asia.txt` | `company_imperial_tobacco`、`company_tata`、`company_great_indian_railway`、`company_imperial_arsenal`、`company_allatini_mills`、`company_orient_express`、`company_ottoman_tobacco_regie` |
+| `00_companies_austria_hungary.txt` | `company_mav`、`company_manfred_weiss`、`company_galician_carpathian_oil`、`company_oevg` |
+| `00_companies_cots.txt` | `company_electricidad_de_caracas`、`company_estanifera_llallagua`、`company_eea`、`company_sao_paulo_railway`、`company_estaleiro_maua`、`company_pernambuco_textiles`、`company_fundicao_ipanema`、`company_rossi`、`company_sudamericana_de_vapores`、`company_cordoba_railway` |
+| `00_companies_ep2.txt` | `company_ferranti_ltd`、`company_van_vlissingen_en_dudok_van_heel`、`company_white_star_line`、`company_ramirez`、`company_maschinenfabrik_oerlikon` |
+| `00_companies_europe.txt` | `company_basileiades`、`company_kouppas`、`company_zastava`、`company_romanian_star`、`company_cfr`、`company_mozambique_company`、`company_ccci`、`company_franco_belge`、`company_john_cockerill`、`company_philips`、`company_altos_hornos_de_vizcaya`、`company_duro_y_compania`、`company_espana_industrial`、`company_trubia`、`company_ursus`、`company_lilpop`、`company_ericsson`、`company_lkab`、`company_gotaverken`、`company_aker_mek`、`company_nokia`、`company_chr_hansens`、`company_ap_moller` |
+| `00_companies_france.txt` | `company_societe_mokta_el_hadid`、`company_schneider_creusot`、`company_dmc`、`company_cgv`、`company_saint_etienne`、`company_fcm`、`company_mines_anzin` |
+| `00_companies_germany.txt` | `company_krupp`、`company_schichau`、`company_siemens_and_halske`、`company_basf`、`company_prussian_state_railways` |
+| `00_companies_great_britain.txt` | `company_j_p_coats`、`company_armstrong_whitworth`、`company_john_brown`、`company_bolckow_vaughan`、`company_gwr` |
+| `00_companies_ip2.txt` | `company_bengal_coal_company`、`company_bombay_dyeing_company`、`company_david_sassoon`、`company_madura_mills`、`company_assam_company`、`company_wadia_shipbuilders`、`company_ralli_brothers`、`company_calcutta_electric` |
+| `00_companies_ip3.txt` | `company_mate_gavrilovic`、`company_stabilimento_tecnico_di_fiume`、`company_klanicko_drustvo`、`company_united_tobacco_factories`、`company_jakub_klein`、`company_elso_budapesti_gozmalom`、`company_witkowitzer_bergbau_und_huttengewerkschaft`、`company_oesterreichisch_alpine_montangesellschaft`、`company_getzner_mutter`、`company_erste_brunner` |
+| `00_companies_ip4.txt` | `company_gran_azucarera`、`company_rodriguez_arguelles_y_cia`、`company_bacardi`、`company_office_cherifien_des_phosphates`、`company_douro_wine_company`、`company_secn`、`company_pedro_domecq`、`company_hispano_suiza` |
+| `00_companies_ip5.txt` | `company_malaxa`、`company_maslosoyuz`、`company_kreenholmi_manufaktuur`、`company_poznanski_cotton_products`、`company_dobrush_paper`、`company_grodno_tobacco`、`company_kharitonenko_and_son`、`company_russo-baltic_wagon_factory` |
+| `00_companies_italy.txt` | `company_ilva`、`company_ansaldo`、`company_ricordi`、`company_fiat`、`company_stt` |
+| `00_companies_mp1.txt` | `company_lee_wilson`、`company_colt_firearms`、`company_massey_harris`、`company_compania_sansinena_de_carnes_congeladas`、`company_de_beers`、`company_imperial_ethiopian_railways`、`company_john_holt`、`company_maison_worth`、`company_maple_and_co`、`company_anglo_sicilian_sulphur_company`、`company_mantero_seta`、`company_ludwig_moser_and_sons`、`company_konigliche_porzellan_manufaktur_meissen`、`company_gebruder_thonet`、`company_norsk_hydro`、`company_paradox` |
+| `00_companies_russia.txt` | `company_branobel`、`company_vodka_monopoly`、`company_putilov_company`、`company_izhevsk_arms_plant`、`company_savva_morozov`、`company_john_hughes` |
+| `00_companies_soi.txt` | `company_da_afghan_nassaji_sherkat`、`company_sherkat_shemali`、`company_opium_export_monopoly`、`company_sherkate_eslamiya`、`company_turkish_petroleum`、`company_anglo_persian_oil`、`company_national_iranian_oil`、`company_iranian_state_railway`、`company_persshelk`、`company_perskhlopok`、`company_nicolas_portalis`、`company_guinness` |
+| `00_companies_totally_normal.txt` | `company_ingolstadt_electrical_company` |
+| `00_companies_usa.txt` | `company_united_fruit`、`company_us_steel`、`company_general_electric`、`company_william_cramp`、`company_ford_motor`、`company_standard_oil` |
+
+其余原版覆盖：
+
+| 原版内容 | MOD 位置 | 改了什么 |
+| --- | --- | --- |
+| `prestige_good_sikorsky_aeroplanes`（`common/prestige_goods/00_prestige_goods.txt`） | 名字在 `replace/nesnd_national_companies_l_*.yml`；贴图同路径 `gfx/interface/icons/goods_icons/prestige_goods/sikorsky_aeroplanes.dds` | 键不变，改成通用「安全飞行器」，解锁日志 `je_prestige_goods_nesnd_aeroplanes` |
+| `prestige_good_generic_fish`、`_artillery`、`_small_arms`、`_groceries`、`_explosives`（`localization/*/goods_l_*.yml`） | `replace/nesnd_national_companies_l_*.yml` | 只改中英文名：优质海鲜、精工火炮、精工枪械、精加工食品、安全炸药 |
+
 ### 借用原版四种专属名贵的键改成通用（2026-12-14）
 
-每种基础商品最多 3 种名贵（引擎上限），这四种商品已满，所以键不变，只换名字（`replace/`）、图标（同路径贴图）和解锁条件（同一文件里对拥有者用 `INJECT:` 加 `prestige_goods_trigger`）。解锁日志在 `common/journal_entries/nesnd_prestige_goods.txt`。
+每种基础商品最多 3 种名贵（引擎上限），这四种商品已满，所以键不变，只换名字（`replace/`）、图标（同路径贴图）和解锁条件（拥有者的 `prestige_goods_trigger`；2026-12-15 起写在它们的整段覆盖里）。解锁日志在 `common/journal_entries/nesnd_prestige_goods.txt`。
 
 | 原版名贵的键 | 现在的名字 | 原版拥有者 |
 | --- | --- | --- |
