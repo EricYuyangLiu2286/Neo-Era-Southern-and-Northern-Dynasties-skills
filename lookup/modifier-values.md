@@ -4,20 +4,24 @@
 
 **读表**　“作者”是 NESND 单项奖励的设计起点。“例”是原版在特定条件下给的数值，不能一律当作常用值。正例用原版完整键。下列原版路径从 `game/common` 起算，`events/` 从 `game` 起算。升级后重查 `modifier_type_definitions/`、实际调用和本机 `docs/modifiers.log`。导出表的 Mask 表示作用对象，发给谁还要看调用位置。
 
+**分期**　先读 [日志奖励按阶段定值](../references/numeric-scale-contract.md#日志奖励按阶段定值)。表中作者值是单项起点。各类效果分别估值，攻防、击杀率、贷款利率等强修正单独核算。
+
 ## 贸易
 
 **关键词**　贸易容量、贸易优势、进口、出口、贸易量、每周贸易、商船、关税、补助金、贸易中心。
 
+**贸易日志分档（作者）**　总体贸易优势、贸易容量以 +10% 起步，中期可取 +15%，只有后期高门槛日志才考虑 +20%～+25%。这里相对基准增加 10～15 个百分点。进口或出口单项先在 +5%～+10% 选基准，按实际覆盖面分期。已获得的同向加成一并核算。
+
 |想奖励什么|完整键与作者常用值|作用与原版例|
 |---|---|---|
 |扩大贸易容量|`state_trade_capacity_mult = 0.10`（+10%）|提高州已有的容量。基础容量为零时只给乘数不会产生容量。例：圣保罗铁路有限公司，`company_types/00_companies_cots.txt:56`。|
-|提高总体贸易优势|`state_trade_advantage_mult = 0.05`（+5%）|涵盖进口和出口，按商品及方向分别结算。影响贸易中心的进出口价格和成交量，不能承诺成交量、利润或国库收入增加 5%。例：格思里公司，`company_types/00_companies_ep2.txt:346`。|
+|提高总体贸易优势|`state_trade_advantage_mult = 0.10`（+10%）|涵盖进口和出口，按商品及方向分别结算。影响贸易中心的进出口价格和成交量，不能承诺成交量、利润或国库收入增加 10%。原版 `company_types/00_companies_mp1.txt:136` 给 +10%，格思里公司 `00_companies_ep2.txt:346` 给 +5%。|
 |保障进口|`state_import_advantage_mult = 0.05`（+5%～10%）|仅进口方向。例：饥荒救济 +10%，继续进口 +5% 并付权威，`static_modifiers/00_ip3_04_modifiers.txt:308,323`。|
 |开拓外销|`state_export_advantage_mult = 0.10`（+5%～10%）|仅出口方向。奖励本州外销就给该州。该键覆盖各种出口商品，不限定某一种商品或某个伙伴。|
 
 **先选作用范围**　`state_` 同时见于州效果和全国修正。原版 `events/iberia_events/carlist_war_events.txt:573–580` 只给选中州，贸易法律覆盖全国。要让指定伙伴受益，另查贸易特权条约。仅有进出口优势不会锁定交易对象。
 
-**法律和特殊结局**　`laws/01_trade_policy.txt:17–22,63–67,135–138`。自由贸易给总体优势 +25%，重商主义给出口 +25% 同时进口 −25%。贸易保护的 +25% 是影响抗性，另设进出口关税及补助金上限。原版 `je_liberalism_2` 达成自由贸易和贸易额目标后，`events/liberalism.txt:212–224` 二选一给进口或出口 +25% 五年。**25% 属于法律级或特殊短期效果**，普通日志按上表取值。同一次结算先选总体或单向，若有意并给，先查同一方向会同时获得哪些修正。
+**法律和特殊结局**　`laws/01_trade_policy.txt:17–22,63–67,135–138`。自由贸易给总体优势 +25%，重商主义给出口 +25% 同时进口 −25%。贸易保护的 +25% 是影响抗性，另设进出口关税及补助金上限。原版 `je_liberalism_2` 达成自由贸易和贸易额目标后，`events/liberalism.txt:212–224` 二选一给进口或出口 +25% 五年。这些原版特例不能用来提前发放后期档奖励。同一次结算先选总体或单向，若有意并给，先查同一方向会同时获得哪些修正。
 
 |易混关键词|原版实际写法与单位|
 |---|---|
@@ -35,7 +39,7 @@
 
 |范围|完整键与幅度|怎么判断|
 |---|---|---|
-|全陆军|`unit_army_offense_mult`、`unit_army_defense_mult`。例：兵器集团各 +5%|跨兵种、地形和换装。`company_types/99_basic_companies.txt:1347–1348`。|
+|全陆军|`unit_army_offense_mult`、`unit_army_defense_mult`。例：兵器集团各 +5%|跨兵种、地形和换装。作者提醒全军攻防 +5%～+10% 已很强，进攻与防御各算一项，后期也不照搬贸易档。`company_types/99_basic_companies.txt:1347–1348`。|
 |单个兵种|作者单项 +10%。例：`unit_combat_unit_type_siege_artillery_offense_mult = 0.10`|仅攻城炮。莱茵金属另列榴弹炮，`company_types/00_companies_germany.txt:160–162`。切换型号后要重新核对。|
 |单个地形|作者单项 +15%。例：`unit_offense_elevated_mult = 0.15`。森林防御键 `unit_defense_forested_mult`|看实际作战地块。高加索战争中的高地进攻 +15%，将领森林防御 +25% 限其指挥范围，见 `static_modifiers/106_modifiers.txt:21`、`character_traits/skill_traits.txt:95`。|
 |本土攻防|`battle_offense_owned_province_mult`、`battle_defense_owned_province_mult`。例：将领各 +10%|本国拥有的领土，含境内反攻。不能按文化本土、已整合州或首都解释。`character_traits/skill_traits.txt:71–72`。|
