@@ -12,6 +12,7 @@
 | 语法、作用域、覆盖原版 | [script-safety](../references/script-safety.md) | [engine-syntax](../lookup/engine-syntax.md)、[engine-facts](../lookup/engine-facts.md) |
 | 外交博弈、战争目标（settings、valid、on_enforced、目标被作废） | [content-design](../references/content-design.md) “哪类文件拥有这个行为”表 | [engine-facts](../lookup/engine-facts.md) §外交、战争与条约 |
 | 数值、成本、奖励节奏 | [numeric-scale-contract](../references/numeric-scale-contract.md) | [numeric-facts](../lookup/numeric-facts.md) |
+| 出生率、死亡率、识字率增长、受教育机会、资质 | [奖励分期](../references/numeric-scale-contract.md#日志奖励按阶段定值) | [人口与教育修正](numeric-facts.md) |
 | 陆军修正、军队杀伤、兵种、地形、本土、补给、军费 | [数值量纲](../references/numeric-scale-contract.md) | [陆军修正](modifier-values.md#陆军) |
 | 贸易容量、贸易优势、进出口、贸易量、关税、商船 | [数值量纲](../references/numeric-scale-contract.md) | [贸易修正](modifier-values.md#贸易) |
 | 设计 AI 倾向、`ai_chance`、AI 策略、秘密目标时读 | [ai-behavior](../references/ai-behavior.md) | — |
