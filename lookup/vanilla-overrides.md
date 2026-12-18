@@ -49,6 +49,16 @@
 | `guarantee_independence`（`common/treaty_articles/02_guarantee_independence.txt`） | `common/treaty_articles/nesnd_egypt_guarantee_overrides.txt` | `mutual_exclusions` 加两个新条款 `establish_protectorate`、`establish_tributary`，MOD 照加 |
 | `law_religious_schools`（`common/laws/01_education_system.txt`） | `common/laws/nesnd_education_system.txt` | MOD 只 `INJECT` 了 `is_visible`，原版改动（信仰集团政治力量改 `country_clergymen_pol_str_add = 5`）直接生效 |
 
+## 远南开局日志涉及的单条原版覆盖（2026-12-18，对照 1.15.3）
+
+| 原版对象（文件） | MOD 文件 | 改了什么 |
+| --- | --- | --- |
+| `law_homesteading`（`common/laws/01_land_reform.txt`） | `common/laws/nesnd_land_reform.txt` | 整条照原版，`is_visible` 加「没有私有化屯垦卫所、不是远南」 |
+| `law_interventionism`、`law_laissez_faire`（`common/laws/01_economic_system.txt`） | `common/laws/nesnd_economic_system_overrides.txt` | 整条照原版，各加 `can_enact`：农本主义带修正案 `amendment_nesnd_yn_agrarian_capitalism` 时不能改行 |
+| `law_peasant_proprietorship`（已有覆盖） | `common/laws/nesnd_cne_ai_agenda_overrides.txt` | `is_visible` 再加「没有私有化屯垦卫所、不是远南」 |
+| `ai_has_reasons_to_not_oppose_law`、`ai_has_enact_weight_modifier_journal_entries`（已有覆盖） | `common/scripted_triggers/ce_ai_triggers.txt` | 各加 `nesnd_yn_ai_wants_petition_law = yes` |
+| `building_manor_house` 的 `investment_scores`（`common/buildings/11_private_infrastructure.txt`，整文件覆盖已有） | 同路径 | 加 `bg_light_industry` 一项，`bg_mining` 加条件分：施行私有化屯垦卫所时各 0.5 |
+
 ## 公司扩充：原版公司的单条覆盖（1.15.3，2026-12-14，31 段）
 
 文件 `common/company_types/nesnd_vanilla_companies_overrides.txt`，全部用 `REPLACE_OR_CREATE:`。改动只有：初始与可选产业、通用名贵及其 `prestige_goods_trigger`、合并日志的母公司加的「没有合并公司」条件、两处图标。其余照 1.15.3 原版。游戏更新后逐段与新原版比对，把原版的新改动并进来。
