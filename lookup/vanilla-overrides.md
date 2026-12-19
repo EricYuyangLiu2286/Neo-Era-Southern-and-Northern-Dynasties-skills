@@ -137,7 +137,15 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 - `ce_leader_ideologies.txt`：人物意识形态 41 条，全用 `REPLACE:`（权重里的 `hidden_trigger`/`custom_tooltip` 包装、`interest_group ?=` 等）。
 - 游戏更新时，把这些条目逐条与新原版比对，合并原版改动。
 
-## 内容有改动（198 个）
+## on_action：同名副本改为追加（1.15.3，作者 2026-12-19）
+
+原版 `common/on_actions/00_code_on_actions.txt` 不再整份复制（on_actions 文件夹不支持 `INJECT:`/`REPLACE:`，只能追加 `on_actions`、`events`、`random_events`）。NESND 的挂钩和逻辑都在 `ce_code_on_actions.txt` 末尾：
+- 远南五个挂钩（开局、建成、开始扩建、扩建完成、州易手）同名追加 `on_actions`。
+- 原来插进原版 effect 的四段写成自有 on_action：`nesnd_law_activated_extensions`（禁烟解除、科举投票清除春季革命变量）、`nesnd_usm_revolution_republican_demand`、`nesnd_yn_election_self_government`。
+- 原版每月随机事件和法律检查点仍列着 `native_resettlement.1`、`meiji.4/5/6`；MOD 的 `events/native_resettlement.txt`、`events/meiji_restoration.txt` 是清空原版事件的同名覆盖，末尾补了这四个永不触发的隐藏空壳，免得引用落空。
+- 游戏更新时，看原版 `on_law_activated` 里春季革命那段的法律列表有没有变。
+
+## 内容有改动（197 个）
 
 | 文件夹 | 文件名 |
 | --- | --- |
@@ -181,7 +189,6 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 | `common/journal_entries` | `00_major_railroads.txt`、`00_manifest_destiny.txt`、`00_meiji_restoration.txt`、`00_seminole_wars.txt`、`00_veiled_protectorate.txt` |
 | `common/naval_battle_conditions` | `00_naval_battle_conditions.txt` |
 | `common/objectives` | `00_objective_tutorial.txt`、`01_player_objectives.txt` |
-| `common/on_actions` | `00_code_on_actions.txt` |
 | `common/power_bloc_names` | `00_power_bloc_names.txt` |
 | `common/scripted_buttons` | `00_christ_of_europe_buttons.txt`、`07_meiji_buttons.txt` |
 | `common/scripted_effects` | `00_dynamic_state_names_europe.txt`、`00_victoria_ep2_scripted_effects.txt` |
