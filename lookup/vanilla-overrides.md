@@ -17,7 +17,7 @@
 
 ## AI 触发器的单条原版覆盖（1.15.3 已核，2026-11-14 由同名副本改来）
 
-MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副本。MOD 文件 `common/scripted_triggers/ce_ai_triggers.txt` 用 `REPLACE:` 只替换下面 4 个键。版本更新时，把这 4 个键与新原版逐条比对，再把 MOD 的改动合并进去。1.15.2 只改了 `has_je_conquest_reason`（加俄国 `ecumenical_question_var` 一项），已合入。1.15.3 只新增 `ai_is_threatening_neighbor`，这 4 个键未改。
+MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副本。MOD 文件 `common/scripted_triggers/ce_ai_triggers.txt` 用 `REPLACE:` 只替换下面 4 个键，原版其余 71 个触发器照常加载。版本更新时，把这 4 个键与新原版逐条比对，再把 MOD 的改动合并进去。1.15.2 只改了 `has_je_conquest_reason`（加俄国 `ecumenical_question_var` 一项），已合入。1.15.3 只新增 `ai_is_threatening_neighbor`，这 4 个键未改。
 
 | 单条覆盖键 | 与原版的差异 |
 | --- | --- |

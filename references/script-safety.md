@@ -55,7 +55,12 @@ var:bolshevik_leader ?= { is_character_alive = yes }
 
 ## 2. 覆盖原版与编码
 
-文件按文件名顺序读取，数字开头（`00_…`）先读，字母开头后读；后读文件里同键的条目替换先读的，原版文件照常读取（作者 2026-12-19）。所以 MOD 同名副本里少写的原版条目仍由原版提供；`REPLACE:`/`INJECT:` 只是省去照抄原版文件名。按目录分别验证同键条目的替换与追加。现代 `REPLACE:key` 可见于本 MOD 的文化和定义，但不能据此假设 history 文件有同等语义。重复国家/地区定义必须审查有效加载结果。不要用 `.bak` 作活动文件；备份在 WORK/backups 的独立目录。
+覆盖规则以 Victoria 3 wiki「Mod compatibility」为准（作者 2026-12-19 给的打印件，页内注明部分内容最后核于 1.13）：
+- 路径和文件名都与原版相同 = 直接文件覆盖，原版那份当作不存在。不建原版同名副本。
+- 文件按 ASCII 顺序读，子文件夹晚于父文件夹；对象按定义顺序加载，如同一个文件。
+- wiki 列出的文件夹（含 ideologies、laws、law_groups、journal_entries、scripted_buttons、buildings、company_types、character_templates、ai_strategies 等）用 `INJECT:`/`REPLACE:` 写进 MOD 自有文件。`script_values`、`scripted_effects`、`scripted_triggers`、`scripted_rules` 只支持 `REPLACE:`。处理顺序固定为 INJECT_OR_CREATE → REPLACE_OR_CREATE → TRY_INJECT → TRY_REPLACE → INJECT → REPLACE，文件名只决定同一种关键字之间谁赢。关键字只能用在顶层块；对象里已有的 trigger/effect 块注不进去，同名子块会重复出现。
+- 不在列表里的文件夹是隐式替换：同键对象后定义的生效。例外：GUI 的 type/template 与事件先加载的生效（事件子文件夹晚于主文件夹）；on_actions 只能追加 `on_actions`、`events`、`random_events`，改它的 trigger/effect 只能整文件覆盖，所以新逻辑写成自有 on_action 挂进去；本地化单键覆盖必须放 `replace/`；defines 可只写单个键。
+按目录分别验证同键条目的替换与追加。现代 `REPLACE:key` 可见于本 MOD 的文化和定义，但不能据此假设 history 文件有同等语义。重复国家/地区定义必须审查有效加载结果。不要用 `.bak` 作活动文件；备份在 WORK/backups 的独立目录。
 
 文本保持原换行/BOM风格，局部修改保留注释；本地化键 ` key:0 "文本"` 不能把双引号/反斜杠错误转义。绝不全局格式化或以字典去重引擎脚本。
 
