@@ -116,7 +116,7 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 
 - 附属国类型的 `breaks_if_subject_not_protected` 已删，原版全部类型都去掉了它，`on_diplo_play_subject_released`、`on_diplo_play_subject_released_overlord` 及两条通知同时删除。宗主在博弈中不保护附属国就解除关系的规则不复存在，没有替代键。
 - 法律组的 `affected_by_regime_change = yes/no` 改为 `regime_change_min_progressiveness_difference = <数>`：政体更迭只在双方该组法律的进步度差不小于此数时强加持有者的法律；不写或为 0 即不强加（`common/law_groups/00_laws.txt` 文件头注释）。原全局 define `WAR_GOAL_REGIME_CHANGE_MIN_LAW_PROGRESSIVENESS_DIFFERENCE = 50` 删去，原版权力结构各组改写 50，经济制度、贸易政策 25，工会 75。
-- 原版新增 `regime_change_target_allowed_trigger`（`common/scripted_triggers/00_scripted_triggers.txt` 末尾），政体更迭目标与强制政体更迭外交行动都调用它；整文件覆盖该文件时必须带上。
+- 原版新增 `regime_change_target_allowed_trigger`（`common/scripted_triggers/00_scripted_triggers.txt` 末尾），政体更迭目标与强制政体更迭外交行动都调用它；MOD 放该文件的同名副本时必须带上。
 
 ## 军事单位
 

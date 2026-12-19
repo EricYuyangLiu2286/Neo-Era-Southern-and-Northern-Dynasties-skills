@@ -138,7 +138,7 @@ add_journal_entry = { type = ce_usm_conflicts_within }
 | 亡国后重建政权 | `docs/effects.log` 的 `create_country`；`country_definitions/`、`scripted_effects/` | 由存活的控制者调用；不重复刷已存活的 TAG |
 | 法律与社会阶序 | GAME `law_groups → laws → ideologies → social_hierarchies → social_classes → modifier_type_definitions → GUI` | `on_law_activated` 的 root 是 law；固定阶序须每个职业恰好命中一个 class |
 
-优先用本项目前缀的新条目或窄条件的 on_action 扩展，不整文件覆盖全局原版文件。
+优先用本项目前缀的新条目或窄条件的 on_action 扩展，不复制全局原版文件做同名副本。
 
 ## 7. 规划
 

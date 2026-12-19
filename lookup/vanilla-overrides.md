@@ -1,10 +1,10 @@
 # 本 MOD 修改的原版文件
 
-> 何时读：游戏更新时复查被整文件覆盖的原版文件；新增或撤回同路径覆盖时。不必读：只改本 MOD 自有文件。重新生成：`python tools/lookup/vanilla_overrides.py`（见 [tools.md](../references/tools.md)）。
+> 何时读：游戏更新时复查与原版同名的副本；新增或撤回同名副本时。不必读：只改本 MOD 自有文件。重新生成：`python tools/lookup/vanilla_overrides.py`（见 [tools.md](../references/tools.md)）。
 
 对照 Victoria 3 1.15.3，Steam build 27028128。文件夹从 MOD 根目录或原版 `game/` 起算，拼上文件名即可定位双方文件。
 
-本表用于复查整文件覆盖。新增、撤回同路径覆盖，或完成版本迁移时，按源目录中的运行文件与本机原版重新比对，并同步技能副本。独立文件中的 `REPLACE:` 按覆盖的定义另行比对；例如秀全的通用选人条件对应 `common/scripted_triggers/00_ep2_victoria_scripted_triggers.txt` 中的 `character_is_valid_for_events`。
+本表用于复查同名副本。新增、撤回同名副本，或完成版本迁移时，按源目录中的运行文件与本机原版重新比对，并同步技能副本。独立文件中的 `REPLACE:` 按覆盖的定义另行比对；例如秀全的通用选人条件对应 `common/scripted_triggers/00_ep2_victoria_scripted_triggers.txt` 中的 `character_is_valid_for_events`。
 
 ## 科举投票制涉及的单条原版覆盖（1.15.3 已核：四个原版对象在 1.15.2、1.15.3 均未改动）
 
@@ -15,9 +15,9 @@
 | `common/amendments/00_amendments_historical_04.txt` | `amendment_electoral_clientelism`、`amendment_tradition_of_free_elections` | `common/amendments/nesnd_keju_voting_overrides.txt` | 两条适用法律清单分别加入科举 |
 | `common/scripted_triggers/00_ep2_victoria_scripted_triggers.txt` | `country_is_abolishing_bakufu` | `common/scripted_triggers/nesnd_keju_voting.txt` | 废除幕府的颁布判断加入科举 |
 
-## AI 触发器的单条原版覆盖（1.15.3 已核，2026-11-14 由整文件覆盖改来）
+## AI 触发器的单条原版覆盖（1.15.3 已核，2026-11-14 由同名副本改来）
 
-原版 `common/scripted_triggers/00_ai_triggers.txt` 不再整文件覆盖。MOD 文件 `common/scripted_triggers/ce_ai_triggers.txt` 用 `REPLACE:` 只替换下面 4 个键，原版其余 71 个触发器照常加载。版本更新时，把这 4 个键与新原版逐条比对，再把 MOD 的改动合并进去。1.15.2 只改了 `has_je_conquest_reason`（加俄国 `ecumenical_question_var` 一项），已合入。1.15.3 只新增 `ai_is_threatening_neighbor`，这 4 个键未改。
+MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副本。MOD 文件 `common/scripted_triggers/ce_ai_triggers.txt` 用 `REPLACE:` 只替换下面 4 个键。版本更新时，把这 4 个键与新原版逐条比对，再把 MOD 的改动合并进去。1.15.2 只改了 `has_je_conquest_reason`（加俄国 `ecumenical_question_var` 一项），已合入。1.15.3 只新增 `ai_is_threatening_neighbor`，这 4 个键未改。
 
 | 单条覆盖键 | 与原版的差异 |
 | --- | --- |
@@ -28,7 +28,7 @@
 
 ## 开局数据不跟原版（作者 2026-11-19）
 
-`common/history/` 下的同路径副本（开局建筑、国家开局设置、城市中心生产方式、开局贸易）承载 MOD 的架空格局。版本更新时原版改了这些文件，**不合入原版的开局数据**，只合入其中的机制性改动（例如对新机制必需的写法）。开局贸易 `common/history/trade/00_historical_trade.txt` 全部注释、保留空的 `TRADE = { }`，不能删，删了原版表会加载。其余同路径文件（on_action、触发器、AI、意识形态、建筑定义、事件等）照常三方合并。
+`common/history/` 下的同名副本（开局建筑、国家开局设置、城市中心生产方式、开局贸易）承载 MOD 的架空格局。版本更新时原版改了这些文件，**不合入原版的开局数据**，只合入其中的机制性改动（例如对新机制必需的写法）。开局贸易 `common/history/trade/00_historical_trade.txt` 全部注释、保留空的 `TRADE = { }`，不能删，删了原版表会加载。其余同名副本（on_action、触发器、AI、意识形态、建筑定义、事件等）照常三方合并。
 
 ## 其他用 `REPLACE:` 覆盖、1.15.2 原版改过的对象（2026-11-19 迁移时逐个比对）
 
@@ -57,7 +57,7 @@
 | `law_interventionism`、`law_laissez_faire`（`common/laws/01_economic_system.txt`） | `common/laws/nesnd_economic_system_overrides.txt` | 整条照原版，各加 `can_enact`：农本主义带修正案 `amendment_nesnd_yn_agrarian_capitalism` 时不能改行 |
 | `law_peasant_proprietorship`（已有覆盖） | `common/laws/nesnd_cne_ai_agenda_overrides.txt` | `is_visible` 再加「没有私有化屯垦卫所、不是远南」 |
 | `ai_has_reasons_to_not_oppose_law`、`ai_has_enact_weight_modifier_journal_entries`（已有覆盖） | `common/scripted_triggers/ce_ai_triggers.txt` | 各加 `nesnd_yn_ai_wants_petition_law = yes` |
-| `building_manor_house` 的 `investment_scores`（`common/buildings/11_private_infrastructure.txt`，整文件覆盖已有） | 同路径 | 加 `bg_light_industry` 一项，`bg_mining` 加条件分：施行私有化屯垦卫所时各 0.5 |
+| `building_manor_house` 的 `investment_scores`（`common/buildings/11_private_infrastructure.txt`，同名副本已有） | 同路径 | 加 `bg_light_industry` 一项，`bg_mining` 加条件分：施行私有化屯垦卫所时各 0.5 |
 
 ## 公司扩充：原版公司的单条覆盖（1.15.3，2026-12-14，31 段）
 

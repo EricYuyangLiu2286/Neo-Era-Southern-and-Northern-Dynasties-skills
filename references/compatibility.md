@@ -20,7 +20,7 @@
 
 ## UI
 
-先读 GAME 对应页面，CMF 是共享集成模式参考，Expanded Building Grid 是 `states_panel_buildings.gui` 的实际改法。把需要改变的 widget、datacontext、位置、尺寸、tooltip、点击效果列清楚；同名 GUI 文件整替换容易遮蔽新版本字段。优先原版 JE widget anchor / scripted widget 或框架扩展点。
+先读 GAME 对应页面，CMF 是共享集成模式参考，Expanded Building Grid 是 `states_panel_buildings.gui` 的实际改法。把需要改变的 widget、datacontext、位置、尺寸、tooltip、点击效果列清楚；同名 GUI 副本照旧版抄写，容易漏掉新版本字段。优先原版 JE widget anchor / scripted widget 或框架扩展点。
 
 验证至少含简中/英文、不同 UI scale、窄窗口、满建筑列表、tooltip、按钮操作；没有实际安装依赖时不能宣称与其兼容。只参考其布局不应强加完整框架依赖。
 

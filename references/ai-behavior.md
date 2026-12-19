@@ -16,7 +16,7 @@
 - 国家有默认策略 + admin/diplomatic/political 各一条；`set_strategy` 可直接指定；否则按 `weight` 加随机因子在“变更点数”满 100 时重抽（NAI:38-47）。
 - 已承认国家互攻默认 ×0.15（DS:5517），除非目标在 `has_je_conquest_reason`（`GAME/common/scripted_triggers/00_ai_triggers.txt:230`）或系统性理由（宣称、家园、宿敌，同文件 :834）里。**想让 AI 真的开战，必须把日志加进 `has_je_conquest_reason`**。
 - 策略块里的 `multiply` 只乘本块已累计的值，不乘其他策略的加项（ASV:46 注释）。要“绝不”，用大负数 `add` 或同时在活跃策略里处理。
-- 本 MOD 整文件覆盖了 `00_default_strategy.txt`。默认策略只有 `ai_strategy_default` 一个对象（约 11,300 行），用 `REPLACE:` 也得整份复制；它由 define `DEFAULT_STRATEGY_STRING` 指定，`possible = { always = no }` 关不掉它。所以改默认策略只改 MOD 副本，版本更新时重新合并。AI 触发器改用 `common/scripted_triggers/ce_ai_triggers.txt`，按键 `REPLACE:`，要加征服理由就改这里（[vanilla-overrides](../lookup/vanilla-overrides.md)）。
+- 本 MOD 有 `00_default_strategy.txt` 的同名副本。默认策略只有 `ai_strategy_default` 一个对象（约 11,300 行），用 `REPLACE:` 也得整份复制；它由 define `DEFAULT_STRATEGY_STRING` 指定，`possible = { always = no }` 关不掉它。所以改默认策略只改 MOD 副本，版本更新时重新合并。AI 触发器改用 `common/scripted_triggers/ce_ai_triggers.txt`，按键 `REPLACE:`，要加征服理由就改这里（[vanilla-overrides](../lookup/vanilla-overrides.md)）。
 
 ## 2. 模式
 
