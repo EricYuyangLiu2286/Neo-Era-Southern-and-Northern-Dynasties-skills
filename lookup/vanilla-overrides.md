@@ -28,7 +28,7 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 
 ## 开局数据不跟原版（作者 2026-11-19）
 
-`common/history/` 下的同名副本（开局建筑、国家开局设置、城市中心生产方式、开局贸易）承载 MOD 的架空格局。版本更新时原版改了这些文件，**不合入原版的开局数据**，只合入其中的机制性改动（例如对新机制必需的写法）。开局贸易 `common/history/trade/00_historical_trade.txt` 全部注释、保留空的 `TRADE = { }`，不能删，删了原版表会加载。其余同名副本（on_action、触发器、AI、意识形态、建筑定义、事件等）照常三方合并。
+`common/history/` 下的同名副本（开局建筑、国家开局设置、城市中心生产方式、开局贸易）承载 MOD 的架空格局。版本更新时原版改了这些文件，**不合入原版的开局数据**，只合入其中的机制性改动（例如对新机制必需的写法）。开局贸易 `common/history/trade/00_historical_trade.txt` 全部注释、保留空的 `TRADE = { }`，不能删，删了原版表会加载。其余仍保留的同名副本（AI、战略区、地理区、战争目标、GUI、地图等，见下文清单）版本更新时照常三方合并；支持关键字的文件夹不再新建同名副本（SKILL.md §2）。
 
 ## 其他用 `REPLACE:` 覆盖、1.15.2 原版改过的对象（2026-11-19 迁移时逐个比对）
 
@@ -57,7 +57,7 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 | `law_interventionism`、`law_laissez_faire`（`common/laws/01_economic_system.txt`） | `common/laws/nesnd_economic_system_overrides.txt` | 整条照原版，各加 `can_enact`：农本主义带修正案 `amendment_nesnd_yn_agrarian_capitalism` 时不能改行 |
 | `law_peasant_proprietorship`（已有覆盖） | `common/laws/nesnd_cne_ai_agenda_overrides.txt` | `is_visible` 再加「没有私有化屯垦卫所、不是远南」 |
 | `ai_has_reasons_to_not_oppose_law`、`ai_has_enact_weight_modifier_journal_entries`（已有覆盖） | `common/scripted_triggers/ce_ai_triggers.txt` | 各加 `nesnd_yn_ai_wants_petition_law = yes` |
-| `building_manor_house` 的 `investment_scores`（`common/buildings/11_private_infrastructure.txt`，同名副本已有） | 同路径 | 加 `bg_light_industry` 一项，`bg_mining` 加条件分：施行私有化屯垦卫所时各 0.5 |
+| `building_manor_house`（`common/buildings/11_private_infrastructure.txt`） | `common/buildings/nesnd_consumer_industries.txt`，`REPLACE:` 整条 | `investment_scores` 加 `bg_light_industry` 一项，`bg_mining` 加条件分：施行私有化屯垦卫所时各 0.5 |
 
 ## 公司扩充：原版公司的单条覆盖（1.15.3，2026-12-14，31 段）
 
@@ -145,75 +145,90 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 - 原版每月随机事件和法律检查点仍列着 `native_resettlement.1`、`meiji.4/5/6`；MOD 的 `events/native_resettlement.txt`、`events/meiji_restoration.txt` 是清空原版事件的同名覆盖，末尾补了这四个永不触发的隐藏空壳，免得引用落空。
 - 游戏更新时，看原版 `on_law_activated` 里春季革命那段的法律列表有没有变。
 
-## 内容有改动（197 个）
+## 关键字文件夹：同名副本改为单条 `REPLACE:`（1.15.3，作者 2026-12-19）
+
+下列文件夹在 wiki 支持关键字的列表里（[wiki-keyword-folders.md](wiki-keyword-folders.md)），原版同名副本已删，NESND 改过的条目整条写成 `REPLACE:`，其余照原版加载：
+
+| 文件夹 | 写在哪个 MOD 文件 |
+| --- | --- |
+| `common/achievements` | `nesnd_aixue.txt` |
+| `common/buildings` | `nesnd_consumer_industries.txt` |
+| `common/character_interactions` | `nesnd_premier.txt` |
+| `common/country_creation` | `nesnd_releasable_countries.txt` |
+| `common/country_formation` | `CE_major_formables.txt` |
+| `common/decisions` | `nesnd_external_decisions.txt` |
+| `common/diplomatic_actions` | `ce_21_subject_dominion.txt` |
+| `common/dynamic_country_names` | `ce_dynamic_country_names.txt`（`CLM` 写成一个 `trigger = { always = no }` 的国名，等于删去原版新格拉纳达名） |
+| `common/flag_definitions` | `ce_flag_definitions.txt` |
+| `common/journal_entries` | 原版日志的停用壳与报错修正在 `nesnd_native_error_bans_overrides.txt`；北美、阿拉斯加在 `nesnd_north_america.txt`；美好年代在 `ce_french_empire.txt`；明治、蒙面保护国、印第安人迁移已由 `nesnd_japan_general.txt`、`nesnd_egypt_independence.txt`、`nesnd_hus_registration.txt` 覆盖 |
+| `common/objectives` | `nesnd_objectives.txt` |
+| `common/power_bloc_names` | `nesnd_power_bloc_names.txt` |
+| `common/scripted_buttons` | 明治按钮在 `nesnd_japan.txt` |
+| `common/scripted_effects` | `ce_scripted_effects.txt`；日本相关在 `nesnd_japan.txt` |
+| `common/scripted_triggers` | `ce_scripted_triggers.txt` |
+
+- 以后再改这些文件夹的原版条目：在同主题的已有文件里加 `REPLACE:` 整条（只加新块且原条目没有该块时才可 `INJECT:`）；先确认该键没有别的关键字写法（不用行首 grep，见 references/script-safety.md §2）。
+- 本 MOD 已删去的原版事件（明治、印第安人迁移、蒙面保护国）仍被原版日志、按钮、脚本效果引用的，这些条目都必须保持 `REPLACE:`：`je_seminole_wars`、三个 `je_meiji_restoration_*` 按钮、`meiji_civil_war_effects`、明治六个日志、`je_indian_removal`、`je_veiled_protectorate`。
+- 游戏更新时，把这些条目逐条与新原版比对，合并原版改动。
+- `common/ai_strategies/00_default_strategy.txt`（文件只有一个条目）、`common/strategic_regions`、`common/geographic_regions`、`common/war_goal_types` 仍是同名副本：后三个文件夹没有可依的实例，`strategic_regions` 的自有文件名还排在部分原版文件之前。
+
+## 事件：改过的原版事件集中在一个文件（1.15.3，作者 2026-12-19）
+
+events 不支持关键字；同 ID 事件先加载的生效，子文件夹晚于父文件夹。原版事件的同名副本已删，改过的原版事件按原样（ID、namespace 不变）写进 `events/00_nesnd_vanilla_events.txt`，文件名排在原版 events 根目录全部文件之前，不得改名或并入别的文件。
+- 以后再改原版事件：把改后的整个事件写进这个文件，按原版文件分段，段前写原版路径和改了什么，并写上该事件的 `namespace`。
+- 要**删除**原版事件，只能同路径整文件覆盖：`events/meiji_restoration.txt`、`events/native_resettlement.txt`、`events/veiled_protectorate_events.txt`、`events/japan_events/ep2_meiji_restoration.txt` 四个副本保留，原版 on_action 仍引用的 `meiji.4/5/6`、`native_resettlement.1` 在副本里留隐藏空壳。
+- 游戏更新时，把集中文件里的事件逐个与新原版比对。
+
+## 开局历史：只新增的写进自有 global（1.15.3，作者 2026-12-19）
+
+`common/history` 是 effect 块，异名文件各自执行、效果叠加，没有同键替换。原版历史文件只被 MOD 新增语句（没删改原版语句）的，副本已删，新增语句写进 `common/history/global/` 的自有文件：
+- `ce_global.txt`：奥地利、克拉科夫、卡洛斯派西班牙的波兰问题标记（`c:XXX ?= { set_variable = … }`）。
+- `nesnd_keju_voting.txt`：荷属东印度公司信仰利益集团的意识形态。
+- 以后同类改动照此写；要删改原版历史语句，才整文件覆盖（见上「开局数据不跟原版」）。
+
+## 内容有改动（133 个）
 
 | 文件夹 | 文件名 |
 | --- | --- |
-| `common/achievements` | `base_achievements.txt` |
 | `common/ai_strategies` | `00_default_strategy.txt` |
-| `common/buildings` | `11_private_infrastructure.txt` |
-| `common/character_interactions` | `00_character_interactions.txt`、`01_additional_interactions.txt` |
-| `common/country_creation` | `00_releasable_countries.txt` |
-| `common/country_formation` | `00_formable_countries.txt` |
 | `common/customizable_localization` | `01_decisions.txt`、`99_ru_custom_loc_V3.txt` |
-| `common/decisions` | `manifest_destiny.txt` |
-| `common/diplomatic_actions` | `43_subjects_handle_states.txt` |
-| `common/dynamic_country_names` | `00_dynamic_country_names.txt` |
-| `common/flag_definitions` | `00_flag_definitions.txt` |
 | `common/geographic_regions` | `01_geographic_regions_europe.txt`、`02_geographic_regions_america.txt`、`04_geographic_regions_asia.txt`、`05_geographic_regions_content.txt`、`05_geographic_regions_seismic.txt` |
 | `common/geographic_regions` | `06_old_strategic_regions.txt` |
 | `common/history/buildings` | `00_west_europe.txt`、`01_south_europe.txt`、`02_east_europe.txt`、`04_subsaharan_africa.txt`、`05_north_america.txt` |
-| `common/history/buildings` | `08_middle_east.txt`、`09_central_asia.txt`、`10_india.txt`、`11_east_asia.txt`、`12_indonesia.txt` |
-| `common/history/buildings` | `13_australasia.txt`、`14_siberia.txt`、`15_russia.txt` |
-| `common/history/characters` | `dei - dutch east indies.txt`、`fra - france.txt`、`jap - japan.txt`、`mug - hindustan.txt`、`per - persia.txt` |
-| `common/history/characters` | `phi - philippines.txt`、`rus - russia.txt` |
-| `common/history/countries` | `aus - austria.txt`、`bhu - bhutan.txt`、`dei - dutch east indies company.txt`、`ezo - ezochi.txt`、`fra - france.txt` |
-| `common/history/countries` | `frm - frankfurt am main.txt`、`gbr - great britain.txt`、`jap - japan.txt`、`kra - krakow.txt`、`lkt - lakota.txt` |
-| `common/history/countries` | `mug - mughals.txt`、`net - netherlands.txt`、`per - persia.txt`、`phi - philippines.txt`、`pru - prussia.txt` |
-| `common/history/countries` | `rus - russia.txt`、`spa - spain.txt`、`spc - carlist spain.txt`、`swe - sweden.txt`、`tas - tasmania.txt` |
-| `common/history/countries` | `tib - tibet.txt` |
+| `common/history/buildings` | `06_central_america.txt`、`07_south_america.txt`、`08_middle_east.txt`、`09_central_asia.txt`、`10_india.txt` |
+| `common/history/buildings` | `11_east_asia.txt`、`12_indonesia.txt`、`13_australasia.txt`、`14_siberia.txt`、`15_russia.txt` |
+| `common/history/characters` | `dei - dutch east indies.txt`、`fra - france.txt`、`jap - japan.txt`、`mex - mexico.txt`、`mug - hindustan.txt` |
+| `common/history/characters` | `per - persia.txt`、`phi - philippines.txt`、`rus - russia.txt` |
+| `common/history/countries` | `bhu - bhutan.txt`、`ezo - ezochi.txt`、`fra - france.txt`、`frm - frankfurt am main.txt`、`gbr - great britain.txt` |
+| `common/history/countries` | `jap - japan.txt`、`lkt - lakota.txt`、`mex - mexico.txt`、`mug - mughals.txt`、`net - netherlands.txt` |
+| `common/history/countries` | `per - persia.txt`、`phi - philippines.txt`、`pru - prussia.txt`、`rus - russia.txt`、`spa - spain.txt` |
+| `common/history/countries` | `swe - sweden.txt`、`tas - tasmania.txt`、`tex - texas.txt` |
 | `common/history/diplomacy` | `00_relations.txt`、`00_rivalries.txt`、`00_subject_relationships.txt`、`00_truces.txt` |
-| `common/history/diplomatic_plays` | `00_carlist_war.txt` |
+| `common/history/diplomatic_plays` | `00_carlist_war.txt`、`00_texan_war_of_independence.txt` |
 | `common/history/lobbies` | `00_lobbies.txt` |
-| `common/history/military_formations` | `00_military_formations_europe.txt`、`04_military_formations_middle_east.txt` |
+| `common/history/military_deployments` | `00_military_deployments.txt` |
+| `common/history/military_formations` | `00_military_formations_europe.txt`、`01_military_formations_north_america.txt`、`02_military_formations_south_america.txt`、`04_military_formations_middle_east.txt` |
 | `common/history/pops` | `00_west_europe.txt`、`01_south_europe.txt`、`02_east_europe.txt`、`04_subsaharan_africa.txt`、`05_north_america.txt` |
 | `common/history/pops` | `06_central_america.txt`、`07_south_america.txt`、`08_middle_east.txt`、`09_central_asia.txt`、`10_india.txt` |
 | `common/history/pops` | `11_east_asia.txt`、`12_indonesia.txt`、`13_australasia.txt`、`14_siberia.txt`、`15_russia.txt` |
-| `common/history/population` | `jap - japan.txt`、`phi - philippines.txt`、`tib - tibet.txt` |
+| `common/history/population` | `jap - japan.txt`、`phi - philippines.txt` |
 | `common/history/power_blocs` | `00_power_blocs.txt` |
 | `common/history/production_methods` | `00_urban_center.txt` |
 | `common/history/states` | `00_states.txt` |
 | `common/history/trade` | `00_historical_trade.txt` |
 | `common/history/treaties` | `00_historical_treaties.txt` |
-| `common/journal_entries` | `00_alaska.txt`、`00_belle_epoque.txt`、`00_east_indies.txt`、`00_hawaii.txt`、`00_indian_removal.txt` |
-| `common/journal_entries` | `00_major_railroads.txt`、`00_manifest_destiny.txt`、`00_meiji_restoration.txt`、`00_seminole_wars.txt`、`00_veiled_protectorate.txt` |
 | `common/naval_battle_conditions` | `00_naval_battle_conditions.txt` |
-| `common/objectives` | `00_objective_tutorial.txt`、`01_player_objectives.txt` |
-| `common/power_bloc_names` | `00_power_bloc_names.txt` |
-| `common/scripted_buttons` | `00_christ_of_europe_buttons.txt`、`07_meiji_buttons.txt` |
-| `common/scripted_effects` | `00_dynamic_state_names_europe.txt`、`00_victoria_ep2_scripted_effects.txt` |
-| `common/scripted_triggers` | `00_geography_triggers.txt`、`00_scripted_triggers.txt` |
 | `common/strategic_regions` | `east_asia_strategic_regions.txt`、`europe_strategic_regions.txt`、`north_america_strategic_regions.txt`、`west_south_asia_strategic_regions.txt` |
 | `common/travel_network` | `naval_network.txt` |
 | `common/war_goal_types` | `03_conquer_state.txt`、`21_return_state.txt` |
-| `events` | `1848.txt`、`alaska_events.txt`、`character_events.txt`、`colonial_administration_events.txt`、`commander_events.txt` |
-| `events` | `crime_events.txt`、`dei_breakup.txt`、`fascism_events.txt`、`ig_leaders.txt`、`ig_suppression_events.txt` |
-| `events` | `italian_unification.txt`、`manifest_destiny_events.txt`、`meiji_restoration.txt`、`movement_events.txt`、`native_resettlement.txt` |
-| `events` | `nihilism.txt`、`poland_events.txt`、`prostitution_events.txt`、`psychology_events.txt`、`resignation.txt` |
-| `events` | `russo_chinese_events.txt`、`secession_situations.txt`、`veiled_protectorate_events.txt`、`warlord_china_events.txt`、`zanzibar_events.txt` |
-| `events/agitators_events` | `agitator_law_events_2.txt`、`agitators_election_events.txt`、`agitators_law_events.txt`、`coup_events.txt`、`exiles_events.txt` |
-| `events/agitators_events` | `exiles_events_02.txt`、`garibaldi_events.txt`、`revolution_events_01.txt`、`revolution_events_02.txt`、`yeet_agitator_events.txt` |
-| `events/iberia_events` | `ip4_anarchism_events.txt` |
+| `events` | `meiji_restoration.txt`、`native_resettlement.txt`、`veiled_protectorate_events.txt` |
 | `events/japan_events` | `ep2_meiji_restoration.txt` |
-| `events/law_events` | `anarchy_law.txt`、`distribution_of_power_laws.txt`、`internal_security_events.txt`、`technocracy_law.txt` |
-| `events/russia_events` | `ip5_communism_events.txt` |
-| `events/soi_events` | `00_ep1_caucasus_events.txt`、`00_ep1_kazakh_events.txt`、`00_lobbies_events_03.txt`、`00_lobbies_events_04.txt` |
-| `events/tech_events` | `war_crimes_events.txt` |
+| `gfx/interface/icons/goods_icons/prestige_goods` | `baku_oil_prestige.dds`、`philips_chapel_radio_prestige.dds`、`sea_island_cotton_prestige.dds`、`sikorsky_aeroplanes.dds` |
 | `gfx/map/map_object_data` | `fortification_locators.txt`、`generated_map_object_locators_city.txt`、`generated_map_object_locators_farm.txt`、`generated_map_object_locators_mine.txt`、`generated_map_object_locators_port.txt` |
 | `gfx/map/map_object_data` | `generated_map_object_locators_wood.txt` |
 | `gfx/map/spline_network` | `spline_network.splnet` |
 | `gfx/map/spline_network/military_route_graphics` | `02_railroad_vehicles.txt` |
-| `gui` | `culture_panel.gui` |
+| `gui` | `culture_panel.gui`、`goods_texticons.gui` |
 | `map_data` | `adjacencies.csv`、`default.map`、`heightmap.png`、`packed_heightmap.png`、`province_terrains.txt` |
 | `map_data` | `provinces.png`、`rivers.png` |
 | `map_data/state_regions` | `00_west_europe.txt`、`01_south_europe.txt`、`02_east_europe.txt`、`03_north_africa.txt`、`04_subsaharan_africa.txt` |
@@ -221,18 +236,13 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 | `map_data/state_regions` | `10_india.txt`、`11_east_asia.txt`、`12_indonesia.txt`、`13_australasia.txt`、`14_siberia.txt` |
 | `map_data/state_regions` | `15_russia.txt` |
 
-## 仅编码标记或换行有差异（1 个）
+## 仅编码标记或换行有差异（0 个）
 
 | 文件夹 | 文件名 |
 | --- | --- |
-| `common/scripted_progress_bars` | `scripted_progress_bars.md` |
 
-## 与原版逐字节相同的同路径副本（6 个）
+## 与原版逐字节相同的同路径副本（2 个）
 
 | 文件夹 | 文件名 |
 | --- | --- |
-| `common/discrimination_traits` | `discrimination_traits.md` |
-| `common/history/characters` | `net - netherlands.txt` |
-| `common/journal_entries` | `journal_entries.md` |
-| `common/scripted_buttons` | `scripted_buttons.md` |
 | `map_data` | `heightmap.heightmap`、`indirection_heightmap.png` |
