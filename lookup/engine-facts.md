@@ -50,6 +50,12 @@
 事件先声明 `type = country_event` 等类型，再声明 `cancellation_trigger`；当前引擎按读取顺序解析取消条件，反序会报 invalid event type（20261103观察者日志）。同一事件的cancellation_trigger只定义一次，按完整OR语义合并所有取消理由；缺对象先分支判定，再检查人物存活。避免将原本可重复的option/modifier与本应单一的条件字段混为一类。全局on_action调用country效果时不要把全局root当当前country，需在country入口明确保存行动者。
 以上修正以1.13.11 event_targets/effects及原版调用链查证，26处人物IG、Donghak三scope、法国取消条件的定位见 WORK/reports/integrity-recheck-20261102/tiger-source-review.json。
 
+## 覆盖原版的加载实测〔1.15.3，2026-12-19 部署后 error.log〕
+
+- **异名文件不能重定义原版事件 ID。** 在 `events/` 根下的自有文件（文件名排在原版全部 events 文件之前）里重写与原版同 ID 的事件，每个 ID 报一条：`[jomini_eventmanager.cpp:440]: Duplicated event ID 'crime_events.11' found. New Location: 'events/00_nesnd_vanilla_events.txt:7241', Previous Location: 'events/crime_events.txt:280'`。原版文件（含子文件夹里的）先登记，MOD 异名文件不论排在哪里都是 New Location；两份哪份生效未核实。wiki「Mod compatibility」说事件「先加载的生效」，与此不符。改或删原版事件用同路径同名文件整文件覆盖。
+- **`REPLACE:` 挡不住原版定义读入时的报错。** 删掉日志同名副本、改由 `REPLACE:` 覆盖条目后，原版文件被读入，条目里 `on_monthly_pulse`/`on_yearly_pulse` 的 `random_events` 指向 MOD 已删的事件，读入时就报：`[jomini_onaction.cpp:181]: OnAction on_monthly_pulse is trying to add unknown random event with ID [ep2_meiji_pulse.1] at: common/journal_entries/00_meiji_restoration.txt:115`，以及 `'ep2_meiji_pulse.1' does not have a valid namespace`。这类原版文件要保留同名副本。
+- **`REPLACE:` 在下列 15 个文件夹实测可用**（整条替换，无相关报错）：achievements、buildings、character_interactions、country_creation、country_formation、decisions、diplomatic_actions、dynamic_country_names、flag_definitions、journal_entries、objectives、power_bloc_names、scripted_buttons、scripted_effects、scripted_triggers（均在 `common/` 下）。按钮、脚本效果里引用 MOD 已删事件的原版条目，被 `REPLACE:` 盖住后不报错（与上一条的 on_*_pulse 登记不同）。
+
 ## 加载期要求与说明的数据上下文
 
 〔1.15.1 已核：2026-11-12 本机 error.log 与 GAME 源码；本节引用的 GAME 行（`ai_regional_objectives_l_english.yml:5`、`agitators_4_l_simp_chinese.yml:238`、`00_tutorial.txt:871`、`ip2_misc_01_l_english.yml:497`）1.15.3 已核（文件未改），报错行为未在 1.15.2、1.15.3 复测〕

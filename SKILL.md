@@ -36,12 +36,12 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
 - **作者的一切改动都提交（作者 2026-12-10）。** 源目录工作树里作者手改的文件，不论是否部署、作者是否说“还在改”，交付时一律提交并推送：与本任务分开提交，说明写「作者手改」和改了什么。不以“作者还在改”“未部署”“不属本任务”为由留着不提交。唯一例外是作者明说不提交的文件（源目录根下 `中华帝国.v3flow.json`）。来路不明、像外部注入的改动先告诉作者。
 - **MOD 的本地化 yml 只放 `localization/simp_chinese/replace/` 与 `localization/english/replace/`**，新建、改名、生成都一样；不在 replace 之外建 yml（作者 2026-11-22）。`static_lints.py` 的 replace 项和源目录 `deploy.bat check` 都会拦。
 - **严格限制新建文件（作者 2026-12-08）。** 源目录运行文件里的新内容（含 REPLACE 覆盖）一律写进已有文件，归类照原版同一文件夹：原版按内容包归一个文件的（国家定义、成形、国旗、动态国名、外交博弈、`history/global`、on_actions、脚本值、触发、效果、静态修正、进度条），一条大线只一个文件（美洲是 `nesnd_americas.txt`）；按主题分的（日志、事件、按钮、本地化）写进本主题已有的文件；法律一个法律组一个文件。
-  - 只三种情形可新建：① 原版文件的同名副本，只用于不支持 `INJECT:`/`REPLACE:` 的文件夹（见 references/script-safety.md §2）；② 作者交办的全新内容线，该文件夹还没有它的文件，只建一个，名字照原版分类取；③ 工具整份生成的文件。拿不准就写进已有文件。不为条目、议题、子主题、一批新键、修复或批次建文件，不拆已有文件。
+  - 只三种情形可新建：① 原版文件的同名副本，只用于不支持 `INJECT:`/`REPLACE:` 的文件夹，或原版条目读入即报错、`REPLACE:` 挡不住的情形（见 references/script-safety.md §2）；② 作者交办的全新内容线，该文件夹还没有它的文件，只建一个，名字照原版分类取；③ 工具整份生成的文件。拿不准就写进已有文件。不为条目、议题、子主题、一批新键、修复或批次建文件，不拆已有文件。
   - 同一 on_action 的挂钩合进已有那一行，`history/global` 写进已有的 `GLOBAL` 块。给执行者的任务写明放进哪个已有文件；审查时新增文件逐个对照三种情形，不合的并回去。
 - **改原版条目用关键字，严禁为改一个条目把原版整个文件搬进来（作者 2026-12-19）。**
   - 支持关键字的文件夹（wiki 列表见 [script-safety.md](references/script-safety.md) §2），改原版条目一律在 MOD 已有文件里用 `INJECT_OR_CREATE:`、`REPLACE_OR_CREATE:`、`TRY_INJECT:`、`TRY_REPLACE:`、`INJECT:`、`REPLACE:`。这也是引擎处理的先后顺序，文件名只在同种关键字之间决胜；写 `REPLACE:` 的文件按文件名要排在定义该条目的原版文件之后。
   - 只加内容用 INJECT 类，块里只写新增的部分，不抄原版的键值；删改原版内容才用 REPLACE 类，只覆盖那一个条目。
-  - 不支持关键字的文件夹按各自规则（script-safety §2）：on_actions 只追加，新逻辑写成自有 on_action 挂进去；改原版事件写进 `events/00_nesnd_vanilla_events.txt`（同 ID 先加载的生效），要删原版事件才整文件覆盖；history 只新增的写进自有 `history/global` 文件，删改原版语句才整文件覆盖。整文件覆盖是最后手段，交付说明要写明为什么别的办法不行。
+  - 不支持关键字的文件夹按各自规则（script-safety §2）：on_actions 只追加，新逻辑写成自有 on_action 挂进去；改原版事件只能同路径同名文件整文件覆盖（异名文件重定义同 ID 会报 Duplicated event ID，1.15.3 实测）；history 只新增的写进自有 `history/global` 文件，删改原版语句才整文件覆盖。整文件覆盖是最后手段，交付说明要写明为什么别的办法不行。
   - 给执行者的任务写明这条；审查时新出现的原版同名文件一律退回重做。
 - **工作产物、备份、日志、临时文件都写到 D 盘工作台**（`nesnd-workbench` 的 `backups/`、`reports/<日期>-<主题>/`、`tools/`），不写到 C 盘。会话草稿目录只放用完即弃的中间文件。可改的缓存与输出路径见 [lookup/paths.md](lookup/paths.md#本机输出路径)。
 

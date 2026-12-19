@@ -61,10 +61,11 @@ var:bolshevik_leader ?= { is_character_alive = yes }
 - 只有 wiki 列出的文件夹支持关键字，全表见 [wiki-keyword-folders.md](../lookup/wiki-keyword-folders.md)（含 ideologies、laws、journal_entries、scripted_buttons、buildings、company_types、character_templates、ai_strategies 等），用 `INJECT:`/`REPLACE:` 写进 MOD 自有文件。`script_values`、`scripted_effects`、`scripted_triggers`、`scripted_rules` 只支持 `REPLACE:`；对 scripted effects/triggers 用 `INJECT:` 等同 `REPLACE:`，原条目被整个盖掉。
 - 处理顺序固定为 INJECT_OR_CREATE → REPLACE_OR_CREATE → TRY_INJECT → TRY_REPLACE → INJECT → REPLACE，文件名只在同一种关键字之间决胜（同条目上 `REPLACE:` 一定盖掉注入）。wiki 说 REPLACE 定义得太早不能正确生效：写 `REPLACE:` 的文件按文件名要排在定义该条目的原版文件之后。同一条目只写一种关键字。
 - 关键字只能用在顶层块。`INJECT:` 往条目里注一个已定义的 trigger/effect 块（如已有 `is_visible`）会失败，条目原来没有这个块才能注；能重复定义的块（列表、`wargoal_scores` 之类）注入是在条目末尾追加成第二块，与原块引用同一元素时可能覆盖原计算或不被读取。改已有块就用 `REPLACE:` 整条。
+- `REPLACE:` 只改最终生效的定义，挡不住原版定义读入时的报错：原版条目里读入就登记的引用（如日志 `on_monthly_pulse`/`on_yearly_pulse` 的 `random_events`）指向 MOD 已删的事件时，删了同名副本就会报错，这类文件要保留同名副本（1.15.3 实测，见 [engine-facts](../lookup/engine-facts.md)「覆盖原版的加载实测」）。
 - 支持关键字的文件夹里，不带关键字的同键重定义（隐式替换）不生效。
 - 查某条目是否已被 MOD 的 `REPLACE:`/`INJECT:` 覆盖，不能用行首 grep（`^REPLACE:`）：文件首行带 BOM 时会漏。要按解析算（读文件去 BOM 后找顶层键）。
 - 不在列表里的文件夹 wiki 说「一般」是隐式替换（同键后定义的生效），没有逐个文件夹证实；用之前要有原版或本 MOD 的实例。已知的各文件夹规则：
-  - events：同 ID 先加载的生效，子文件夹晚于父文件夹。改原版事件写进 `events/00_nesnd_vanilla_events.txt`（文件名排在原版 events 根目录全部文件之前，带上 namespace）；要删除原版事件只能同路径整文件覆盖，被原版仍引用的 ID 留隐藏空壳。
+  - events：wiki 说同 ID 先加载的生效，但 1.15.3 实测异名文件重定义原版事件 ID 时，不论文件名排在哪里，原版文件都先登记，MOD 那份报 `Duplicated event ID`，哪份生效未核实。所以改或删原版事件一律用同路径同名文件整文件覆盖；删掉的事件若原版仍引用，在副本里留同 ID 的隐藏空壳。
   - history：是 effect 块，异名文件各自执行、效果叠加，没有同键替换。只新增的语句写进自有 `history/global` 文件的 `GLOBAL` 块；要删改原版语句才整文件覆盖。
   - gui：type/template 先加载的生效，不能只改其中一块。
   - on_actions：只能追加 `on_actions`、`events`、`random_events`，改它的 trigger/effect 只能整文件覆盖，所以新逻辑写成自有 on_action 挂进去。
@@ -81,7 +82,7 @@ var:bolshevik_leader ?= { is_character_alive = yes }
 
 ### 定点停用原版故障链
 
-用户允许从本MOD侧停用已定位的原版故障内容，其他作者MOD只读。先从error.log定位ID和完整入口链，按数据库支持选择覆盖：本项目已证JE和scripted_button可用`REPLACE:ID`，关闭visible/possible等对应trigger；事件不支持关键字：同 ID 的 hidden 惰性壳（trigger always=no、cancellation_trigger always=yes、空immediate）写进 `events/00_nesnd_vanilla_events.txt`，先加载即生效，不建同名副本。只关闭UI入口不能替代清除旧队列和effect中的坏引用。
+用户允许从本MOD侧停用已定位的原版故障内容，其他作者MOD只读。先从error.log定位ID和完整入口链，按数据库支持选择覆盖：本项目已证JE和scripted_button可用`REPLACE:ID`，关闭visible/possible等对应trigger；事件不支持关键字，也不能在异名文件里重定义同 ID（报 Duplicated event ID）：用原版事件文件的同名副本，把目标事件改成 hidden 惰性壳（trigger always=no、cancellation_trigger always=yes、空immediate），其余定义和 namespace 保序保留。只关闭UI入口不能替代清除旧队列和effect中的坏引用。
 
 同名副本须记录当前GAME版本/源SHA，并用保序AST比较所有非目标对象；升级时重新对照，避免冻结整文件后漏掉更新。局部坏权重只停该limit，勿关闭仍被本MOD引用的整个意识形态。scripted_button的ai_chance采用当前实例的`value=0`（00_colonial_administration_buttons.txt:40），旧Markdown的`base`不能直接当作有效语法。2026-11-03具体证据：WORK/reports/cne-time-native-ban-20261103/native-ban-contract.md。
 

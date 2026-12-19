@@ -160,7 +160,7 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 | `common/diplomatic_actions` | `ce_21_subject_dominion.txt` |
 | `common/dynamic_country_names` | `ce_dynamic_country_names.txt`（`CLM` 写成一个 `trigger = { always = no }` 的国名，等于删去原版新格拉纳达名） |
 | `common/flag_definitions` | `ce_flag_definitions.txt` |
-| `common/journal_entries` | 原版日志的停用壳与报错修正在 `nesnd_native_error_bans_overrides.txt`；北美、阿拉斯加在 `nesnd_north_america.txt`；美好年代在 `ce_french_empire.txt`；明治、蒙面保护国、印第安人迁移已由 `nesnd_japan_general.txt`、`nesnd_egypt_independence.txt`、`nesnd_hus_registration.txt` 覆盖 |
+| `common/journal_entries` | 原版日志的停用壳与报错修正在 `nesnd_native_error_bans_overrides.txt`；北美、阿拉斯加在 `nesnd_north_america.txt`；美好年代在 `ce_french_empire.txt`；蒙面保护国由 `nesnd_egypt_independence.txt` 覆盖 |
 | `common/objectives` | `nesnd_objectives.txt` |
 | `common/power_bloc_names` | `nesnd_power_bloc_names.txt` |
 | `common/scripted_buttons` | 明治按钮在 `nesnd_japan.txt` |
@@ -168,25 +168,24 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 | `common/scripted_triggers` | `ce_scripted_triggers.txt` |
 
 - 以后再改这些文件夹的原版条目：在同主题的已有文件里加 `REPLACE:` 整条（只加新块且原条目没有该块时才可 `INJECT:`）；先确认该键没有别的关键字写法（不用行首 grep，见 references/script-safety.md §2）。
-- 本 MOD 已删去的原版事件（明治、印第安人迁移、蒙面保护国）仍被原版日志、按钮、脚本效果引用的，这些条目都必须保持 `REPLACE:`：`je_seminole_wars`、三个 `je_meiji_restoration_*` 按钮、`meiji_civil_war_effects`、明治六个日志、`je_indian_removal`、`je_veiled_protectorate`。
+- 本 MOD 已删去的原版事件（明治、印第安人迁移、蒙面保护国）仍被原版日志、按钮、脚本效果引用的，这些条目都必须保持 `REPLACE:`：`je_seminole_wars`、三个 `je_meiji_restoration_*` 按钮、`meiji_civil_war_effects`、`je_veiled_protectorate`；明治六个日志、`je_indian_removal` 另见下条。
 - 游戏更新时，把这些条目逐条与新原版比对，合并原版改动。
-- `common/ai_strategies/00_default_strategy.txt`（文件只有一个条目）、`common/strategic_regions`、`common/geographic_regions`、`common/war_goal_types` 仍是同名副本：后三个文件夹没有可依的实例，`strategic_regions` 的自有文件名还排在部分原版文件之前。
+- 仍是同名副本的：`common/ai_strategies/00_default_strategy.txt`（文件只有一个条目）；`common/strategic_regions`、`common/geographic_regions`、`common/war_goal_types`（没有可依的实例，`strategic_regions` 的自有文件名还排在部分原版文件之前）；`common/journal_entries/00_meiji_restoration.txt`、`00_indian_removal.txt`（条目虽另有 `REPLACE:`，但原版条目的 `on_monthly_pulse`/`on_yearly_pulse` 的 `random_events` 指向 MOD 已删的事件，读入原版文件就报错，见 engine-facts「覆盖原版的加载实测」）。
 
-## 事件：改过的原版事件集中在一个文件（1.15.3，作者 2026-12-19）
+## 事件：同名副本保留（1.15.3 实测，作者 2026-12-19）
 
-events 不支持关键字；同 ID 事件先加载的生效，子文件夹晚于父文件夹。原版事件的同名副本已删，改过的原版事件按原样（ID、namespace 不变）写进 `events/00_nesnd_vanilla_events.txt`，文件名排在原版 events 根目录全部文件之前，不得改名或并入别的文件。
-- 以后再改原版事件：把改后的整个事件写进这个文件，按原版文件分段，段前写原版路径和改了什么，并写上该事件的 `namespace`。
-- 要**删除**原版事件，只能同路径整文件覆盖：`events/meiji_restoration.txt`、`events/native_resettlement.txt`、`events/veiled_protectorate_events.txt`、`events/japan_events/ep2_meiji_restoration.txt` 四个副本保留，原版 on_action 仍引用的 `meiji.4/5/6`、`native_resettlement.1` 在副本里留隐藏空壳。
-- 游戏更新时，把集中文件里的事件逐个与新原版比对。
+events 不支持关键字。异名文件重定义原版事件 ID 会报 `Duplicated event ID`（原版文件先登记，与文件名先后无关，见 engine-facts「覆盖原版的加载实测」），所以改或删原版事件都用同路径同名副本，副本清单见下文「内容有改动」的 `events` 各行。
+- 删掉的原版事件仍被原版 on_action 引用的，在副本里留永不触发的隐藏空壳：`events/meiji_restoration.txt` 的 `meiji.4/5/6`、`events/native_resettlement.txt` 的 `native_resettlement.1`。
+- 游戏更新时，事件副本照常与新原版三方合并。
 
 ## 开局历史：只新增的写进自有 global（1.15.3，作者 2026-12-19）
 
 `common/history` 是 effect 块，异名文件各自执行、效果叠加，没有同键替换。原版历史文件只被 MOD 新增语句（没删改原版语句）的，副本已删，新增语句写进 `common/history/global/` 的自有文件：
-- `ce_global.txt`：奥地利、克拉科夫、卡洛斯派西班牙的波兰问题标记（`c:XXX ?= { set_variable = … }`）。
+- 已有的全局文件（`GLOBAL` 块）：奥地利、克拉科夫、卡洛斯派西班牙的波兰问题标记（`c:XXX ?= { set_variable = … }`）。
 - `nesnd_keju_voting.txt`：荷属东印度公司信仰利益集团的意识形态。
 - 以后同类改动照此写；要删改原版历史语句，才整文件覆盖（见上「开局数据不跟原版」）。
 
-## 内容有改动（133 个）
+## 内容有改动（178 个）
 
 | 文件夹 | 文件名 |
 | --- | --- |
@@ -217,12 +216,24 @@ events 不支持关键字；同 ID 事件先加载的生效，子文件夹晚于
 | `common/history/states` | `00_states.txt` |
 | `common/history/trade` | `00_historical_trade.txt` |
 | `common/history/treaties` | `00_historical_treaties.txt` |
+| `common/journal_entries` | `00_indian_removal.txt`、`00_meiji_restoration.txt` |
 | `common/naval_battle_conditions` | `00_naval_battle_conditions.txt` |
 | `common/strategic_regions` | `east_asia_strategic_regions.txt`、`europe_strategic_regions.txt`、`north_america_strategic_regions.txt`、`west_south_asia_strategic_regions.txt` |
 | `common/travel_network` | `naval_network.txt` |
 | `common/war_goal_types` | `03_conquer_state.txt`、`21_return_state.txt` |
-| `events` | `meiji_restoration.txt`、`native_resettlement.txt`、`veiled_protectorate_events.txt` |
+| `events` | `1848.txt`、`alaska_events.txt`、`character_events.txt`、`colonial_administration_events.txt`、`commander_events.txt` |
+| `events` | `crime_events.txt`、`dei_breakup.txt`、`fascism_events.txt`、`ig_leaders.txt`、`ig_suppression_events.txt` |
+| `events` | `italian_unification.txt`、`manifest_destiny_events.txt`、`meiji_restoration.txt`、`movement_events.txt`、`native_resettlement.txt` |
+| `events` | `nihilism.txt`、`poland_events.txt`、`prostitution_events.txt`、`psychology_events.txt`、`resignation.txt` |
+| `events` | `russo_chinese_events.txt`、`secession_situations.txt`、`veiled_protectorate_events.txt`、`warlord_china_events.txt`、`zanzibar_events.txt` |
+| `events/agitators_events` | `agitator_law_events_2.txt`、`agitators_election_events.txt`、`agitators_law_events.txt`、`coup_events.txt`、`exiles_events.txt` |
+| `events/agitators_events` | `exiles_events_02.txt`、`garibaldi_events.txt`、`revolution_events_01.txt`、`revolution_events_02.txt`、`yeet_agitator_events.txt` |
+| `events/iberia_events` | `ip4_anarchism_events.txt` |
 | `events/japan_events` | `ep2_meiji_restoration.txt` |
+| `events/law_events` | `anarchy_law.txt`、`distribution_of_power_laws.txt`、`internal_security_events.txt`、`technocracy_law.txt` |
+| `events/russia_events` | `ip5_communism_events.txt` |
+| `events/soi_events` | `00_ep1_caucasus_events.txt`、`00_ep1_kazakh_events.txt`、`00_lobbies_events_03.txt`、`00_lobbies_events_04.txt` |
+| `events/tech_events` | `war_crimes_events.txt` |
 | `gfx/interface/icons/goods_icons/prestige_goods` | `baku_oil_prestige.dds`、`philips_chapel_radio_prestige.dds`、`sea_island_cotton_prestige.dds`、`sikorsky_aeroplanes.dds` |
 | `gfx/map/map_object_data` | `fortification_locators.txt`、`generated_map_object_locators_city.txt`、`generated_map_object_locators_farm.txt`、`generated_map_object_locators_mine.txt`、`generated_map_object_locators_port.txt` |
 | `gfx/map/map_object_data` | `generated_map_object_locators_wood.txt` |
