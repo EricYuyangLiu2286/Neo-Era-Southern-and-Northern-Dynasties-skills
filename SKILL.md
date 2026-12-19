@@ -38,6 +38,11 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
 - **严格限制新建文件（作者 2026-12-08）。** 源目录运行文件里的新内容（含 REPLACE 覆盖）一律写进已有文件，归类照原版同一文件夹：原版按内容包归一个文件的（国家定义、成形、国旗、动态国名、外交博弈、`history/global`、on_actions、脚本值、触发、效果、静态修正、进度条），一条大线只一个文件（美洲是 `nesnd_americas.txt`）；按主题分的（日志、事件、按钮、本地化）写进本主题已有的文件；法律一个法律组一个文件。
   - 只三种情形可新建：① 原版文件的同名副本，只用于不支持 `INJECT:`/`REPLACE:` 的文件夹（见 references/script-safety.md §2）；② 作者交办的全新内容线，该文件夹还没有它的文件，只建一个，名字照原版分类取；③ 工具整份生成的文件。拿不准就写进已有文件。不为条目、议题、子主题、一批新键、修复或批次建文件，不拆已有文件。
   - 同一 on_action 的挂钩合进已有那一行，`history/global` 写进已有的 `GLOBAL` 块。给执行者的任务写明放进哪个已有文件；审查时新增文件逐个对照三种情形，不合的并回去。
+- **改原版条目用关键字，严禁为改一个条目把原版整个文件搬进来（作者 2026-12-19）。**
+  - 支持关键字的文件夹（wiki 列表见 [script-safety.md](references/script-safety.md) §2），改原版条目一律在 MOD 已有文件里用 `INJECT_OR_CREATE:`、`REPLACE_OR_CREATE:`、`TRY_INJECT:`、`TRY_REPLACE:`、`INJECT:`、`REPLACE:`。这也是引擎处理的先后顺序，与文件名无关。
+  - 只加内容用 INJECT 类，块里只写新增的部分，不抄原版的键值；删改原版内容才用 REPLACE 类，只覆盖那一个条目。
+  - 不支持关键字的文件夹（on_actions、events、history、gui 等）先用追加或同键隐式替换；on_action 的新逻辑写成自有 on_action 挂进去。整文件覆盖是最后手段，交付说明要写明为什么别的办法不行。
+  - 给执行者的任务写明这条；审查时新出现的原版同名文件一律退回重做。
 - **工作产物、备份、日志、临时文件都写到 D 盘工作台**（`nesnd-workbench` 的 `backups/`、`reports/<日期>-<主题>/`、`tools/`），不写到 C 盘。会话草稿目录只放用完即弃的中间文件。可改的缓存与输出路径见 [lookup/paths.md](lookup/paths.md#本机输出路径)。
 
 ## 3. 通用做法
