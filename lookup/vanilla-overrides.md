@@ -130,7 +130,14 @@
 | `prestige_good_brunn_type_engines` | 小型煤动电机，快进社 | `company_erste_brunner`（`00_companies_ip3.txt`），精工发动机 |
 | `prestige_good_philips_chapel_radio` | 真空二极管，标准电工 | `company_philips`（`00_companies_europe.txt`），标准电子元件 |
 
-## 内容有改动（203 个）
+## 意识形态：同名副本改为单条覆盖（1.15.3，作者 2026-12-19）
+
+原版 `common/ideologies` 的五个文件不再整份复制。只有 NESND 改过的条目写进 MOD 自有文件，其余照原版加载：
+- `ce_ig_ideologies.txt`：IG 与运动意识形态。只加 NESND 法律组（明朝门第、吴国防籍、汉苏等级制、唐律分等，或儒生的分权、教育组）的用 `INJECT:`，块里只写新增的法律组；删改过原版内容的用 `REPLACE:` 整条（士绅主义、考迪罗主义、殖民主义者）。
+- `ce_leader_ideologies.txt`：人物意识形态 41 条，全用 `REPLACE:`（权重里的 `hidden_trigger`/`custom_tooltip` 包装、`interest_group ?=` 等）。
+- 游戏更新时，把这些条目逐条与新原版比对，合并原版改动。
+
+## 内容有改动（198 个）
 
 | 文件夹 | 文件名 |
 | --- | --- |
@@ -170,7 +177,6 @@
 | `common/history/states` | `00_states.txt` |
 | `common/history/trade` | `00_historical_trade.txt` |
 | `common/history/treaties` | `00_historical_treaties.txt` |
-| `common/ideologies` | `00_ig_ideologies.txt`、`00_ig_ideologies_event.txt`、`00_ig_ideologies_flavored.txt`、`01_character_ideologies.txt`、`03_ig_ideologies_movement.txt` |
 | `common/journal_entries` | `00_alaska.txt`、`00_belle_epoque.txt`、`00_east_indies.txt`、`00_hawaii.txt`、`00_indian_removal.txt` |
 | `common/journal_entries` | `00_major_railroads.txt`、`00_manifest_destiny.txt`、`00_meiji_restoration.txt`、`00_seminole_wars.txt`、`00_veiled_protectorate.txt` |
 | `common/naval_battle_conditions` | `00_naval_battle_conditions.txt` |
