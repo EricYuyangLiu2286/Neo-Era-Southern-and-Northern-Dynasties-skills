@@ -177,11 +177,12 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 | `common/scripted_buttons` | 明治按钮在 `nesnd_japan.txt` |
 | `common/scripted_effects` | `ce_scripted_effects.txt`；日本相关在 `nesnd_japan.txt` |
 | `common/scripted_triggers` | `ce_scripted_triggers.txt` |
+| `common/war_goal_types` | `ce_war_goals.txt`：`conquer_state`、`return_state` 两条，只在 `on_enforced` 加 HUS 的 `nesnd_hus_west_territorial_award`（2026-12-20） |
 
 - 以后再改这些文件夹的原版条目：在同主题的已有文件里加 `REPLACE:` 整条（只加新块且原条目没有该块时才可 `INJECT:`）；先确认该键没有别的关键字写法（不用行首 grep，见 references/script-safety.md §2）。
 - 本 MOD 已删去的原版事件（明治、印第安人迁移、蒙面保护国）仍被原版日志、按钮、脚本效果引用的，这些条目都必须保持 `REPLACE:`：`je_seminole_wars`、三个 `je_meiji_restoration_*` 按钮、`meiji_civil_war_effects`、`je_veiled_protectorate`；明治六个日志、`je_indian_removal` 另见下条。
 - 游戏更新时，把这些条目逐条与新原版比对，合并原版改动。
-- 仍是同名副本的：`common/ai_strategies/00_default_strategy.txt`（文件只有一个条目）；`common/strategic_regions`、`common/geographic_regions`、`common/war_goal_types`（没有可依的实例，`strategic_regions` 的自有文件名还排在部分原版文件之前）；`common/journal_entries/00_meiji_restoration.txt`、`00_indian_removal.txt`（条目虽另有 `REPLACE:`，但原版条目的 `on_monthly_pulse`/`on_yearly_pulse` 的 `random_events` 指向 MOD 已删的事件，读入原版文件就报错，见 engine-facts「覆盖原版的加载实测」）。
+- 仍是同名副本的：`common/ai_strategies/00_default_strategy.txt`（文件只有一个条目）；`common/strategic_regions`、`common/geographic_regions`（没有可依的实例，`strategic_regions` 的自有文件名还排在部分原版文件之前）；`common/journal_entries/00_meiji_restoration.txt`、`00_indian_removal.txt`（条目虽另有 `REPLACE:`，但原版条目的 `on_monthly_pulse`/`on_yearly_pulse` 的 `random_events` 指向 MOD 已删的事件，读入原版文件就报错，见 engine-facts「覆盖原版的加载实测」）。
 
 ## 事件：同名副本保留（1.15.3 实测，作者 2026-12-19）
 
@@ -196,7 +197,7 @@ events 不支持关键字。异名文件重定义原版事件 ID 会报 `Duplica
 - `nesnd_keju_voting.txt`：荷属东印度公司信仰利益集团的意识形态。
 - 以后同类改动照此写；要删改原版历史语句，才整文件覆盖（见上「开局数据不跟原版」）。
 
-## 内容有改动（178 个）
+## 内容有改动（176 个）
 
 | 文件夹 | 文件名 |
 | --- | --- |
@@ -231,7 +232,6 @@ events 不支持关键字。异名文件重定义原版事件 ID 会报 `Duplica
 | `common/naval_battle_conditions` | `00_naval_battle_conditions.txt` |
 | `common/strategic_regions` | `east_asia_strategic_regions.txt`、`europe_strategic_regions.txt`、`north_america_strategic_regions.txt`、`west_south_asia_strategic_regions.txt` |
 | `common/travel_network` | `naval_network.txt` |
-| `common/war_goal_types` | `03_conquer_state.txt`、`21_return_state.txt` |
 | `events` | `1848.txt`、`alaska_events.txt`、`character_events.txt`、`colonial_administration_events.txt`、`commander_events.txt` |
 | `events` | `crime_events.txt`、`dei_breakup.txt`、`fascism_events.txt`、`ig_leaders.txt`、`ig_suppression_events.txt` |
 | `events` | `italian_unification.txt`、`manifest_destiny_events.txt`、`meiji_restoration.txt`、`movement_events.txt`、`native_resettlement.txt` |
