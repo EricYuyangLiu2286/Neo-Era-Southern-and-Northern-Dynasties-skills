@@ -59,6 +59,17 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 | `ai_has_reasons_to_not_oppose_law`、`ai_has_enact_weight_modifier_journal_entries`（已有覆盖） | `common/scripted_triggers/ce_ai_triggers.txt` | 各加 `nesnd_yn_ai_wants_petition_law = yes` |
 | `building_manor_house`（`common/buildings/11_private_infrastructure.txt`） | `common/buildings/nesnd_consumer_industries.txt`，`REPLACE:` 整条 | `investment_scores` 加 `bg_light_industry` 一项，`bg_mining` 加条件分：施行私有化屯垦卫所时各 0.5 |
 
+## 法律变体补进原版名单（2026-12-20，对照 1.15.3）
+
+原版的 `has_law`、`is_enacting_law` 和生产方式、修正案、法律的名单只认写出来的法律，不认 `parent =` 变体（原版把宅地法逐个写进这些地方）。MOD 变体要和父法律同样生效时，把变体补进这些单条覆盖。原版这几条改动时，照新原版重抄，再补上变体。调查见工作台 `reports/2026-12-20-law-variants/`。
+
+| 原版文件 | 单条覆盖键 | MOD 文件 | 复查内容 |
+| --- | --- | --- | --- |
+| `common/production_methods/04_plantations.txt` | `worker_exploitation_sugar`、`_coffee`、`_cotton`、`_dye`、`_banana`、`_tea`、`_rubber`、`_tobacco` | `common/production_methods/nesnd_rice_harvesting.txt` | 禁用名单在农民产权之后加国有土地 |
+| `common/production_methods/12_subsistence.txt` | `pm_peasant_proprietorship_building_subsistence` | `common/production_methods/nesnd_rice_harvesting.txt` | 解锁名单加国有土地 |
+| `common/pop_types/farmers.txt` | `farmers` | `common/pop_types/nesnd_pop_type_overrides.txt` | 政治参与的农民产权 ×1.25 改为农民产权或国有土地 |
+| `common/laws/01_economic_system.txt` | `law_laissez_faire` | `common/laws/nesnd_economic_system_overrides.txt` | 禁用名单加法治主义（该条覆盖原已存在） |
+
 ## 公司扩充：原版公司的单条覆盖（1.15.3，2026-12-14，31 段）
 
 文件 `common/company_types/nesnd_vanilla_companies_overrides.txt`，全部用 `REPLACE_OR_CREATE:`。改动只有：初始与可选产业、通用名贵及其 `prestige_goods_trigger`、合并日志的母公司加的「没有合并公司」条件、两处图标。其余照 1.15.3 原版。游戏更新后逐段与新原版比对，把原版的新改动并进来。
