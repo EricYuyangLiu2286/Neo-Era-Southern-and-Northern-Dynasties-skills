@@ -142,9 +142,9 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 
 当前原生字段为`valid_for_country`、`available_for_interest_group`、`join_weight`。自由党与保守党源码注明国家有效性只在开局求值；动态路线放运行期资格/评分，不承诺`update_party_support`能重跑开局资格。刷新前后党派scope与领袖可能变化，延迟事件须重查对象。改变政治路线不等于必须改党派定义。
 
-### 运动吸引力修正是加算的〔作者 2026-12-20；键名与显示 1.15.3 本体已核〕
+### 运动支持度修正是加算的〔作者 2026-12-20；键名与显示 1.15.3 本体已核〕
 
-`state_pop_support_movement_<运动>_mult`（如 `_socialist_mult`、`_fascist_mult`）是政治运动对人口的吸引力，不是支持度，也不是激进度。多个来源的数值相加，不是相乘（作者 2026-12-20）。定义在 `common/modifier_type_definitions/08_movement_modifier_types.txt`，percent=yes；中文名「某运动对人口的吸引力」。原版用例：`law_corporatized_unions` 给社会主义、共产主义、无政府主义各 −0.05（`common/laws/02_labour_associations.txt`）。吸引力怎样折成支持度在引擎里，游戏文件查不到；不要写成「乘在支持度上」。
+`state_pop_support_movement_<运动>_mult`（如 `_socialist_mult`、`_fascist_mult`）加减政治运动的支持度（游戏里显示为「某运动对人口的吸引力」，作者口头也叫吸引力，指的是同一件事）。多个来源的数值相加，不是相乘（作者 2026-12-20）。定义在 `common/modifier_type_definitions/08_movement_modifier_types.txt`，percent=yes。原版用例：`law_corporatized_unions` 给社会主义、共产主义、无政府主义各 −0.05（`common/laws/02_labour_associations.txt`）。
 
 ## 博弈与变量比较〔1.15.1，2026-11-17 实机〕
 
