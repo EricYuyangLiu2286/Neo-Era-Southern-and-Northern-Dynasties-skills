@@ -14,6 +14,7 @@
 - “满 100 时当地人口改宗，随后清零”这类整句放在玩家查看后果的位置；作者指定时放到日志状态行。每周、每月、每年的增减来源写入周期块的具名 `desc`，由 `GetPeriodicProgressBreakdown` 悬停显示。长统计可放到状态行绑定的国家提示，使用 `ROOT.GetCountry.GetTooltipTag` 提供 `Country` 上下文。
 - 排查按定义取直接子字段 `desc`、`second_desc`，遇到条件描述只展开该字段内的分支。核对中英文本，展开本地化别名，区分链接的可见标签和悬停目标。把读数代入后看条面是否仍为短单行；全文搜索同名 `desc` 会把周期来源误算为条面。
 - 图标不等于事件大图。检查非隐藏弹窗是否有`event_image`，同时检查专用人物窗口、已禁用旧事件的例外；已有路径全部存在不代表缺少字段也正确。外交行动未写`texture`会按类型名推导资源，新增类型必须核这一隐式路径。
+- 自制事件动画（`.bk2`）必须在 `gfx/media_aliases/nesnd_media_aliases.txt` 登记一条（`video`、`audio`、`fallback`，格式照原版 `gfx/media_aliases/media_aliases.txt`）。引擎按视频路径查这张表，没登记的事件一弹出就报 `Event video for <事件> is lacking media entry`（1.15.3，2026-12-21 实测）。
 
 本轮来源：GAME的scripted_progress_bars.md:3–4、gui/journal_entry.gui及任务36。错误样本包括丹那沙林/吕宋second_desc、无图外交回信、DEI中等国已达12月但小国JE残留。外部修复不等于引擎显示通过。
 
