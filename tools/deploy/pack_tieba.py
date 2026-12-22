@@ -57,11 +57,11 @@ def read(p):
 
 
 def previous_release():
-    """最近一次输出目录里的 zip 与它的版本号（从包内 metadata 读）。"""
+    """最近一次输出目录里的 zip 与它的版本号（从包内 metadata 读）。打不开的 zip 跳过。"""
     dirs = sorted(d for d in glob.glob(os.path.join(OUT_ROOT, "NESND-release-*")) if os.path.isdir(d))
     for d in reversed(dirs):
         zips = glob.glob(os.path.join(d, "*.zip"))
-        if len(zips) == 1:
+        if len(zips) == 1 and zipfile.is_zipfile(zips[0]):
             with zipfile.ZipFile(zips[0]) as z:
                 meta = json.loads(z.read(f"{MODNAME}/.metadata/metadata.json").decode("utf-8-sig"))
             return zips[0], meta["version"]
