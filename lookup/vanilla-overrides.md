@@ -70,6 +70,34 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 | `common/pop_types/farmers.txt` | `farmers` | `common/pop_types/nesnd_pop_type_overrides.txt` | 政治参与的农民产权 ×1.25 改为农民产权或国有土地 |
 | `common/laws/01_economic_system.txt` | `law_laissez_faire` | `common/laws/nesnd_economic_system_overrides.txt` | 禁用名单加法治主义（该条覆盖原已存在） |
 
+## 附属类型藩属国、自治军政府涉及的单条原版覆盖（2026-12-23，对照 1.15.3）
+
+新类型 `subject_type_nesnd_fanshu`、`subject_type_nesnd_junta`（协定 `nesnd_fanshu`、`nesnd_junta`）在原版按名字列附属类型的名单里照自治领算。下列覆盖都是 `REPLACE:` 整条照原版，只有「改了什么」一栏不同；原版改动时，照新原版重抄，再补上这一栏。
+
+| 原版对象（文件） | MOD 文件 | 改了什么 |
+| --- | --- | --- |
+| `diplomatic_play_has_no_relations_blocker_with_overlord`（`common/scripted_triggers/00_scripted_triggers.txt`） | `common/scripted_triggers/ce_scripted_triggers.txt` | 两段 `limit` 各加一个 `NOT`：发起国是藩属国或自治军政府、且与目标同一个直属宗主时，不查与宗主的关系 |
+| `can_impose_law_default`（`common/scripted_triggers/00_scripted_triggers.txt`） | `common/scripted_triggers/ce_scripted_triggers.txt` | 宗主能强加法律的附属类型加两个新类型 |
+| `remove_subject_diplomatic_pact`（`common/scripted_effects/00_scripted_effects.txt`） | `common/scripted_effects/ce_scripted_effects.txt` | 在 `dominion` 一段之后照样加两段，解除两份新协定 |
+| `pro_overlord_lobby_starting_appeasement`、`anti_overlord_lobby_starting_appeasement`（`common/script_values/lobby_values.txt`） | `common/script_values/nesnd_south.txt` | 含自治领的 `OR` 各加两个新类型 |
+| `liberty_desire_weekly_change`（`common/script_values/00_diplomacy_values.txt`） | `common/script_values/nesnd_south.txt` | 约 1000 行，只加 4 行：`#prestige` 与 `#army projection power` 两段里含 `dominion` 的 `OR` 各加 `is_diplomatic_action_type = nesnd_fanshu`、`= nesnd_junta` |
+| `je_take_subject`（`common/journal_entries/00_player_objectives_hegemon.txt`） | `common/journal_entries/nesnd_native_error_bans_overrides.txt` | 五个附属国的计数加两份新协定 |
+| `subject_type_tributary`、`_dominion`、`_protectorate`、`_vassal`（`common/subject_types/00_subject_types.txt`，已有覆盖） | `common/subject_types/ce_subject_types.txt` | 前三个 `autonomy_level` 由 2 改 3；朝贡国的削减名单、附庸的提高名单首位加藩属国 |
+
+## 南洋诸藩可成立国家涉及的单条原版覆盖（2026-12-23，对照 1.15.3）
+
+除 `dei_breakup.1` 外都是 `REPLACE:` 整条。原版改动时，照新原版重抄，再补上「改了什么」一栏；三本吕宋日志是停用壳，不用重抄。
+
+| 原版对象（文件） | MOD 文件 | 改了什么 |
+| --- | --- | --- |
+| `IDN`（`common/country_formation/00_formable_countries.txt`） | `common/country_formation/CE_major_formables.txt` | 科技要求由 `pan-nationalism` 改为 `nationalism` |
+| `BUR`（`common/country_definitions/00_countries.txt`） | `common/country_definitions/ce_countries.txt` | `cultures` 加 `mon`、`kachin`、`shan`、`ce_xinan` |
+| `KLT`（`common/country_definitions/00_countries.txt`） | `common/country_definitions/ce_countries.txt` | `tier` 由公国改为王国；`cultures` 加 `hakka`（显示名改为婆罗洲） |
+| `BUR`（`common/country_creation/00_releasable_countries.txt`） | `common/country_creation/nesnd_releasable_countries.txt` | `use_culture_states` 改为写死五州（丹那沙林、克钦、曼德勒、勃固、若开），免得随上面加的文化把四川、云南等州算进来 |
+| `je_philippines_development`、`je_philippines_main`、`je_filipino_ethnogenesis`（`common/journal_entries/06_philippines_je.txt`） | `common/journal_entries/nesnd_native_error_bans_overrides.txt` | 停用：换成不出现的空条目 |
+| `unification_claims_effect`（`common/scripted_effects/00_scripted_effects.txt`） | `common/scripted_effects/ce_scripted_effects.txt` | 两处州域筛选各加一段 `trigger_if`：成立的是 `BUR`、`KLT`、`ICF`、`NYF`、`IDN` 时，只给 `region_indochina`、`region_indonesia` 的州宣称 |
+| `dei_breakup.1`（`events/dei_breakup.txt`，同名副本） | `events/dei_breakup.txt` | 停用：改成永不触发的隐藏空壳，原版 `on_monthly_pulse_country` 仍列着它。它原来代发的 `independence.2` 改由 `common/on_actions/nesnd_small_states.txt` 触发 |
+
 ## 公司扩充：原版公司的单条覆盖（1.15.3，2026-12-14，31 段）
 
 文件 `common/company_types/nesnd_vanilla_companies_overrides.txt`，全部用 `REPLACE_OR_CREATE:`。改动只有：初始与可选产业、通用名贵及其 `prestige_goods_trigger`、合并日志的母公司加的「没有合并公司」条件、两处图标。其余照 1.15.3 原版。游戏更新后逐段与新原版比对，把原版的新改动并进来。
