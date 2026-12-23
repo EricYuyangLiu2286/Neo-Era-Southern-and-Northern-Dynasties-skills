@@ -10,4 +10,4 @@
 | 道路与海路审核 | `WORK/tools/route_audit.py` | 全图对比原版：条带方向、跨州连线两州是否相邻、陆路是否经过第三州或不可通行省、海路是否上岸、hub 锚点归属。拆州、移点位、改 splnet 后必跑：`python WORK/tools/route_audit.py --mod <源目录> --out <报告.json>`；有「原版没有、MOD 新增」的方向或不相邻问题时退出码 1 |
 | 地图编辑器工程 | `WORK/editor/`（`province_move.py`、`harbor_routes.py`、`map_editor_runtime.py`） | 拆州的守恒计算、显式新港口、隔离启动编辑器 |
 
-先读 `lookup/map-data.md`（州、港口、海路、编辑器实测）与 `references/map-transport.md`，再用工具。
+先读 `lookup/map-data.md`（州、港口、海路）与 `references/map-transport.md`，再用工具。

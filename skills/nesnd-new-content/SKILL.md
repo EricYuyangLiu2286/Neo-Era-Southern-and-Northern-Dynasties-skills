@@ -13,13 +13,13 @@ description: 为 NESND（Neo-Era Southern and Northern Dynasties）维多利亚3
 
 1. `references/content-design.md`：先选内容形状，再写代码。
 2. `references/verification.md`：外部检查与交付写法。
-3. `references/journal-display.md` §0：玩家显示的三条硬规定。条件里不出现“国家有/没有相关变量”，每个按钮和选项的效果栏都有内容，每个非隐藏事件都有中英 flavor。交付前逐个按钮、选项核对。
+3. `references/journal-display.md` §0：玩家显示的三条硬规定。交付前逐个按钮、选项核对。
 
 ## 再读
 
 - 按主题挑对应文件：nesnd-victoria3 技能的 `lookup/topics.md`。
 - 玩家看到的文字使用 nesnd-player-writing 技能。
-- 放进哪个文件：nesnd-victoria3 技能 SKILL.md §2「严格限制新建文件」。新内容写进已有文件；本地化写进同一主题已有的 yml，只在 `localization/<语言>/replace/` 下。
+- 放进哪个文件：nesnd-victoria3 技能 SKILL.md §2「严格限制新建文件」；本地化的位置见同一节。
 
 | 需要 | 选读 |
 |---|---|

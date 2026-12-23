@@ -2,7 +2,7 @@
 
 > 何时读：受命撰写或清洗中文叙事、引语、选项时，按本批指定档位单读对应章节。不必读：只写代码填短字段或只译英文（英文唯一标杆见 `lookup/english-vanilla-benchmarks.md`，本页不含任何旧 MOD 的 AI 英文译文）。
 
-全部作者原稿取自 Git tag `original-20261030`（提交 `f18b6c4`，AI 参与前的作者原作）。**例外说明**：`1B`、`3F`、`3G` 条目原样摘自 Victoria 3 原版中文（`game/localization/simp_chinese/`）——其中 `3G` 只学具体物件与动作锚点，`1B` 学短促信息密度，落笔一律用自然现代书面汉语，不模仿生硬英译汉词序。读作者原作全文：`git show original-20261030:localization/simp_chinese/replace/<文件>`（主要文件：`ce_french_empire_journals_l_simp_chinese.yml`、`ce_cne_events_l_simp_chinese.yml`、`ce_usm_events_l_simp_chinese.yml`）。
+作者原稿的出处见 `nesnd-victoria3` 技能的 `lookup/paths.md`「向谁学」。**例外说明**：`1B`、`3F`、`3G` 条目原样摘自 Victoria 3 原版中文（`game/localization/simp_chinese/`）——其中 `3G` 只学具体物件与动作锚点，`1B` 学短促信息密度，落笔一律用自然现代书面汉语，不模仿生硬英译汉词序。读作者原作全文：`git show original-20261030:localization/simp_chinese/replace/<文件>`（主要文件：`ce_french_empire_journals_l_simp_chinese.yml`、`ce_cne_events_l_simp_chinese.yml`、`ce_usm_events_l_simp_chinese.yml`）。
 
 ---
 
@@ -59,7 +59,7 @@
 
 ## 档位 `2` · 党派檄文、革命动员与国策演说（`2A` / `2B`）
 
-> **边界说明**：本档与 `mode-1` 现代专著叙述的启用边界**待作者确认**（见 `SKILL.md` §3），未获作者确认前不自行定案。
+> **边界说明**：见 `SKILL.md` §3。
 
 ### `2A` · 意识形态声讨、阵营路线檄文与地缘强权声明
 
@@ -97,7 +97,7 @@
 
 ## 档位 `3` · 世界内引语（`.f`）与选项台词（`3A`～`3G`）
 
-> **边界铁律**：**`3G`（现场侧写与机锋对白）严格只准用于 `.f` 风味栏**，绝不允许混入 `.d` 事件正文或 `_reason` 日志正文！
+> `3G` 的使用边界见 `SKILL.md` §1。
 
 ### `3A` · 君主诏敕、神权宣言与东亚仿古奏议
 
@@ -172,7 +172,7 @@
  persia_events.6.f: "“我，您卑微的仆人，以及在场的其他先生们认为，如果有敌对势力试图从西方入侵印度，那么它们将会通过波斯，因此也会通过赫拉特。因此，我们敦促考虑这样一个选择，即以武力威胁作为后盾，要求波斯立即从该城市撤军。”"
 ```
 
-### `3G` · 原版式现场侧写与机锋对白（**仅限 `.f` 风味栏！严禁写进 `.d` 正文**）
+### `3G` · 原版式现场侧写与机锋对白
 
 > 原样摘自 Victoria 3 原版中文（`game/localization/simp_chinese/`），**只学原版的具体动作与物件锚点**（印童话的胶版、当众磨恰希克刀、冷壁炉、窗外军靴声）；落笔写中文时一律用自然流畅的现代书面汉语，不模仿生硬英译汉词序。
 

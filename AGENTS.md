@@ -51,7 +51,7 @@ nesnd-victoria3/              仓库根目录，同时是共用技能 nesnd-vict
 3. **文件归属。** 只有一个技能用的文件放进那个技能；两个以上技能用的留在 nesnd-victoria3。
 4. **description 写清触发场景**（“在……时使用”），并写明哪些情况改用别的技能。
 5. **新增任务类型**：在 `skills/` 下新建技能，同时改本文件的结构与表格、nesnd-victoria3 `SKILL.md` §4，以及源目录 `AGENTS.md` 的任务表。
-6. **防丢失**：大改前用 `scripts/backup.py --paths` 备份，改完跑 `python scripts/skill_loss_check.py --old <备份>/skills`；找不到去向的条目补回，或写进 `MIGRATION.md`。
+6. **防丢失**：大改前用 `tools/upkeep/backup.py --paths` 备份，改完跑 `python tools/upkeep/skill_loss_check.py --old <备份>/skills`；找不到去向的条目补回，或写进 `MIGRATION.md`。
 7. **不写项目进度。** 单次事故、任务进度写在源目录的 `.scratch/` 和 `docs/agents/STATUS.md`。
 8. 详细的维护规则（什么能写进技能、篇幅、版本标注）见 nesnd-tools 技能的 `references/skill-maintenance.md`。
 

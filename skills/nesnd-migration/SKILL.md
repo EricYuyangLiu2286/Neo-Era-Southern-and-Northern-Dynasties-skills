@@ -25,5 +25,5 @@ description: 维多利亚3游戏版本更新后迁移 NESND（Neo-Era Southern a
 | 需要 | 读 |
 |---|---|
 | 覆盖原版的文件清单 | `lookup/vanilla-overrides.md` |
-| 接口事实（逐条核版本） | `lookup/engine-facts.md`；版本标注的含义见 `lookup/topics.md` 末段 |
+| 接口事实（逐条核版本） | `lookup/engine-facts.md`；版本标注的含义见该文件开头 |
 | 地图海域 | `references/map-transport.md` |

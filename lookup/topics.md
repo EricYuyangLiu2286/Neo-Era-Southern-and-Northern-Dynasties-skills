@@ -25,5 +25,3 @@
 | 给多方、多日志的内容线做顶层设计或重做（学同类写法、盘点、追出处、复盘、思路树、结局表、分批提示词、定时复审） | [design-from-research](../references/design-from-research.md) | — |
 | 复核代理交回的批次（逐文件按种类、找出处、v3tree 追衔接、走完整流程、反证、模拟） | 使用 nesnd-analysis 技能，读它的 references/batch-review.md | — |
 | 服装与 UI 兼容、人物像崩溃 | [compatibility](../references/compatibility.md) | — |
-
-标为 1.13.11 的条目是旧版本证据；[engine-facts.md](../lookup/engine-facts.md) 与 [numeric-facts.md](../lookup/numeric-facts.md) 逐条注明 1.15.0 是否已复核，用未复核的条目前先对照当前 GAME。

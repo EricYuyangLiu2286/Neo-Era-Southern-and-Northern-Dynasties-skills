@@ -2,7 +2,7 @@
 
 > 何时读：要让某国 AI 在某段时期更进取、更克制、必然推进某步、或对某类国家集体敌视；写 `ai_chance`、`ai_strategy`、秘密目标、条约 AI 时。不必读：只写玩家按钮、AI 不会遇到的内容。
 
-依据：1.15.1 原版。1.15.2 改了 DS、ASV、NAI（DS 在 2488 行后多 19 行，附属国价值改按州价值计算），下文行号与数值未在 1.15.2 复核，用前按对象名查当前 GAME。完整出处、六条玩家说法的核实结论见 `WORK/research/2026-11-14-ai-tendency/report.md`。下文 `DS` = `GAME/common/ai_strategies/00_default_strategy.txt`，`ASV` = `GAME/common/script_values/ai_script_values.txt`，`NAI` = `GAME/common/defines/00_ai.txt`。
+下文行号与数值，用前按对象名查当前 GAME。完整出处、六条玩家说法的核实结论见 `WORK/research/2026-11-14-ai-tendency/report.md`。下文 `DS` = `GAME/common/ai_strategies/00_default_strategy.txt`，`ASV` = `GAME/common/script_values/ai_script_values.txt`，`NAI` = `GAME/common/defines/00_ai.txt`。
 
 ## 1. 先懂四个量
 
@@ -40,7 +40,7 @@ ai_strategy_nesnd_<路线> = {
 	}
 }
 ```
-未写的字段沿用默认策略。想扩军有三种办法：在自己的策略里写 `wanted_army_size = { … }`，它与默认策略的值相加（DS 注释 “Using this value in other strategies will function additively”；创意工坊 2932134122 `BPM_world_revolution.txt:125` 这样用），`value = wanted_army_size_script_value` 即翻倍；给 `building_group_weights = { bg_army = 1.5 }`；改 `wanted_army_size_script_value`（ASV:146）。第三种要整键 `REPLACE:` 抄原版，能用前两种就不用它。`INJECT:` 在任何已装模组里都没有用于 script_values 的先例，不要用。风险：×2 扩军会吃空财政；抢走原外交策略后，其他外交行为也会变。检查：观察者局看策略名（外交面板）与兵营数。
+未写的字段沿用默认策略。想扩军有三种办法：在自己的策略里写 `wanted_army_size = { … }`，它与默认策略的值相加（DS 注释 “Using this value in other strategies will function additively”），`value = wanted_army_size_script_value` 即翻倍；给 `building_group_weights = { bg_army = 1.5 }`；改 `wanted_army_size_script_value`（ASV:146）。第三种要整键 `REPLACE:` 抄原版，能用前两种就不用它。风险：×2 扩军会吃空财政；抢走原外交策略后，其他外交行为也会变。检查：观察者局看策略名（外交面板）与兵营数。
 
 ### 2.2 日志期间的定向信心（昭昭天命型）
 

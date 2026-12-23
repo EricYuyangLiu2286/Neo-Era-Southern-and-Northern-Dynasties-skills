@@ -19,8 +19,8 @@
                                       └──────── 本地化：Var(...).GetState / GetCulture、ScriptValue(...) ┘
 ```
 
-- **团结值就是进度条的读数。** 条的 `monthly_progress` 逐项具名累加，不另存国家变量，月脉冲也不 `set_bar_progress` 覆盖条。条的根是日志，各项的国家数值用 `owner.<脚本值>` 取。引擎先跑条的月更新，再跑日志月脉冲（GAME `common/scripted_progress_bars/scripted_progress_bars.md:17`），月脉冲读到的已是本月新值。别处一律经脚本值 `<P>_value` 读条，日志不在时取默认值。日本是这个写法：条 源目录 `common/scripted_progress_bars/nesnd_jp_development.txt`，读数 `nesnd_jp_cohesion_value`（源目录 `common/script_values/nesnd_jp_development.txt:135`）。
-- 只有符合 journal-state.md §1「进度条就是状态」C 类的才另存变量。西秦 `nesnd_qe1_unity_bar` 被波斯读、日志加入前已有值，仍是国家变量加同步写条；唐衣大食是条每月抄进变量的反向镜像，尚未整理。两者都不要照抄。
+- **团结值就是进度条的读数。** 条的 `monthly_progress` 逐项具名累加，不另存国家变量，月脉冲也不 `set_bar_progress` 覆盖条。条的根是日志，各项的国家数值用 `owner.<脚本值>` 取。条与日志月脉冲的先后见 journal-state.md §1「进度条就是状态」。别处一律经脚本值 `<P>_value` 读条，日志不在时取默认值。日本是这个写法：条 源目录 `common/scripted_progress_bars/nesnd_jp_development.txt`，读数 `nesnd_jp_cohesion_value`（源目录 `common/script_values/nesnd_jp_development.txt:135`）。
+- 只有符合 journal-state.md §1「进度条就是状态」C 类的才另存变量。西秦 `nesnd_qe1_unity_bar` 被波斯读、日志加入前已有值，仍是国家变量加同步写条。不要照抄。
 - **转化目标在上个月末抽定。** 执行时只读变量，不再抽签。显示与执行调用同一个有效性 trigger，复核失败时两边同时变成“不转化”。
 - **时间写“下次月结”。** 脚本存不了日期，周计数又耗性能（作者 2026-11-12 否决），所以状态行写“下次月结”和“届时团结度须仍低于／高于 X”。
 
@@ -128,16 +128,15 @@
 
 | 不要这样写 | 应该这样写 | 原因 |
 |---|---|---|
-| 另存国家变量 `<P>_cohesion`，月脉冲累加后 `set_bar_progress` 覆盖条 | 条的 `monthly_progress` 自己累加，读数经 `<P>_value` 读条 | 同一个量两份状态；2026-11-24 日本等 A、B 类已改成读条（源目录提交 46d2d80），规则见 journal-state.md §1 |
-| 日志不在时也会求值的 value／条件里直接读 `"je:<P>_journal.scripted_bar_progress(…)"` 或 `var:` | 带 `has_journal_entry` 守卫和默认值的 `<P>_value`；触发器用 `je:<P>_journal ?= { … }` | 对象不存在刷 error.log（任务 23） |
-| 按钮费用读一个只在点击后才写的变量 | 有守卫的 script value | 首次点击报错（任务 36） |
-| 改文化、改宗分两次随机比例 | 先转入过渡文化，再整体改宗、改文化；每次先清残留的过渡文化 | 保证两者落在同一批人身上；中断会留下孤儿文化（西秦，Git 4014560） |
-| `NOT = { culture = scope:目标 }`、`culture = prev.var:目标` | 目标作为参数直接写 `cu:键`；从变量取的文化用 `var:x = { this = cu:键 }` 分支 | 1891 档每次比较都报 “Invalid right side during comparison”，转化静默跳过，刷 1 万条（任务 38） |
-| 被 `common/social_classes` 的 `pop_criteria` 调用的 trigger 里写 `cu:` | `has_pop_culture = 键` | 社会阶层条件解析不了 `cu:` 链接（2026-11-12 东洲满洲阶层）。改共用的 Pop trigger 前先查有没有被社会阶层引用 |
-| 状态正文用 `Country.GetCustom` 取国家 | `first_valid` 先判有无对象，文字从 `ROOT.GetCountry.MakeScope.Var(...)` 读 | 缺 Country 上下文报错（任务 39） |
-| 预告抽一次、执行时再抽一次 | 预选存变量，执行只读变量；“本月不抽”也存 0 | 显示与实际不符；读档或刷新会重抽（任务 39） |
-| 只在关闭结局里清预告变量 | 结局 + 每月 on_action 兜底 | 亡国、换政权后变量残留（任务 39） |
-| 规则说明写进进度条 desc | 条 desc 只放读数，规则放第二段状态行 | 条面单行，溢出（任务 65） |
+| 另存国家变量 `<P>_cohesion`，月脉冲累加后 `set_bar_progress` 覆盖条 | 条的 `monthly_progress` 自己累加，读数经 `<P>_value` 读条 | 同一个量两份状态；2026-11-24 日本等 A、B 类已改成读条，规则见 journal-state.md §1 |
+| 日志不在时也会求值的 value／条件里直接读 `"je:<P>_journal.scripted_bar_progress(…)"` 或 `var:` | 带 `has_journal_entry` 守卫和默认值的 `<P>_value`；触发器用 `je:<P>_journal ?= { … }` | 对象不存在刷 error.log |
+| 按钮费用读一个只在点击后才写的变量 | 有守卫的 script value | 首次点击报错 |
+| 改文化、改宗分两次随机比例 | 先转入过渡文化，再整体改宗、改文化；每次先清残留的过渡文化 | 保证两者落在同一批人身上；中断会留下孤儿文化（西秦） |
+| `NOT = { culture = scope:目标 }`、`culture = prev.var:目标` | 目标作为参数直接写 `cu:键`；从变量取的文化用 `var:x = { this = cu:键 }` 分支 | 1891 档每次比较都报 “Invalid right side during comparison”，转化静默跳过，刷 1 万条 |
+| 被 `common/social_classes` 的 `pop_criteria` 调用的 trigger 里写 `cu:` | `has_pop_culture = 键` | 见 lookup/engine-facts.md「加载期要求与说明的数据上下文」。改共用的 Pop trigger 前先查有没有被社会阶层引用 |
+| 状态正文用 `Country.GetCustom` 取国家 | `first_valid` 先判有无对象，文字从 `ROOT.GetCountry.MakeScope.Var(...)` 读 | 缺 Country 上下文报错 |
+| 预告抽一次、执行时再抽一次 | 预选存变量，执行只读变量；“本月不抽”也存 0 | 显示与实际不符；读档或刷新会重抽 |
+| 只在关闭结局里清预告变量 | 结局 + 每月 on_action 兜底 | 亡国、换政权后变量残留 |
 | 可见结局不写 `color` | 写 `color = "blue_negative"` 等原版色 | 加载时报 “outcome has no color” |
 | 结束条件里只写法律 | 结局里写永久标记，`possible` 和补加入口排除该标记 | 法律可以改回去，日志会重新激活 |
 | 删人口、造人口来模拟同化 | `change_pop_culture` | 作者要求，人口与州归属不变 |
@@ -145,7 +144,7 @@
 
 ## 4. 新建清单
 
-- [ ] 团结值就是条的读数，由 `monthly_progress` 累加，不另存变量（例外见 journal-state.md §1「进度条就是状态」C 类）；条 desc 只放读数。
+- [ ] 团结值就是条的读数，由 `monthly_progress` 累加，不另存变量（例外见 journal-state.md §1「进度条就是状态」C 类）；条 desc 的写法见 lookup/journal-ui.md 第 2 节。
 - [ ] 每个预选变量都有写、读（执行、显示或规模值）、清理；用 `v3tree near var:<名>` 核对。
 - [ ] 显示和执行调用同一个 `<P>_plan_valid`；规模值用执行时的同一比例。
 - [ ] 抽签只在预选时做；“不抽”也存；读档入口（bootstrap）不重抽。

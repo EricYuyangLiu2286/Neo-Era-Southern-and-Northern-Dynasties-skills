@@ -49,7 +49,7 @@
 | `D:/Users/Eric Liu/OneDrive/文档/文案-EMP2286/Modings/北明战国世/北明人物列传.docx` | 文风主要参照，江弗、华康甫、叶邦化、任省、黎笋、左光斗等；年代可能有误，不能压过指定剧情 |
 | `D:/Users/Eric Liu/OneDrive/文档/文案-EMP2286/Modings/北明战国世/北明ppet.pptx` | 第24—26页欧洲历史；第28页十九世纪北朝经济与工党；第29页1894—1912政治及辛亥起义 |
 | `D:/Users/Eric Liu/OneDrive/文档/文案-EMP2286/Modings/北明战国世/海军人物.docx` | 水师制度、近代人物和跨国教育、革命网络；不同人物的政治归属须按时期判断 |
-| `D:/Users/Eric Liu/OneDrive/Documents/Modings/CelestialDynastyOfMan/localisation/replace` | 本轮近代创作主目录；优先查看 `DMF_bookmark_l_english.yml`、`CEM_*`、`CPC_*`、`KMT_*` 等定制内容。`0CE_*` 中有大量游戏移植条目，须辨别 |
+| `D:/Users/Eric Liu/OneDrive/Documents/Modings/CelestialDynastyOfMan(Old Abandoned Project)/localisation/replace` | 本轮近代创作主目录；优先查看 `DMF_bookmark_l_english.yml`、`CEM_*`、`CPC_*`、`KMT_*` 等定制内容。`0CE_*` 中有大量游戏移植条目，须辨别 |
 | `D:/Users/Eric Liu/OneDrive/Documents/Modings/Last Days of the Celestial Mandate/localization/simp_chinese` | 主要提供较早时代的制度、经济史与地名背景，不能径直视作1912年现状 |
 | `D:/Users/Eric Liu/Desktop/Mod0/paratranz/decoded/celestial_empire/BM_start_events_l_english.yml` | 旧剧情与补充背景；吴世霖用 `BM_flavor.34.d`；近代可查 `CEBM_WUU_conquest_huabei_desc`、`BM_events.514.d` 等，须辨异文 |
 

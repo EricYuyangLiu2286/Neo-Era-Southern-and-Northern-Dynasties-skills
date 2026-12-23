@@ -2,7 +2,7 @@
 
 > 何时读：涉及南北朝制度、称谓、议会权限、省制或改革终局的脚本与文字。不必读：与南北朝无关的国家。
 
-依据：作者2026-11-02本轮纠正及原稿 `WORK/reports/canon-prose-20261102/author-revision-original.txt`。这份说明记录作者明确设定；旧PPT、既有AI文本与之冲突时，以本说明及作者后续纠正为准。具体事件是否实行某项政策，仍须读实际脚本。
+依据：作者2026-11-02纠正。这份说明记录作者明确设定；旧PPT、既有AI文本与之冲突时，以本说明及作者后续纠正为准。具体事件是否实行某项政策，仍须读实际脚本。
 
 ## 北朝牧氏政权
 
@@ -34,7 +34,7 @@
 | 南府、西府 | Southern Administration, Western Administration | 历史政治集团；不用Wu Court冒充正式机构 |
 | 布政使、学政 | provincial administrator, provincial delegate | 行政首脑与省代表分开；首次必要时说明考试身份 |
 
-这些是本轮一致性译名，不改角色本名或所有历史专名。英文应当以英语因果和语序重写，不能把中文逗号逐个转成comma splice。
+这些是一致性译名，不改角色本名或所有历史专名。英文应当以英语因果和语序重写，不能把中文逗号逐个转成comma splice。
 
 ## 行动主体与事件范围
 
@@ -42,11 +42,11 @@
 
 动态统治者称谓使用当前GAME已证实的 `GetRuler.GetPrimaryRoleTitle`，姓名使用 `GetRuler.GetFullName`；country事件可用ROOT.GetCountry，state事件先沿已证实的拥有国或保存country scope定位。不能给无君主/无该人物的分支硬接动态引用，也不能将现任继承者仍称牧仲棠。历史回忆中的牧仲棠姓名照旧。
 
-本轮依据：GAME/localization/english/content_4_l_english.yml 的 republic_laws.1.d；content_3_l_english.yml 的 generic_laws.6.d/.f；content_304_l_english.yml 的 government_collapse.1.f。实际新增引用仍记录调用者及其scope。
+实际新增引用仍记录调用者及其scope。
 
 一次地方案件写明地点或有限范围、执行者、阻挠者和后果。没有州scope时可以写“部分地区”，不可捏造州名。后续全国崩溃应由自身触发条件支撑，不能默认每个玩家都先遭遇前一个随机事件。
 
-作者附件是改稿依据，不是无条件替换指令。先辨认生效覆盖层与实际调用键；失效旧键单独保留记录。把提议写成已经实施、把妥协写成法律已改变、把暂缓写成仍可重开，都须按实际effect修正。明吴两种礼法结果分别写，不能共享拥明旁白。
+把提议写成已经实施、把妥协写成法律已改变、把暂缓写成仍可重开，都须按实际effect修正。明吴两种礼法结果分别写，不能共享拥明旁白。
 
 ## 陈东阳改革（作者 2026-11-16 口述）
 

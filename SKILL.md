@@ -17,7 +17,7 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
 
 - **项目现状**：源目录的 `docs/agents/STATUS.md`。这是唯一的“当前”入口；任务细节在 `.scratch/<工作>/issues/`，旧交接在 `docs/agents/history/`。
 - **路径与读写范围**：[lookup/paths.md](lookup/paths.md)。只有源目录、`nesnd-*` 技能和工作台可写；MOD 文件夹只由部署脚本写入。
-- **向谁学**：GAME 本体与作者原作 tag `original-20261030`；`nesnd_*` 文件是代理稿，不是范本（[lookup/paths.md](lookup/paths.md#向谁学)）。
+- **向谁学**：见 [lookup/paths.md](lookup/paths.md#向谁学)。
 
 ## 2. 硬规则（作者明确要求，不可变通）
 
@@ -25,10 +25,10 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
   - **源目录**：`D:/Users/Eric Liu/Documents/Paradox Interactive/Victoria 3/nesnd-source`。保存 MOD 全部内容（运行文件、开发资料、.git）的唯一工作位置。所有修改都在这里进行。
   - **MOD 文件夹**：文档下 mod 文件夹中本 MOD 的那个文件夹，即 `D:/Users/Eric Liu/Documents/Paradox Interactive/Victoria 3/mod/Neo-Era Southern and Northern Dynasties`。它是部署产物，只包含运行文件和部署版本号，每次部署都会被完全清空后重建，不得直接修改。
   - 所有读写都在源目录进行；MOD 文件夹不得直接修改。
-  - 需要进游戏测试、读取 error.log 对应的部署版本，或者发布之前，先运行部署脚本（用法见 [tools.md](references/tools.md) §4）。
+  - 需要进游戏测试、读取 error.log 对应的部署版本，或者发布之前，先运行部署脚本（用法见 [tools/deploy](tools/deploy/README.md)）。
   - 报告中提到路径时，写明是源目录还是 MOD 文件夹。
 - 游戏本体和所有创意工坊目录只读。工坊 MOD 只用于查兼容接口（例如 EACR 服装资源的引用名）；**不学习、不仿写、不复制其他作者的内容设计和代码**。不复制 EACR 的任何素材。
-- **启动游戏须有用户在当次任务中的明确要求。**“修复”“测试”“继续”或过去的许可都不算。要求“观察者五速并保存”时，做完这三步就停止，不监看、不轮询日志、不重开。结束界面操作就按[实机收尾](references/verification.md#实机收尾)释放本轮电脑控制，再做离线工作。报告游戏是否仍在运行前，先查系统进程。
+- **启动游戏须有用户在当次任务中的明确要求。**“修复”“测试”“继续”或过去的许可都不算。要求“观察者五速并保存”时，做完这三步就停止，不监看、不轮询日志、不重开。
 - 需要分出去的执行工作，开 Claude 的子会话或子代理，按任务复杂度选 Opus medium 或 Sonnet 的合适等级（作者 2026-12-07）。
 - **静态检查通过不等于游戏内验证**；交付时分开写（`STATIC_PASS` / `ENGINE_VERIFIED`，见 [verification.md](references/verification.md) §3）。参考文件不再逐条重复这句。
 - 修复、迁移另有只适用于本类任务的硬规则，写在 `nesnd-fix`、`nesnd-migration` 开头，同样不可变通。
@@ -41,9 +41,9 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
 - **改原版条目用关键字，严禁为改一个条目把原版整个文件搬进来（作者 2026-12-19）。**
   - 支持关键字的文件夹（wiki 列表见 [script-safety.md](references/script-safety.md) §2），改原版条目一律在 MOD 已有文件里用 `INJECT_OR_CREATE:`、`REPLACE_OR_CREATE:`、`TRY_INJECT:`、`TRY_REPLACE:`、`INJECT:`、`REPLACE:`。这也是引擎处理的先后顺序，文件名只在同种关键字之间决胜；写 `REPLACE:` 的文件按文件名要排在定义该条目的原版文件之后。
   - 只加内容用 INJECT 类，块里只写新增的部分，不抄原版的键值；删改原版内容才用 REPLACE 类，只覆盖那一个条目。
-  - 不支持关键字的文件夹按各自规则（script-safety §2）：on_actions 只追加，新逻辑写成自有 on_action 挂进去；改原版事件只能同路径同名文件整文件覆盖（异名文件重定义同 ID 会报 Duplicated event ID，1.15.3 实测）；history 只新增的写进自有 `history/global` 文件，删改原版语句才整文件覆盖。整文件覆盖是最后手段，交付说明要写明为什么别的办法不行。
+  - 不支持关键字的文件夹按各自规则，见 [script-safety.md](references/script-safety.md) §2。整文件覆盖是最后手段，交付说明要写明为什么别的办法不行。
   - 给执行者的任务写明这条；审查时新出现的原版同名文件一律退回重做。
-- **工作产物、备份、日志、临时文件都写到 D 盘工作台**（`nesnd-workbench` 的 `backups/`、`reports/<日期>-<主题>/`、`tools/`），不写到 C 盘。会话草稿目录只放用完即弃的中间文件。可改的缓存与输出路径见 [lookup/paths.md](lookup/paths.md#本机输出路径)。
+- **工作产物、备份、日志、临时文件都写到 D 盘工作台**（`nesnd-workbench` 的 `backups/`、`reports/<日期>-<主题>/`、`tools/`），不写到 C 盘。会话草稿目录只放用完即弃的中间文件。
 
 ## 3. 通用做法
 
@@ -61,7 +61,7 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
    4. 要说“读不了”“没有”“不支持”“原因是 X”，或要作者提供文件之前，先查 [topics.md](lookup/topics.md) 和它指向的参考、[tools.md](references/tools.md) 和工作台 `tools/`，确认自己确实读不到（日志在用户文档目录 `logs/`，见 [verification.md](references/verification.md) §2）。查过仍不确定，写“推断，未核实”。
 
    技能里没有对应条目时，说明缺什么，按 nesnd-tools 技能提出补充，不顺手改。
-   反例：作者说南方倾向公式不对，接着调舰队系数。正例：指出没读 [numeric-scale-contract.md](references/numeric-scale-contract.md) 第 1 条（GDP、陆军数、舰队数不同层，不能直接相加），按它查公式各项和同批公式，再改。
+   反例：作者说南方倾向公式不对，接着调舰队系数。正例：指出没读 [numeric-scale-contract.md](references/numeric-scale-contract.md)，按它查公式各项和同批公式，再改。
 
 ## 4. 按任务用对应技能
 
@@ -82,4 +82,4 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
 
 - 交付说明的格式见 [verification.md](references/verification.md) §3；然后按 STATUS.md 末尾的规则更新它。
 - **会话日志压缩**（工作台 `SESSION_LOG.md`，作者 2026-12-08）：写日志行时，「日志」下满 10 行，就把最早 5 行压进文件开头的「此前摘要」：改写那几条要点，摘要始终不超过 5 条，只留别的会话还用得上的现状、规矩和未结事项；原行整行移到工作台 `reports/session-log-archive/<年-月>.md`。状态「进行中」且开始不到 3 天的行不压，留在原处。
-- 维护 nesnd-* 技能：使用 nesnd-tools 技能，并读技能仓库根目录的 `AGENTS.md`；2026-11-11 整理时各段的去向、2026-11-14 改为源目录与部署的记录见 [MIGRATION.md](MIGRATION.md)。
+- 维护 nesnd-* 技能：使用 nesnd-tools 技能，并读技能仓库根目录的 `AGENTS.md`；技能结构的变更记录见 [MIGRATION.md](MIGRATION.md)。

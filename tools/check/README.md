@@ -5,7 +5,7 @@
 | 脚本 | 用途 | 什么时候用 | 运行 |
 |---|---|---|---|
 | `script_xcheck.py` | 按 1.15 script_docs 交叉检查一组文件：未知 trigger/effect、条件与效果混用、作用域不符、变量只写不读、引用未定义 | 一个新系统写完时 | `python tools/check/script_xcheck.py "common/**/nesnd_sha_*.txt" "events/nesnd_sha_*.txt"`（路径相对源目录） |
-| `static_lints.py`（内部模块 `_international_org_nested_loc.py`：嵌套取到的键读 SCOPE 的扫描） | `replace`：`localization/<语言>/replace/` 之外有 yml 即报出并以退出码 1 结束（作者 2026-11-22）；`--root` 换扫描的 MOD 根（默认源目录）。扫缺 UTF-8 BOM、可见结局缺 `color`、会生成说明的条件里随遍历对象变化的 `any_*` 比较；`locsv`：本地化读取了 MOD 和原版都没有定义的脚本值；`pulseguards`：国家月脉冲子入口无 trigger、周期路径含恒假 else（按脚本节点追踪）；`deadhook`：挂在引擎从不触发的 on_action 上（如 `on_weekly_pulse_country`）的钩子；`tipctx`：经 `#tooltip:[X.GetTooltipTag],key` 打开的内层读了标签没传进来的对象（ROOT、SCOPE 等），也检查中英合写形式 `#tooltippable;tooltip:`。另查经 Localize、SelectLocalization、GetCustom 取到的键或其 `$键$` 内联文字读 SCOPE，或在国家悬停里写 `Country.MakeScope.ScriptValue`（2026-11-17 实机报错，见 lookup/journal-ui.md）。`anyeq` 是文本扫描，结果是风险清单 | 交付前；改了本地化里的动态读数时必跑 `locsv,tipctx` | `python tools/check/static_lints.py [--checks bom,color,anyeq,locsv,tipctx,deadhook] [--out <报告.json>]` |
+| `static_lints.py`（内部模块 `_international_org_nested_loc.py`：嵌套取到的键读 SCOPE 的扫描） | `replace`：查本地化 yml 的位置（规则见根目录 `SKILL.md` 第 2 节），不合规则即报出并以退出码 1 结束；`--root` 换扫描的 MOD 根（默认源目录）。扫缺 UTF-8 BOM、可见结局缺 `color`、会生成说明的条件里随遍历对象变化的 `any_*` 比较；`locsv`：本地化读取了 MOD 和原版都没有定义的脚本值；`pulseguards`：国家月脉冲子入口无 trigger、周期路径含恒假 else（按脚本节点追踪）；`deadhook`：挂在引擎从不触发的 on_action 上（如 `on_weekly_pulse_country`）的钩子；`tipctx`：经 `#tooltip:[X.GetTooltipTag],key` 打开的内层读了标签没传进来的对象（ROOT、SCOPE 等），也检查中英合写形式 `#tooltippable;tooltip:`。另查经 Localize、SelectLocalization、GetCustom 取到的键或其 `$键$` 内联文字读 SCOPE，或在国家悬停里写 `Country.MakeScope.ScriptValue`（2026-11-17 实机报错，见 lookup/journal-ui.md）。`anyeq` 是文本扫描，结果是风险清单 | 交付前；改了本地化里的动态读数时必跑 `locsv,tipctx` | `python tools/check/static_lints.py [--checks bom,color,anyeq,locsv,tipctx,deadhook] [--out <报告.json>]` |
 | `toolkit_check.py` | 用 Paradox Modding Toolkit 的语言服务器检查指定文件，带“多一个右括号”的反例对照 | 改完脚本或本地化后 | `python tools/check/toolkit_check.py --out <报告目录> <MOD 相对路径>…` |
 | `tiger_delta.py` | 对改动前备份和当前源目录各跑一次 vic3-tiger，只列改动文件新增的报错 | 交付前 | `python tools/check/tiger_delta.py --before <备份>/mod --out <报告目录>` |
 
@@ -20,4 +20,4 @@
 
 坑：
 - `script_xcheck.py` 对 `ai_chance` 里的 `base`、`trigger` 报“未知键”，是工具的已知误报。
-- 静态检查通过不等于游戏内验证，交付写法见 [verification.md](../../references/verification.md) §3。
+- 交付写法见 [verification.md](../../references/verification.md) §3。

@@ -14,13 +14,12 @@
 
 - `nesnd-victoria3` 是共用底座：`SKILL.md` 只做入口（开工前检查、所有任务共用的硬规则、通用做法、“任务 → 技能”表）；`references/` 放共用的做法，`lookup/` 放查表（接口事实、数值量级、设定、清单），`tools/<组>/` 放共用脚本和该组的细则（`references/tools.md` 是总目录，每组一行；共用模块在 `tools/lib/`）。按主题找文件的表在 `lookup/topics.md`。
 - 每类任务一个独立技能，放在仓库 `skills/` 下（`nesnd-fix`、`nesnd-new-content`、`nesnd-migration`、`nesnd-tools`、`nesnd-analysis`；文字是 `nesnd-player-writing`），由 `description` 触发。只给这一类任务用的参考文件放在该技能自己的 `references/`。
-- 技能之间不写跨文件夹链接（不写 `../别的技能/文件.md`）。要用另一个技能的内容，写“使用某某技能”，需要时再用普通文字点名其中的文件路径。只有缺了就会做错的依赖才写明确指向（各任务技能开头的“先使用 nesnd-victoria3 技能”）；可有可无的不写。
-- 一个参考文件只被一个任务技能用，就放进那个技能；被两个以上技能用，留在 `nesnd-victoria3`。
-- 新增任务类型时，同步改 `nesnd-victoria3` 的 §4、仓库根目录的 `AGENTS.md`，以及源目录 `AGENTS.md` 的任务表；新增、改名或删除任何技能后，重建 Claude 联接（见“Claude Code 入口”）。任务类型与源目录 `docs/agents/prompt-kit.md` 一致（修复 / 新内容 / 文字 / 迁移 / 工具 / 分析）。
+- 技能之间的指向、文件归属和新增任务类型，见仓库根目录 `AGENTS.md`「改技能时的规则」。
+- 新增、改名或删除任何技能后，重建 Claude 联接（见“Claude Code 入口”）。任务类型与源目录 `docs/agents/prompt-kit.md` 一致（修复 / 新内容 / 文字 / 迁移 / 工具 / 分析）。
 - 做法文件里只留支撑规则所需的一两句事实，成段的接口事实放 `nesnd-victoria3` 的 `lookup/`。
 - 每个参考文件在标题下写一行“何时读 / 不必读”。
 - 同一条规则只在一个地方写全，其他地方用一句话指向它。“静态检查不等于实机验证”只写在 `nesnd-victoria3` 的硬规则与 `references/verification.md` §3。
-- 版本事实在 `lookup/engine-facts.md`、`lookup/numeric-facts.md` 标注〔1.15.0 已核〕或〔1.13.11，1.15.0 未复核〕。复核一条就改一条标记。
+- 版本事实在 `lookup/engine-facts.md`、`lookup/numeric-facts.md` 标注〔1.15.0 已核〕。复核一条就改一条标记。
 - 源目录的 `docs/agents/prompt-kit.md` 按技能名引用任务类型；技能改名或拆分时同步修改它。
 
 ## Claude Code 入口
@@ -40,7 +39,7 @@ Get-ChildItem "$repo\skills" -Directory | Where-Object { Test-Path "$($_.FullNam
 
 ## 整理与防丢失
 
-大改结构前用 `nesnd-victoria3` 的 `scripts/backup.py --paths` 备份所有 `nesnd-*` 技能目录；改完跑 `python scripts/skill_loss_check.py --old <备份>/skills`。它把旧文件逐段（段落、列表项、表格行）与所有 `nesnd-*` 技能的新内容比对，列出找不到去向的条目；每条要么补回，要么在 `nesnd-victoria3` 的 `MIGRATION.md` 里写明去向或理由。核对通过并提交到技能仓库后，旧的技能改前备份按 `nesnd-victoria3` 的 `references/verification.md` §4 清理，只保留最新一份。
+备份与检查的命令见仓库根目录 `AGENTS.md`「改技能时的规则」第 6 条。`tools/upkeep/skill_loss_check.py` 把旧文件逐段（段落、列表项、表格行）与所有 `nesnd-*` 技能的新内容比对，列出找不到去向的条目；每条要么补回，要么在 `nesnd-victoria3` 的 `MIGRATION.md` 里写明去向或理由。核对通过并提交到技能仓库后，旧的技能改前备份按 `nesnd-victoria3` 的 `references/verification.md` §4 清理。
 
 ## 工具的增删
 
@@ -70,6 +69,5 @@ Get-ChildItem "$repo\skills" -Directory | Where-Object { Test-Path "$($_.FullNam
 
 ## Git
 
-- 技能仓库是 `C:/Users/Eric Liu/.codex/skills/nesnd-victoria3/`：根目录既是共用技能 nesnd-victoria3（`SKILL.md`、`references/`、`lookup/`、`tools/`），又放仓库说明 `AGENTS.md`、`CLAUDE.md`；其余技能在 `skills/<技能名>/`。新技能也放进 `skills/`。
-- 改完技能就在技能仓库提交；推送前问作者。
-- 2026-11-14 之前的技能历史在 MOD 仓库（源目录）的 `development/nesnd-skill/`、`development/nesnd-player-writing/` 中，查旧版用那边的 Git 历史；2026-11-06 重写前的旧版在提交 `2643273`。
+- 仓库结构、提交与推送见仓库根目录 `AGENTS.md`。
+- MOD 仓库（源目录）的 Git 历史里，2026-11-06 重写前的旧版在提交 `2643273`。

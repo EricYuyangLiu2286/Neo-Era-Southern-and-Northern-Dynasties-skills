@@ -38,7 +38,7 @@
 | 存过作用域的国家 | `[SCOPE.sCountry('作用域名').GetInterestGroupOfType('ig_landowners').GetName]` |
 | 开局存了全局变量的国家 | `[GetGlobalVariable('nesnd_lobby_cne').GetCountry.GetInterestGroupOfType('ig_landowners').GetName]` |
 
-第一种是原版和 Realism AI Historical Flavor 的写法。后两种 2026-11-16 首次使用，写这条时尚未实机验证，用之前看 STATUS 或问作者是否已测过。
+第一种是原版的写法。
 
 ## 国家
 

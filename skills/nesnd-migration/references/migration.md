@@ -33,8 +33,8 @@
 1. 原 MOD 独立备份目录和哈希清单（含隐藏 `.metadata`、gfx、本地化）。
 2. 原版版本/build/相关源哈希及文本基线，不写回本体。
 3. 变更报告：变更文件、意图、旧新行为、验证证据、未决冲突。
-4. 新版本执行日志与保存的新开局测试存档；现有存档兼容性单列，不能由新开局推断。
-5. 更新技能索引与受影响配方；同版热修也比较哈希。
+4. 新版本执行日志与保存的新开局测试存档。
+5. 更新技能索引；同版热修也比较哈希。
 
 备份、候选MOD、测试MOD均放源目录和 MOD 文件夹之外，避免游戏误载测试脚本。不要使用递归同步删除更新本体/工坊/资料。导出应先写候选目录，再完整校验，最后以可回滚文件集应用。
 
@@ -44,5 +44,5 @@
 
 ## 迁移用的工具与清单
 
-- 重新生成修改的原版文件清单（nesnd-victoria3 技能 `lookup/vanilla-overrides.md`）：`python tools/lookup/vanilla_overrides.py`（见 tools.md（nesnd-victoria3 技能 `references/tools.md`））。
-- 海域与港口的版本迁移见 map-transport.md（nesnd-victoria3 技能 `references/map-transport.md`） 的“海域版本迁移”节；接口差异逐条对照 engine-facts.md（nesnd-victoria3 技能 `lookup/engine-facts.md`） 的版本标记。
+- 重新生成修改的原版文件清单（nesnd-victoria3 技能 `lookup/vanilla-overrides.md`）：`python tools/lookup/vanilla_overrides.py`（见 nesnd-victoria3 技能 `references/tools.md`）。
+- 海域与港口的版本迁移见 nesnd-victoria3 技能 `references/map-transport.md` 的“海域版本迁移”节；接口差异逐条对照 nesnd-victoria3 技能 `lookup/engine-facts.md` 的版本标记。

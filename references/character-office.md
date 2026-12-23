@@ -77,7 +77,7 @@ after = {
 **用于** 接纳本人能改变军事力量或所在州，移交、拒绝、回国、流亡会改变下一站。加里波第把军力与国内政治代价一起带到东道国，洪秀全把州修正带到目的地。
 
 ```text
-首站创建／流亡池认领 → 接受并授职 → 东道国日志与地方效果
+首站创建 → 接受并授职 → 东道国日志与地方效果
     → 和平／驱逐／易主 → 撤原地效果 → 同一人转籍或结案
 ```
 
@@ -90,9 +90,7 @@ scope:visitor = { set_temporary_event_immortality = { DURATION = 3 } }
 # 接受选项
 scope:visitor = { add_character_role = general }
 add_journal_entry = { type = je_demo_mission }
-# 拒绝选项，若设计允许回流则保留全局引用
-scope:visitor = { exile_character = yes }
-# 两选项共用 after
+# 选项的 after
 revoke_temporary_event_immortality = { CHARACTER = scope:visitor }
 
 # 东道国 JE 完成后调用移交事件；receiver 是已选定的下一东道国
@@ -102,7 +100,7 @@ global_var:demo_visitor ?= {
 }
 ```
 
-上述创建只用于模板未用且无现存本人；后续接纳从原引用／流亡池取人。先撤原州或营房修正再移交。JE 的失效结局核角色仍任职、人在预期国家且不在流亡池；终局清全局引用。若任务允许流亡再回来，分开“本次东道国退出”和“全线终止”。别把临时不死当成防退休、防流放或防吞并。
+上述创建只用于模板未用且无现存本人；后续接纳从原引用取人。先撤原州或营房修正再移交。JE 的失效结局核角色仍任职、人在预期国家且不在流亡池；终局清全局引用。别把临时不死当成防退休、防流放或防吞并。
 
 ## 五、公司经理与持续经营
 

@@ -2,7 +2,7 @@
 
 > 何时读：写一种不熟悉的脚本对象前，查骨架、作用域前缀、条件与效果的语法区别，以及该读哪份官方文档、对照哪份原版实现。不必读：已知写法、只查某接口的版本差异（读 engine-facts.md）。
 
-这里提供可定位、可复核的配方。完整引擎 effect/trigger/scope/modifier 清单必须由当前游戏 `script_docs` 导出，不能把本页当穷举 API。WORK/reports/source-catalog.json 是当前源码符号索引，`catalog.py find 名称` 返回文件、行号、类型及源哈希。
+这里提供可定位、可复核的配方。完整引擎 effect/trigger/scope/modifier 清单必须由当前游戏 `script_docs` 导出，不能把本页当穷举 API。`catalog.py find 名称` 返回文件、行号、类型及源哈希。
 
 ## Victoria 3 专属约束
 
@@ -42,7 +42,7 @@ ce_example.1 = {
 | 按钮 | `common/scripted_buttons/scripted_buttons.md` | `common/scripted_buttons/*.txt` 和引用者 |
 | 角色 | `common/dna_data/dna_data.md`、`common/genes/genes.md` | `character_templates/00_default_template.txt`、`country_afg.txt`、相应 `dna_data` 和 `history/characters` |
 | 建筑/生产 | `common/buildings/buildings.md`、`production_methods/production_methods.md`、`production_method_groups/production_method_groups.md` | `common/history/buildings/11_east_asia.txt`、对应建筑和 PM 定义 |
-| 军事编制 | `common/history/military_formations/military_formations.md` | 同目录实际编制；1.13 舰船系统不能继续照搬旧 naval base/flotilla 模型 |
+| 军事编制 | `common/history/military_formations/military_formations.md` | 同目录实际编制；舰船系统不能继续照搬旧 naval base/flotilla 模型 |
 | 事件调度 | `common/on_actions/_on_actions.md` | `common/on_actions/00_code_on_actions.txt`、原版事件 |
 | UI | `common/scripted_guis/scripted_guis.md`、`gui/scripted_widgets/scripted_widgets.md` | GAME GUI + CMF + Expanded Building Grid |
 | 真引擎测试 | `tools/scripted_tests/scripted_tests.md` | 引擎控制台 `help`、当前生成日志；测试文件不能代替在游戏实际运行 |

@@ -23,7 +23,7 @@ description: 维多利亚3 的游戏术语、系统与概念里容易用错的�
 | 某国的利益集团叫什么、有什么特质 | 源目录 `common/history/countries/<国家>.txt` 里的 `set_interest_group_name`、`set_ig_trait` |
 | 文本函数是否存在 | 用户目录 `logs/data_types/data_types_*.txt`，或工作台 `tools/loc_link_check.py` |
 | 触发器、效果、修正类型 | 用户目录 `docs/triggers.log`、`effects.log`、`modifiers.log` |
-| 概念链接 `[concept_x]` | 概念表与 `loc_link_check.py`（见 nesnd-player-writing 技能） |
+| 概念链接 `[concept_x]` | GAME 的 `common/game_concepts/` 与工作台 `tools/loc_link_check.py` |
 | 一段脚本到底作用于谁 | 读脚本本身：修正的键（`interest_group_ig_x_...`）、效果的参数（`culture = cu:x`、`pop_type = x`）。关系复杂时用 nesnd-analysis 技能的内容树 |
 | 文本里还有哪些手写的对象名 | 工作台 `tools/loc_function_scan.py`（规则文本）与 `loc_function_narrative.py`（叙事文字对脚本） |
 

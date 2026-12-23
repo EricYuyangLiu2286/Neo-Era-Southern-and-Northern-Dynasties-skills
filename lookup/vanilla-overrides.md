@@ -178,7 +178,7 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 
 ## on_action：同名副本改为追加（1.15.3，作者 2026-12-19）
 
-原版 `common/on_actions/00_code_on_actions.txt` 不再整份复制（on_actions 文件夹不支持 `INJECT:`/`REPLACE:`，只能追加 `on_actions`、`events`、`random_events`）。NESND 的挂钩和逻辑都在 `ce_code_on_actions.txt` 末尾：
+原版 `common/on_actions/00_code_on_actions.txt` 不再整份复制（规则见 references/script-safety.md §2）。NESND 的挂钩和逻辑都在 `ce_code_on_actions.txt` 末尾：
 - 远南五个挂钩（开局、建成、开始扩建、扩建完成、州易手）同名追加 `on_actions`。
 - 原来插进原版 effect 的四段写成自有 on_action：`nesnd_law_activated_extensions`（禁烟解除、科举投票清除春季革命变量）、`nesnd_usm_revolution_republican_demand`、`nesnd_yn_election_self_government`。
 - 原版每月随机事件和法律检查点仍列着 `native_resettlement.1`、`meiji.4/5/6`；MOD 的 `events/native_resettlement.txt`、`events/meiji_restoration.txt` 是清空原版事件的同名覆盖，末尾补了这四个永不触发的隐藏空壳，免得引用落空。
@@ -214,13 +214,13 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 
 ## 事件：同名副本保留（1.15.3 实测，作者 2026-12-19）
 
-events 不支持关键字。异名文件重定义原版事件 ID 会报 `Duplicated event ID`（原版文件先登记，与文件名先后无关，见 engine-facts「覆盖原版的加载实测」），所以改或删原版事件都用同路径同名副本，副本清单见下文「内容有改动」的 `events` 各行。
+规则见 references/script-safety.md §2。副本清单见下文「内容有改动」的 `events` 各行。
 - 删掉的原版事件仍被原版 on_action 引用的，在副本里留永不触发的隐藏空壳：`events/meiji_restoration.txt` 的 `meiji.4/5/6`、`events/native_resettlement.txt` 的 `native_resettlement.1`。
 - 游戏更新时，事件副本照常与新原版三方合并。
 
 ## 开局历史：只新增的写进自有 global（1.15.3，作者 2026-12-19）
 
-`common/history` 是 effect 块，异名文件各自执行、效果叠加，没有同键替换。原版历史文件只被 MOD 新增语句（没删改原版语句）的，副本已删，新增语句写进 `common/history/global/` 的自有文件：
+规则见 references/script-safety.md §2。原版历史文件只被 MOD 新增语句（没删改原版语句）的，副本已删，新增语句写进 `common/history/global/` 的自有文件：
 - 已有的全局文件（`GLOBAL` 块）：奥地利、克拉科夫、卡洛斯派西班牙的波兰问题标记（`c:XXX ?= { set_variable = … }`）。
 - `nesnd_keju_voting.txt`：荷属东印度公司信仰利益集团的意识形态。
 - 以后同类改动照此写；要删改原版历史语句，才整文件覆盖（见上「开局数据不跟原版」）。

@@ -1,7 +1,7 @@
 # 档位 4 短字段真迹样本：日志、进度条、按钮、提示、修正、事件标题与选项
 
 > 何时读：撰写或审校 UI 短字段（日志名、状态行、进度条名与条面、按钮名、按钮效果与条件提示、修正名、事件标题、事件选项名）时。不必读：只写大段叙事 `.d` / `.f` / `_reason` 时。
-> 来源说明：本页全部条目均自 Victoria 3 原版（`game/localization/simp_chinese/` 与 `english/`）及作者原作（源目录 Git tag `original-20261030`）**逐字原样摘录**，未作任何改写。`original-20261030` 条目成对录出以供参照作者中文短句与起名语感，英文母语语体一律以原版 `game/localization/english/` 条目为准。
+> 来源说明：本页全部条目均自 Victoria 3 原版（`game/localization/simp_chinese/` 与 `english/`）及作者原作（出处见 `nesnd-victoria3` 技能的 `lookup/paths.md`「向谁学」）**逐字原样摘录**，未作任何改写。`original-20261030` 条目成对录出以供参照作者中文短句与起名语感，英文母语语体一律以原版 `game/localization/english/` 条目为准。
 
 ---
 

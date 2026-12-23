@@ -12,7 +12,7 @@
    涉及南北朝制度、称谓、议会权限或改革终局，先读[南北朝制度与叙事主体](north-south-institutions.md)，其中记录作者2026-11-02的明确纠正；旧资料不能覆盖这些纠正。
 2. `worldbook.json` 中匹配关键词、年代与阵营的条目。沿 sources 回读来源段落/幻灯片；条目不是原文替代品。
 3. `character-book.json` 中人物的目标、筹码、限制、关系及生死/身份条件。别名和模板需核查，不靠现实同名人物补齐生平。
-4. **游戏文案首先读作者原有 `localization/simp_chinese/replace/`，按事件正文、引文、选项、标题、日志正文、按钮、进度条、modifier 分别对读。** 用户明确：设定资料多为简化文案。作者原文以 Git tag `original-20261030`（或备份 `WORK/backups/pre-update-20261030T233944Z/mod`）为准；当前文件中的代理新增不能冒充风格依据。
+4. **游戏文案首先读作者原有 `localization/simp_chinese/replace/`，按事件正文、引文、选项、标题、日志正文、按钮、进度条、modifier 分别对读。** 用户明确：设定资料多为简化文案。作者原文的出处见 [paths.md](../paths.md#向谁学)。
 5. 读对应 events/JE/buttons/progress bars，确认触发条件、说话者及有效 scope。写作流程与作者样本见 `nesnd-player-writing` 技能。
 6. 用 [文本呈现层](../journal-ui.md) 决定 UI 字段。任务是人物列传或需要补充场景时再使用 `beiming-biography` 的文体；世界书、人物卡负责事实和立场，不自动规定事件句法。
 
@@ -34,11 +34,11 @@
 
 ## 日本资料专题
 
-研究日本丰臣/德川/天皇、三国、九州或朝鲜时，先读WORK/reports/japan-research-20261102/{native-japan,current-mod-japan,japan-canon}.md。PPT27是1847–1852未来线（三日本政权＋吴直辖），1936/1950地图更晚；最新用户三局面目标不等于唯一正史。当前游戏林汉涵等名优先，异文保留研究说明。原版锁国九州入口、幕府法退出、JAP/DLC硬绑和大名/武士global标记需逐项适配，不能整套移给三个新国家。开发提案在WORK/plans/two-empires/20261102-japan-development-design.md，未实施部分明确分列。
+PPT27是1847–1852未来线（三日本政权＋吴直辖），1936/1950地图更晚；最新用户三局面目标不等于唯一正史。当前游戏林汉涵等名优先，异文保留研究说明。原版锁国九州入口、幕府法退出、JAP/DLC硬绑和大名/武士global标记需逐项适配，不能整套移给三个新国家。
 
-## 日本修订2与印度专题
+## 日本与印度专题
 
-涉及日本林摄政/文化同化/三国产业时，先读最新日本方案第九节和WORK/reports/japan-research-20261102/revision-2：作者已明确天皇政权JIM就是林摄政，旧JAP任命为待改实现，不能再当未决设定。数值和主流修改是否上线以任务19与交付记录为准。
-涉及莫卧儿/明属印度/法国援助/种姓时，读WORK/reports/india-research-20261102的native-india.md、current-mod-india.md、india-canon.md。王朝历史出身、国家主文化、宗教和种姓适用群体分别核实；旧.bak不是活动定义，不同名history不会覆盖原版。海军原稿的人物年代与1836分开。实施方案在WORK/plans/two-empires/20261102-india-development-design.md；具体法援同时读native-treaty-aid.md。
+作者已明确天皇政权JIM就是林摄政，不能再当未决设定。
+王朝历史出身、国家主文化、宗教和种姓适用群体分别核实；旧.bak不是活动定义，不同名history不会覆盖原版。海军原稿的人物年代与1836分开。具体法援同时读native-treaty-aid.md。
 
-日本／印度宗属、土邦起义或法国政体分支实施前，读取WORK/plans/two-empires/20261102-japan-development-design.md第十节、20261102-india-development-design.md第十至十三节及20261102-japan-india-lifecycle.md。修订报告在WORK/reports/japan-india-plan-revision-20261102/。它们是设计与源码证据，尚非新玩法；现行政体、当朝身份、现实宗属与承诺分开，不能按显示国名套关系。
+现行政体、当朝身份、现实宗属与承诺分开，不能按显示国名套关系。

@@ -29,6 +29,4 @@
 | 实例 | 位置 | 看什么 |
 |---|---|---|
 | 任务记录 | 源目录 `.scratch/denglai-route/issues/14-boli-split-delay-alliance.md` | 作者要求、改法、对照表、验证状态与证据路径写在一页 |
-| 逐批检查脚本 | `WORK/reports/denglai-route/batch6/verify.py` | 解析、本地化成对与 BOM、邻居核对 |
-| 内容树报告 | `WORK/reports/2026-11-09-land-review/` | 判定理由、核对清单、按钮核对 |
 | 任务提示词 | 源目录 `docs/agents/prompt-kit.md` §3 | 修复类提示词的复述、提问与成稿 |
