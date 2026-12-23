@@ -5,7 +5,7 @@ description: 维多利亚3游戏版本更新后迁移 NESND（Neo-Era Southern a
 
 # NESND：迁移
 
-**先使用 nesnd-victoria3 技能**：开工前检查、源目录与 MOD 文件夹、硬规则和通用做法都在那里，不读会做错。本技能只补迁移任务专属的部分。所有修改在源目录进行。
+**先使用 nesnd-victoria3 技能**：开工前检查、源目录与 MOD 文件夹、硬规则和通用做法都在那里。
 
 ## 本类任务的硬规则（作者明确要求，不可变通）
 
@@ -26,4 +26,3 @@ description: 维多利亚3游戏版本更新后迁移 NESND（Neo-Era Southern a
 |---|---|
 | 覆盖原版的文件清单 | `lookup/vanilla-overrides.md` |
 | 接口事实（逐条核版本） | `lookup/engine-facts.md`；版本标注的含义见该文件开头 |
-| 地图海域 | `references/map-transport.md` |

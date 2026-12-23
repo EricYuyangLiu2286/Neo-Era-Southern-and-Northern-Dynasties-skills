@@ -24,16 +24,14 @@
 
 ## 1. 原生条件优先与状态节制（2026-11-02）
 
-- 先读作者原始日志/按钮的 trigger，再查当前 GAME 同类条目。能直接呈现的法律、科技、机构、建筑、国库等条件直接写在 possible/complete，独立条件各占原生勾叉。不要把多项真实门槛塞入一个 custom_tooltip；换行不能替代独立真假状态。
-- 全国等级用 country_has_building_type_levels = { target = bt:building_iron_mine value >= 25 }（GAME/common/scripted_buttons/07_japan_buttons.txt）；州分布另用 any_scope_state 的 count 与 state_has_building_type_levels。五州各有五级城镇中心不等于每州须同时达到全国工业总量。
-- custom_tooltip 只用于原生显示无法说明的自定义统计/对象选择，以及未自动呈现的必要效果；写最短的可判断条件。原生 effect 已显示关系变化，就不再加一行相同数字。内部存在性、schema、重复执行保护用 hidden_trigger，但不能隐藏真实玩家资格或费用。GAME/common/scripted_buttons/00_balkan_wars_buttons.txt 有原生隐藏示例。
-- AI 谨慎阈值与玩家资格分别维护。用户指定仅供 AI 的政力、破产、失序限制，放 is_ai 分支/AI选择权重，不能悄悄变成玩家硬门槛。玩家仍须支付实际费用；该规则不自动删除完成条件或进度公式里的同名指标。
-- status_desc 用 first_valid/triggered_desc 呈现当前阶段；没有新增信息时留空。未发生的起义不在开场预告。状态不复述按钮已列的门槛；按钮 desc 不复述原生效果。统计面板只保留读数。
-- 检查同国同时激活的全部 JE 挂载。两个名称不同、调用同一操作的按钮依然可能重复；删除冗余挂载不删除其他日志或 AI 使用的 effect。
+- 能直接呈现的法律、科技、机构、建筑、国库等条件直接写在 possible/complete，独立条件各占原生勾叉。不要把多项真实门槛塞入一个 custom_tooltip。
+- 全国等级用 country_has_building_type_levels = { target = bt:building_iron_mine value >= 25 }（GAME/common/scripted_buttons/07_japan_buttons.txt）；州分布另用 any_scope_state 的 count 与 state_has_building_type_levels。
+- custom_tooltip 只用于原生显示无法说明的自定义统计/对象选择，以及未自动呈现的必要效果。内部存在性、schema、重复执行保护用 hidden_trigger，但不能隐藏真实玩家资格或费用。GAME/common/scripted_buttons/00_balkan_wars_buttons.txt 有原生隐藏示例。
+- AI 谨慎阈值与玩家资格分别维护。用户指定仅供 AI 的政力、破产、失序限制，放 is_ai 分支/AI选择权重，不能悄悄变成玩家硬门槛。玩家仍须支付实际费用。
+- status_desc 用 first_valid/triggered_desc 呈现当前阶段。
 
 ### 公开条件逐层展开
 
-- 从玩家入口`possible/complete/fail`递归展开scripted trigger后审查。身份枚举、初始化和防重复记录用`hidden_trigger`；影响玩家决定的前置、等待、正在进行的选择，各用一句具名条件；法律、建筑、合法性等仍用原生条件。不要把`visible`或状态分支内的变量误计为屏幕上的裸变量。`any_*`中的国家身份比较见下一小节。
 - 效果 `if`/`else_if` 与触发器 `trigger_if` 的 `limit` 只做判断，不显示在界面上：触发器显示的是 `trigger_if` 的主体，效果显示的是成立那一支的效果。limit 里直接写裸条件（`has_variable` 等），不要包具名 `custom_tooltip`；玩家要看的条件写进主体。原版 `common/scripted_buttons/00_scripted_buttons.txt:55–62`：按钮 `possible` 的 `trigger_if` 用裸 `has_variable` 写 limit，只把主体包进具名提示（同样写法 `05_austria_buttons.txt:951–953`）。
 - 例外：limit 虽不显示，引擎仍为它生成说明，`any_*` 内部随遍历对象变化的比较照样刷屏，按下一小节把整个 `any_*` 包进具名 `custom_tooltip`。
 
@@ -55,9 +53,9 @@
 - 不能简单展开，或者展开后超过 10 行的，写 `custom_tooltip`。
 - `hidden_effect` 只放必须靠条件判定、原生显示会误导的部分。变量操作本来就不显示，不必为它们包一层。
 
-按钮可见/可用条件不保证 effect 预览受同样条件约束；执行内的 if 在预览时可能展开内部缺值，或已设置标记使效果消失。不得重复同一收益。验证实际执行 AST 及提示两面。
+按钮可见/可用条件不保证 effect 预览受同样条件约束；执行内的 if 在预览时可能展开内部缺值，或已设置标记使效果消失。
 
-国家变量完成条件没有本地化时，只包装对应单项条件，勿用全局伪造country_var_*翻译或把无关门槛合成一个勾叉。建筑用bt引用时核对实际定义键，别名不保证可作scope：building_textile_mills失败，而building_textile_mill正确。先查同类JE/events/decisions完整链条，再决定用全国累计还是单座建筑；两者不能为显示漂亮而互换。
+国家变量完成条件没有本地化时，只包装对应单项条件，勿用全局伪造country_var_*翻译或把无关门槛合成一个勾叉。建筑用bt引用时核对实际定义键，别名不保证可作scope：building_textile_mills失败，而building_textile_mill正确。
 
 占比条每周重算不是每月固定增量。原生weekly_progress应解释新目标减旧值，并纳入同周期扶持撤销，再由既有单一写入者绝对同步；只读预览不得改变持久变量。依据：原生00_ip4_victoria_progress_bars。
 
@@ -77,7 +75,7 @@
 
 ## 4. 1.15 可见结局与自动激活（2026-11-06）
 
-用户要求独立剧情日志有可见的关闭条件。按当前 `GAME/common/journal_entries/journal_entries.md:135–194`，`outcome` 的 `hidden invalid_outcome` 不显示在结局面板。结构合法不等于玩家能知道如何结束。查每个实际启用的日志：常驻政策可直接显示原有终止条件，不另造满条胜利、奖励或一套存在性分支；真正依附父日志的条目注明父日志，并核实际存续依赖。暂时无目标而允许恢复的隐藏失效，才与长期退出分开。
+用户要求独立剧情日志有可见的关闭条件。按当前 `GAME/common/journal_entries/journal_entries.md:135–194`，`outcome` 的 `hidden invalid_outcome` 不显示在结局面板。常驻政策可直接显示原有终止条件，不另造满条胜利、奖励或一套存在性分支；真正依附父日志的条目注明父日志。
 
 带 `trigger` 的非隐藏结局必须写 `color`，否则加载时报 `JE <键> outcome <序号> has no color`。本项目惯例：完成型（`je_standard_completion_header`）用 `gold_positive`，失败型和“终止条件”（`nesnd_journal_closures_header`）用 `blue_negative`。
 
@@ -92,6 +90,6 @@
 - 日志报 already has 而界面看不到时，到存档的日志记录里查该国实例的 `active=`，不要只看 add 有没有执行。
 - **重复 add 本身可以无视**（作者 2026-11-18）：game.log 的 `already has a journal entry of type <键>` 只要不影响日志正常出现（该国实例 `active=yes`，或日志在应出现时出现），就不算问题，不修，也不为消除这条记录加守卫。例如原版 1836.1.1 第二次调用 `je_tsarpoints_assign_missions`，`je_tp_pool_build_army` 报重复，但日志已在俄国激活。只有实例停在 `active=no`、日志该出现却没出现时才按上面几条处理。
 
-**开启那一刻完成条件已满足的日志，引擎直接删除条目**：不显示、不执行结局的 `effect`、已结束列表里也没有，之后不再自动出现（1.15.1 存档，2026-12-12）。目标是“排名前几”“已有几级”这类开启时可能已达成的状态时，在 `immediate` 里给 `scope:journal_entry` 设一个变量，完成条件的 `custom_tooltip` 里加 `scope:journal_entry ?= { has_variable = … }`，日志便先开启，再正常完成。目标写成“比开启时多 N”、读开启时存的基数的，本身就有这层保护。证据：东洲「东洲水师的使命」「东洲制造」，法国的原版 `je_camera`，条目都消失，没有完成标记和完成记录。已丢条目的存档可用控制台 `add_journal_entry <键>` 补回。
+**开启那一刻完成条件已满足的日志，引擎直接删除条目**：不显示、不执行结局的 `effect`、已结束列表里也没有，之后不再自动出现（1.15.1 存档，2026-12-12）。目标是“排名前几”“已有几级”这类开启时可能已达成的状态时，在 `immediate` 里给 `scope:journal_entry` 设一个变量，完成条件的 `custom_tooltip` 里加 `scope:journal_entry ?= { has_variable = … }`，日志便先开启，再正常完成。目标写成“比开启时多 N”、读开启时存的基数的，本身就有这层保护。已丢条目的存档可用控制台 `add_journal_entry <键>` 补回。
 
-触发器能判真，不代表其原生自动描述有正确数据上下文。`is_on_defending_side` 可执行，但经国家条件展开时原版 `TRIGGER_IS_ON_DEFENDING_SIDE` 读取 `War.GetName` 而没有War上下文。保留原布尔子树，以一句具名custom_tooltip包装这一判定；不改战争创建、阵营或和平规则，也不伪造全局原版翻译。
+触发器能判真，不代表其原生自动描述有正确数据上下文。`is_on_defending_side` 可执行，但经国家条件展开时原版 `TRIGGER_IS_ON_DEFENDING_SIDE` 读取 `War.GetName` 而没有War上下文。保留原布尔子树，以一句具名custom_tooltip包装这一判定。

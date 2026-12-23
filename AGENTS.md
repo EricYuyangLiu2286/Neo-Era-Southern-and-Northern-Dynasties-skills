@@ -1,6 +1,6 @@
 # NESND 技能仓库
 
-这个文件夹是 Neo-Era Southern and Northern Dynasties（NESND，北明世界）维多利亚3 MOD 的全部技能，也是一个独立的 Git 仓库。技能需要的一切（说明、参考、查表、脚本）都在这里，不依赖别处的副本。
+这个文件夹是 Neo-Era Southern and Northern Dynasties（NESND，北明世界）维多利亚3 MOD 的全部技能，也是一个独立的 Git 仓库。
 
 MOD 本身的开发入口不在这里，而在源目录 `D:/Users/Eric Liu/Documents/Paradox Interactive/Victoria 3/nesnd-source/AGENTS.md`（开工前检查、源目录与 MOD 文件夹、任务记录、项目现状）。
 
@@ -34,17 +34,15 @@ nesnd-victoria3/              仓库根目录，同时是共用技能 nesnd-vict
 | 修复 | nesnd-fix | `references/debugging.md` | verification、journal-ui、script-safety、journal-state/display、compatibility、engine-facts、tools |
 | 新内容 | nesnd-new-content | — | content-design、verification、topics 及各主题文件 |
 | 文字 | nesnd-player-writing | voice、fields、no-invention、author-samples、mode-4-ui-short-fields、english-vanilla-benchmarks、dynamic-loc | journal-ui、canon、script-safety |
-| 迁移 | nesnd-migration | `references/game-update.md`、`references/migration.md` | vanilla-overrides、engine-facts、map-transport、verification |
+| 迁移 | nesnd-migration | `references/game-update.md`、`references/migration.md` | vanilla-overrides、engine-facts、verification |
 | 工具 | nesnd-tools | `references/skill-maintenance.md` | tools、verification、paths |
 | 分析 | nesnd-analysis | `references/content-tree.md` | tools、verification、numeric-scale-contract |
 
-- 五个任务技能开头都写“先使用 nesnd-victoria3 技能”：开工前检查和硬规则在那里，缺了会做错。
+- 五个任务技能开头都写“先使用 nesnd-victoria3 技能”。
 - nesnd-player-writing 与 beiming-biography 不依赖共用技能也能工作，所以没有这条指向。
-- nesnd-game-concepts 不是任务类型，是各任务都会用到的概念查错：脚本或文字要指称人口、利益集团、文化、宗教、国家、法律等游戏对象时使用。它只记踩过的坑，查不到的要去游戏文件里核对。
+- nesnd-game-concepts 不是任务类型，是各任务都会用到的概念查错：脚本或文字要指称人口、利益集团、文化、宗教、国家、法律等游戏对象时使用。
 
 ## 改技能时的规则
-
-做法参照 mattpocock/skills（`.agents/invocation.md`、`.agents/adr/0001`）：
 
 1. **不写跨文件夹链接。** 不写 `../别的技能/文件.md`。要用另一个技能，就写“使用某某技能”，需要时用普通文字点名其中的文件路径，例如“nesnd-victoria3 技能的 `lookup/journal-ui.md`”。
 2. **只给硬依赖写指向。** 只有缺了就会做错的依赖，才写明确的“先使用某某技能”；可有可无的不写。

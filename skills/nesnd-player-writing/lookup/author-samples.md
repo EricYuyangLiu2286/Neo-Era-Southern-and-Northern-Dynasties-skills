@@ -2,7 +2,7 @@
 
 > 何时读：受命撰写或清洗中文叙事、引语、选项时，按本批指定档位单读对应章节。不必读：只写代码填短字段或只译英文（英文唯一标杆见 `lookup/english-vanilla-benchmarks.md`，本页不含任何旧 MOD 的 AI 英文译文）。
 
-作者原稿的出处见 `nesnd-victoria3` 技能的 `lookup/paths.md`「向谁学」。**例外说明**：`1B`、`3F`、`3G` 条目原样摘自 Victoria 3 原版中文（`game/localization/simp_chinese/`）——其中 `3G` 只学具体物件与动作锚点，`1B` 学短促信息密度，落笔一律用自然现代书面汉语，不模仿生硬英译汉词序。读作者原作全文：`git show original-20261030:localization/simp_chinese/replace/<文件>`（主要文件：`ce_french_empire_journals_l_simp_chinese.yml`、`ce_cne_events_l_simp_chinese.yml`、`ce_usm_events_l_simp_chinese.yml`）。
+作者原稿的出处见 `nesnd-victoria3` 技能的 `lookup/paths.md`「向谁学」。读作者原作全文：`git show original-20261030:localization/simp_chinese/replace/<文件>`（主要文件：`ce_french_empire_journals_l_simp_chinese.yml`、`ce_cne_events_l_simp_chinese.yml`、`ce_usm_events_l_simp_chinese.yml`）。
 
 ---
 
@@ -11,15 +11,15 @@
 ### `1A` · 现代社科史学、日志来路、第三地区殖民志、名著百科与外交综述
 
 ```yaml
- # [日志正文：历史来路、叙述者判断与真实反问]（作者原稿 je_ce_unstable_imperium_reason & ce_cne_land_draft_failing_reason）
+ # [日志正文]（作者原稿 je_ce_unstable_imperium_reason & ce_cne_land_draft_failing_reason）
  je_ce_unstable_imperium_reason: "自1832年拿破仑三世登基以来，好大喜功又思想活跃的第三代波拿巴皇帝在法国内部同时推动多项改革，并在这个过程中激进地对各类“重大工业部门”挥洒税款。似乎只要向工业经济注入足够多的资源，就能让整个法国乃至欧洲自动变成他承诺的“和平且伟大之地”。事实真能如此吗？就算法国真的那么伟大，这个法国中又有没有拿破仑们的位置呢？"
  ce_cne_land_draft_failing_reason: "掌握权力的中华帝国统治集团是以牧氏家族为核心的武勋贵族集团，以及围绕着他们成长起来的一批新派士绅。他们对摧毁了华北秦燕帝国的西秦大革命记忆犹新，因此在一定程度上愿意对社会下层让利以自保。然而，随着时间的推移与势力内部的斗争，理智和恐惧会同时衰退。"
 
- # [经济结构冲击 → 乡村情绪 → 政治妥协 → 街头纪实现场]（作者原稿 fra_unrest.20.d）
+ # （作者原稿 fra_unrest.20.d）
  fra_unrest.20.t: "波旁王室归国"
  fra_unrest.20.d: "自称“拿破仑三世”的路易·波拿巴醉心于他的“工业化”大计。在他浪迹于巴黎上流社会的资本圈子里时，法兰西的农村正在死亡。积功购买田产和农庄的军人因为工业品的冲击而连年亏损，几近破产。\n\n正因如此，乡村中有一种情绪在蔓延，那是一种感到被背叛的情绪。这种情绪在查理十世去世时被有心人利用而达到了一个节点。最终，借查理十世棺椁归葬的契机和保守派、农民抗议的压力，波旁王室的新一代领袖、圣路易的继承者[SCOPE.sCharacter('FRA_ce_bor_leader_scope').GetFullNameNoFormatting]宣布和波拿巴们达成了协定，以放弃“流亡法国王位”为条件回归祖国。\n\n进行了一段时间的准备后，[SCOPE.sCharacter('FRA_ce_bor_leader_scope').GetFullNameNoFormatting]在上星期六抵达巴黎，次日现身圣母院的例行弥撒。尽管提前派驻军警监视和控制，但现场还是引发大批市民围观..."
 
- # [由日志要求的建设反推国家级来历：外部压力 → 历届政府的对策 → 一个人提出有名字的计划]（作者 2026-12-17 原稿 nesnd_yn_food_works_reason，取自源目录现文，不在 tag 里）
+ # （作者 2026-12-17 原稿 nesnd_yn_food_works_reason，取自源目录现文，不在 tag 里）
  nesnd_yn_food_works: "规模化屯垦地工坊"
  nesnd_yn_food_works_reason: "自西历1817年，远南屯垦地借革命混乱，成功争取自治权以来，中央政府就不断压缩对我们的工业品配给，限制我们和商团的大宗交易。这一方面是为了钳制远南人的经济，防止共和思潮进一步扩散，也是因为战争。\n\n无论如何，这种压力驱使历届远南政府追求工业自给。主要方式就是人为地把松散的殖民地手工业商会、行会用国家资助和组织的方式集中起来。以国家牵头提供土地、商人提供资本购置机器并运营、销售的方式快速催化新型集体工厂。第四代领导人，来自一个商人家庭的民选都督使雷衡有因此制定了名为“大挺进路线”的发展计划。希望能够开启行都司经济的新纪元。"
 
@@ -38,20 +38,20 @@
  je_tsarpoints_button_9_desc: "[ROOT.GetCountry.GetRuler.GetPrimaryRoleTitle][ROOT.GetCountry.GetRuler.GetFirstName]的反动观点，为[ROOT.GetCountry.GetName]赢得了西方报刊眼中“欧洲宪兵”的称号。在[glossary_revolutions_of_1830]期间，[ROOT.GetCountry.GetRuler.GetSheHe]曾向维也纳申请动用俄国军队镇压#b 比利时#!和法国#b 七月王朝#!，却被弗里德里希·威廉国王与梅特涅首相拒绝。[ROOT.GetCountry.GetRuler.GetHerHis|U]的扼制换来的却是波兰血腥的十一月起义，其革命浪潮远及#b 明斯克#!与#b 波多利亚#!。\n\n如今，叛乱与无序在[GetGeographicRegion('geographic_region_europe').GetName]蔓延，[ROOT.GetCountry.GetRuler.GetSheHe]可动用[ROOT.GetCountry.GetRuler.GetHerHis]的[concept_tsarpoints]，再次向那些受困于强加的宪法的正统君主提供武力支持。"
 ```
 
-### `1B` · 基层经济、产业技术与海事事故短通报（两三句直陈事实与利害）
+### `1B` · 基层经济、产业技术与海事事故短通报
 
 ```yaml
- # [生计压力 → 冒险作业 → 事故通报]（原版结构参考 japan_events.34.d）
+ # （原版结构参考 japan_events.34.d）
  japan_events.34.d: "一艘在[SCOPE.sState('whaling_state').GetName]外海航行的船只发现了两头露脊鲸——一头母鲸和一头幼鲸。由于捕鲸季收获惨淡，一支捕鲸队在恶劣天气下冒险出海。据报道，目前已有超过100人失踪。"
 
- # [技术突破 → 供需激增 → 部门竞价冲突]（原版结构参考 production_tech_events.102.d）
+ # （原版结构参考 production_tech_events.102.d）
  production_tech_events.102.d: "更稳定的[SCOPE.sGoods('explosives_goods').GetName]研发成功，导致爆炸物材料需求激增。军方和工业部门为争夺生产份额已陷入竞价战。"
 ```
 
 ### `1C` · 汉字文化圈重大朝代更迭 / 宫变史传编年（仅在重大易代节点点名使用）
 
 ```yaml
- # [四言急促排开天下大势 → 史学冷评 → 朝贺/禅让/废黜编年纪事]（作者原稿 usm_civilwar.1.d）
+ # （作者原稿 usm_civilwar.1.d）
  usm_civilwar.1.d: "朱班博战死，陈东阳遇刺，邓明舆投效，郑雕锦西奔。就连气吞万里的牧仲棠，也受限于北朝内忿，无暇南顾。金陵大殿上已无人能与郑吴至尊正面交锋。按照中国数千年以来的历史，易姓革命只是早晚的事。但那些或是守旧或是革新的人们却总以为我们这个时代是超越了历史的。但梦想毕竟难以照进现实。\n\n当是时，恰逢吴主诞辰，南京百官不论出身，俱来杭州朝贺。以至于宁王系的明恭宗朝会上唯有故帅朱班博之子，兵部侍郎朱绛臣仍在。如此三日后，吴国辅郝廷疆与吴臣十人入金陵宫城。次日，明恭宗行效尧舜，禅让于吴。郑莒登基称帝，建号大吴。大赦，改元天演，史称天演帝、吴太宗。明恭宗朱阔彬降为明藩王，迁居福建崇明岛。旬月后，阔彬因会饮无度获罪。阔彬大惧，雇民船逃亡东洲。"
 ```
 
@@ -59,12 +59,10 @@
 
 ## 档位 `2` · 党派檄文、革命动员与国策演说（`2A` / `2B`）
 
-> **边界说明**：见 `SKILL.md` §3。
-
 ### `2A` · 意识形态声讨、阵营路线檄文与地缘强权声明
 
 ```yaml
- # [反革命神权秩序痛斥民权呓语，非对称“使……”四重递进排比]（作者原稿 je_ce_bourbon_dynasty_support_reason）
+ # [反革命神权秩序痛斥民权呓语]（作者原稿 je_ce_bourbon_dynasty_support_reason）
  je_ce_bourbon_dynasty_support_reason: "波拿巴和共和派一样痴迷于“革命”和“民权”的呓语。而这种呓语自诞生之日起带给人类的就只有杀戮、践踏和毁灭。他使君臣反目，使父子相残，使农民和士兵杀害他们的长官，使一国之经济因为罢工和街垒而衰退。基督教文明正在与东方的无神论者进行一场生死竞赛，我们不允许这样的思想继续肆虐。而应该迎接受神圣秩序所命的真王归来！"
 
  # [激进共和决绝动员]（作者原稿 ce_french_against_dynasty_button_desc）
@@ -174,7 +172,7 @@
 
 ### `3G` · 原版式现场侧写与机锋对白
 
-> 原样摘自 Victoria 3 原版中文（`game/localization/simp_chinese/`），**只学原版的具体动作与物件锚点**（印童话的胶版、当众磨恰希克刀、冷壁炉、窗外军靴声）；落笔写中文时一律用自然流畅的现代书面汉语，不模仿生硬英译汉词序。
+> 原样摘自 Victoria 3 原版中文（`game/localization/simp_chinese/`）。
 
 ```yaml
  # [面对警察盘问的冷幽默地下革命者]（原版 cultural_renaissances_events.10.f）

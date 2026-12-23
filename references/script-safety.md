@@ -11,8 +11,8 @@
 3. **预览与执行分开。** `visible`/`possible`/选项 `trigger` 不保护 effect 的预览；`hidden_effect` 也不建立安全边界。effect 内重新检查实际前置条件。预览不能假定前面的 `set_variable` 或 `save_scope_as` 已执行：进度条读取临时 scope 前加存在性分支；读取数值再核变量。缺值无明确默认语义时跳过刷新，不能给对象塞零。只有“未累计周数=0”等有定义的数值才用安全 script_value。
 进度条的数值函数也须独立处理未初始化上下文，不能把JE的possible、is_shown_when_inactive或immediate当作读取保护。其他国家持有未激活JE，数值函数仍触发缺变量报错。用script_value的has_variable分支返回无变化值；状态文字和完成条件按第 2 条处理缺值。不要为消除错误向所有国家写入西秦变量，也不要重置已有进度。
 
-4. **延迟回复核整个生命周期。** 沿按钮→请求标记/对象→延迟事件→选项/AI权重→取消/过期清理检查。接收国、发起国、pending、target、双方 sponsor 均可能失效。过期事件用安全的 cancellation_trigger 收尾；接受执行重新检查资格，拒绝清理只操作仍指向本事件接收国的请求。保留冷却与窗口设计，不能未经可达性核对就断言旧事件会覆盖新请求。
-5. **可用条件和实际选择同一集合。** `any_*` 的候选条件应与 `random_*`/`ordered_*` 的 limit 一致，特别是 alive、owner、已有 modifier 等排除项。检查实际执行对象，不以按钮亮起替代结果验证。
+4. **延迟回复核整个生命周期。** 沿按钮→请求标记/对象→延迟事件→选项/AI权重→取消/过期清理检查。接收国、发起国、pending、target、双方 sponsor 均可能失效。过期事件用安全的 cancellation_trigger 收尾；接受执行重新检查资格，拒绝清理只操作仍指向本事件接收国的请求。
+5. **可用条件和实际选择同一集合。** `any_*` 的候选条件应与 `random_*`/`ordered_*` 的 limit 一致，特别是 alive、owner、已有 modifier 等排除项。
 
 对象变量中的人物须存活时，可以直接检查该人物。原版见 GAME `common/journal_entries/08_bolsheviks.txt:147`。
 
@@ -20,11 +20,11 @@
 var:bolshevik_leader ?= { is_character_alive = yes }
 ```
 
-查原版链条时可定位 GAME `events/commander_events.txt` 的 saved scope、cancellation_trigger 与 option；`common/scripted_triggers/00_scripted_triggers.txt` 的 trigger_if。原版也存在并列 exists 写法，不能据此覆盖本项目已有的真实失败证据。以修复后的外部援助条件和供给 display 为项目安全实例。
+查原版链条时可定位 GAME `events/commander_events.txt` 的 saved scope、cancellation_trigger 与 option；`common/scripted_triggers/00_scripted_triggers.txt` 的 trigger_if。原版也存在并列 exists 写法，不能据此覆盖本项目已有的真实失败证据。
 
 接口字段按各自文档核对，不能凭相似名字统一（例：条约预检用 `good`、创建用 `goods`，见[原生条约、供给和援助](../lookup/native-treaty-aid.md)）。
 
-修改闭包后检查引用缺失、取消/过期、对象转属与预览四类边界；外部检查须绑定文件 SHA。读取 MCP 嵌套结构用精确 key_path（例如 `cancellation_trigger.NOT`），`[block]` 只表示未展开。
+读取 MCP 嵌套结构用精确 key_path（例如 `cancellation_trigger.NOT`），`[block]` 只表示未展开。
 
 局部重写保留原 token 的引号、重复键和注释；尤其 `"relations(scope:...)"` 不能由宽松 parser 的 emitter 丢掉引号。格式化只限受改定义，以保序 AST 等价及独立 Tiger 复核。新脚本采用 UTF-8 BOM；原文件保留编码/换行。
 
@@ -37,7 +37,6 @@ var:bolshevik_leader ?= { is_character_alive = yes }
 - 只服务一个或几个国家的月度逻辑写在生命周期相符的国家日志月脉冲，或放在有 `trigger` 的国家月脉冲子 on_action。
 - 已知相关国家或地区时，从该国、州地区的实际持有者、关系或日志参与名单取对象；需要发现新成员时，从项目的地域和资格反推候选，同一对象只入名单一次。
 - 每月重算的缓存计数直接赋值（作者 2026-11-29：「不用清零，每个月赋值」）：先现数，再 `set_variable` 写入新数，失去对象时赋 0 或去掉。不要写「月初按名单清零、首见赋 0、再逐项累加」：国家有变量却不在名单里时（如国家对象被替换、变量被继承），计数会逐月叠加。实例：印度次大陆地区数曾累加到 352（实际 17），见源提交 cf31799。
-- 写循环或算式前先明确要检验的是阶层、全国均值、精确总量还是存在性，核对原版和引擎已有接口的作用域与数值口径；可直接取值或用等价判定时直接使用，两者都不能满足时才自行计算。
 
 范围与指标实例：GAME `common/journal_entries/07_korea_colonization.txt:40`、`common/journal_entries/00_peoples_springtime_je.txt:443`、`common/script_values/ip5_je_values.txt:529–533`；`event_targets.log:1689–1692`（国家或州的 average_sol）。
 
@@ -70,9 +69,9 @@ var:bolshevik_leader ?= { is_character_alive = yes }
   - gui：type/template 先加载的生效，不能只改其中一块。
   - on_actions：只能追加 `on_actions`、`events`、`random_events`，改它的 trigger/effect 只能整文件覆盖，所以新逻辑写成自有 on_action 挂进去。
   - 本地化的位置见根目录 `SKILL.md` 第 2 节；defines 可只写单个键。
-按目录分别验证同键条目的替换与追加。现代 `REPLACE:key` 可见于本 MOD 的文化和定义，但不能据此假设 history 文件有同等语义。重复国家/地区定义必须审查有效加载结果。不要用 `.bak` 作活动文件；备份在 WORK/backups 的独立目录。
+不要用 `.bak` 作活动文件；备份在 WORK/backups 的独立目录。
 
-文本保持原换行/BOM风格，局部修改保留注释；本地化键 ` key:0 "文本"` 不能把双引号/反斜杠错误转义。绝不全局格式化或以字典去重引擎脚本。
+文本保持原换行/BOM风格，局部修改保留注释；本地化键 ` key:0 "文本"` 不能把双引号/反斜杠错误转义。不全局格式化或以字典去重引擎脚本。
 
 **用脚本按行号批量改文件时，一律按 `\n` 切行（作者 2026-12-10：「你每次都会犯这个错误」）。** 源目录有不少文件 CRLF 与 LF 混用。按“文件里有 `\r\n` 就用 `\r\n` 切”去切，混用的文件行数变少、行号整体错位，改到别的行上，或像 2026-12-10 批量加 `is_decaying` 那次中途越界报错、已写出半批文件。做法：
 - 读成字符串后 `split('\n')`，行尾的 `\r` 留在行里；行首偏移按 `len(行) + 1` 累加。
@@ -84,7 +83,7 @@ var:bolshevik_leader ?= { is_character_alive = yes }
 
 用户允许从本MOD侧停用已定位的原版故障内容，其他作者MOD只读。先从error.log定位ID和完整入口链，按数据库支持选择覆盖：本项目已证JE和scripted_button可用`REPLACE:ID`，关闭visible/possible等对应trigger；事件用原版事件文件的同名副本，把目标事件改成 hidden 惰性壳（trigger always=no、cancellation_trigger always=yes、空immediate），其余定义和 namespace 保序保留。只关闭UI入口不能替代清除旧队列和effect中的坏引用。
 
-同名副本须记录当前GAME版本/源SHA，并用保序AST比较所有非目标对象；升级时重新对照，避免冻结整文件后漏掉更新。局部坏权重只停该limit，勿关闭仍被本MOD引用的整个意识形态。
+同名副本须记录当前GAME版本/源SHA，并用保序AST比较所有非目标对象；升级时重新对照。局部坏权重只停该limit，勿关闭仍被本MOD引用的整个意识形态。
 
 ## 3. 事件、回调与时序
 
@@ -94,11 +93,11 @@ var:bolshevik_leader ?= { is_character_alive = yes }
 
 ### 外交博弈与延迟答复的求值
 
-外交博弈 `possible` 和延迟事件答复均可能在常规发起者以外求值。对手、申请对象等可空变量须在同一个 `trigger_if.limit` 里先检查存在，主体内才比较；不能依赖并列的另一条 trigger 返回 false 来保护随后读取。按钮预览与事件选项都需分开审：用原生说明显示修正、关系，内部请求编号和收据不应展开。
+外交博弈 `possible` 和延迟事件答复均可能在常规发起者以外求值。对手、申请对象等可空变量须在同一个 `trigger_if.limit` 里先检查存在，主体内才比较；不能依赖并列的另一条 trigger 返回 false 来保护随后读取。
 
 ### 战后结算与寄居人物（2026-11-04）
 
-一轮war结束不等于整个剧情争端结束。改停战/战败链时搜索所有settled写入者，包括旧JE complete、延迟事件immediate、僵局按钮；不能让新周度队列与旧终局互相改写。按实际参战轮次登记一次答复，延迟外国回复重验对象、轮次、期限和当前关系，实际建立附属关系后才提交结果。
+改停战/战败链时搜索所有settled写入者，包括旧JE complete、延迟事件immediate、僵局按钮；不能让新周度队列与旧终局互相改写。按实际参战轮次登记一次答复，延迟外国回复重验对象、轮次、期限和当前关系，实际建立附属关系后才提交结果。
 
 先保存皇帝与原继承者，再转移皇帝；移动君主可能立刻触发继承。实际owner确认失败时阻止吞并且保留重试，不能先记录已答复把国家锁死。寄居别国的受保护人物也要避开旧随机处置链，不仅检查“行在”国名标记。不得据此自动改接收国君主、政体或玩家tag。
 
@@ -111,6 +110,6 @@ var:bolshevik_leader ?= { is_character_alive = yes }
 
 ### 文化键与数量（2026-11-05）
 
-人口转文化先由游戏中显示的名称反查当前有效本地化，再查文化数据库和 MOD 覆盖。这里“江南”是 `ce_wuu`；`ce_zhonghua` 是“华夏”。以 Pop、全州或全国为分母是三种不同的效果。指定“随机一州的一群人”时要分别抽州、抽 Pop，在 Pop 作用域使用 `change_pop_culture`，不迁移、不删除人口。测试还要覆盖选无合格人群及恰好等于门槛的月份。
+人口转文化先由游戏中显示的名称反查当前有效本地化，再查文化数据库和 MOD 覆盖。这里“江南”是 `ce_wuu`；`ce_zhonghua` 是“华夏”。以 Pop、全州或全国为分母是三种不同的效果。指定“随机一州的一群人”时要分别抽州、抽 Pop，在 Pop 作用域使用 `change_pop_culture`，不迁移、不删除人口。
 
-日本逐 Pop 过滤时比较暂存的目标文化反复产生 `Invalid right side during comparison 'scope'`。已知有限的目标文化可在调用处传入实际 `cu:` 文化键，再在同一参数化 effect 中用于候选过滤与转换。离线模型中能比较对象，只能证明抽样意图，不能为引擎的文化类型接口背书。收到长局日志时一并读取保留下来的轮替文件，按时间戳分隔的整条调用栈计数，再与实际加载的源码版本比对。
+日本逐 Pop 过滤时比较暂存的目标文化反复产生 `Invalid right side during comparison 'scope'`。已知有限的目标文化可在调用处传入实际 `cu:` 文化键，再在同一参数化 effect 中用于候选过滤与转换。

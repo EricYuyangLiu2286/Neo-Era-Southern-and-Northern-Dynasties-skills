@@ -9,7 +9,7 @@
    - Paradox Modding Toolkit（VS Code 扩展 `JDeffner.px-toolkit`，或命令行 `px-lsp`）：解析、作用域补全、括号/BOM/本地化头/缺失事件诊断，集成 vic3-tiger，有按触发顺序排列的事件图和本地化覆盖视图。它的规则可能落后于最新游戏版本，报错先对照 GAME 再判断。
    - 本技能 `tools/lib/pdx.py`（保序解析，保留重复键）、`tools/lookup/audit.py`（GAME+MOD 数据图）、`tools/lib/catalog.py find <名称>`（定位符号的真实路径与行号）。
    - 交付前跑 `tools/check/static_lints.py`，扫三类 Toolkit 查不出、只在加载或显示时报错的问题：缺 UTF-8 BOM、可见结局缺 `color`、会生成说明的条件里有随遍历对象变化的 `any_*` 比较（规则见 [journal-display.md](journal-display.md)）。它还查本地化位置，规则见根目录 `SKILL.md` 第 2 节。
-   - 查一个具体问题就写一个小检查，不建通用模拟器；检查条数不代表质量。为一个内容估算概率和数值时，按 [tools/simulate](../tools/simulate/README.md) 为它单写一个模拟，放在该任务的报告目录。
+   - 查一个具体问题就写一个小检查，不建通用模拟器。为一个内容估算概率和数值时，按 [tools/simulate](../tools/simulate/README.md) 为它单写一个模拟，放在该任务的报告目录。
    - 声称某些对象相互连接时（结构梳理、调用链），做两项防幻觉检查：随机抽若干条边回原文件逐行核对；反向检查——每个对象的 id 在原文中的每处出现，都能由一条边或定义解释。内容树报告自带这两项，见 nesnd-analysis 技能的 `references/content-tree.md`。
 3. **游戏内**：只在用户当次明确要求时启动（见 SKILL.md）。通常由作者自己测试，代理读作者留下的日志。
 
@@ -23,15 +23,12 @@
 - 实际时间换算游戏日期：`dedicated_server.log` 的 `[时:分:秒] … Processing Tick: 年.月.日` 行，暂停与恢复也有记录。用它判断报错发生在哪个游戏日期，和某个事件的先后关系。
 - 打开存档或读档界面时，游戏会读存档文件夹里其他 MOD 和旧版本的存档，产生 `Failed to read key reference`、`Failed to find type '1' in '1.13'`、`MISSING_DLC_ENTRY`、旧国旗纹章等报错，与本 MOD 无关。
 - game.log 的 `<国名> already has a journal entry of type <键>`：见 [journal-display.md](journal-display.md) §4。
-- 刷屏条数可用来反推来源。例如每秒一批、每批条数等于“国家数 × 某条件里的比较处数”，说明是界面在为一个 `any_country` 生成说明。
 - 问“某件事发生过没有”时，存档比日志可靠。明文存档（或 Rakaly 解码）里各国已结束日志的记录有类型、日期和结局说明键。存档不保留已灭亡国家，结束的战争记录里也没有交战方。
 - 先修本 MOD 脚本引起的错误和每帧刷屏的根因。总错误数包含原版和其他 MOD 的错误，不等于本 MOD 的错误数。
-- 同一行为已经在游戏中验证过（例如进港、死亡、分裂），除非相关代码或存档格式变了，不重复验证。
 
 ## 3. 交付时怎么写
 
 - `STATIC_PASS`：只有游戏外检查。`ENGINE_VERIFIED`：在指定版本的游戏中看到了该行为，写明场景。
-- 写清楚：改了哪些文件；跑了哪些检查；哪些行为未经实机验证；遗留问题。
 - 正式包只含玩法与必要资源。QA 浮层、测试事件、测试存档和验证脚本留在工作台。发布即从启动器上传 MOD 文件夹；上传前先部署，部署白名单保证 MOD 文件夹里只有运行文件。
 
 ## 4. 备份与版本

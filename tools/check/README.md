@@ -20,4 +20,3 @@
 
 坑：
 - `script_xcheck.py` 对 `ai_chance` 里的 `base`、`trigger` 报“未知键”，是工具的已知误报。
-- 交付写法见 [verification.md](../../references/verification.md) §3。

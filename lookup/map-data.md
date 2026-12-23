@@ -1,6 +1,6 @@
 # 地图数据、编码与编辑器操作
 
-> 何时读：动地图前查文件入口、hub/locator/harbor 的编号规则、历史归属块的形状。不必读：拆州与经济的判断方法（读 references/map-economy-design.md）。
+> 何时读：动地图前查文件入口、hub/locator/harbor 的编号规则、历史归属块的形状。
 
 ## 图像与数据入口
 

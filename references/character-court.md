@@ -4,8 +4,6 @@
 
 ## 一、王朝继承和外交关系
 
-**用于** 继位会改变另一国家的条约、王朝或继承资格。维多利亚是共主邦联分裂的入口，明治另显示有名天皇与实际统治者可以并存。
-
 ```text
 开局创建前君与继承人 → 双方国家日志 → 前君离位
     → 新君作用域 → 修改双方条约 → 次国确认
@@ -35,11 +33,11 @@ option = {
 after = { revoke_temporary_event_immortality = { CHARACTER = scope:successor } }
 ```
 
-在 JE 的 hidden invalid_outcome 中检查次国消失、条约已解除，或继承人已死且设计不接受替代者。若按职位承接，直接取新 ruler，并让本地化跟着他。把君主更换和常设制度分开，后继者可以继续国家改革。
+在 JE 的 hidden invalid_outcome 中检查次国消失、条约已解除，或继承人已死且设计不接受替代者。若按职位承接，直接取新 ruler，并让本地化跟着他。
 
 ## 七、君主身边的宠臣或近臣
 
-**用于** 此人的权力来自某位君主的宠信，不是常设官职；换君、改政体或撤换都让他失势。原版有专门的宠臣角色 `character_role_favorite`（显赫度、忠诚各 +25），只在专制、寡头、地主投票或技术官僚法下、且不是共主邦联附庸的国家可设（`can_have_favorites`）。玩家用人物互动任免：任命冷却 180 天，立场相左的在朝集团反弹；撤换要求任满 12 个月。新君即位或法律改到不能设宠臣时，on_action 自动解职所有宠臣。见 `common/character_roles/00_auto_assigned_roles.txt:307`、`common/scripted_triggers/00_scripted_triggers.txt:16`、`common/character_interactions/02_favorite_interactions.txt:1`、:279、`common/on_actions/00_code_on_actions.txt:1584`、:3183。
+原版有专门的宠臣角色 `character_role_favorite`（显赫度、忠诚各 +25），只在专制、寡头、地主投票或技术官僚法下、且不是共主邦联附庸的国家可设（`can_have_favorites`）。玩家用人物互动任免：任命冷却 180 天，立场相左的在朝集团反弹；撤换要求任满 12 个月。新君即位或法律改到不能设宠臣时，on_action 自动解职所有宠臣。见 `common/character_roles/00_auto_assigned_roles.txt:307`、`common/scripted_triggers/00_scripted_triggers.txt:16`、`common/character_interactions/02_favorite_interactions.txt:1`、:279、`common/on_actions/00_code_on_actions.txt:1584`、:3183。
 
 ```text
 政体允许 → 事件引荐或玩家任命 → 在朝集团反弹
@@ -89,7 +87,7 @@ trigger = {
 
 ## 八、流亡觊觎者、复国与起义建国
 
-**用于** 复辟、复国或起义建国时由一个具名人物登位。原版法国三派觊觎者由国家日志积累复辟进度，政变事件里召回本人立为君主、流放旧君，再开“巩固王朝”日志；太平天国在起义建国时为新国家立洪秀全为天王。见 `common/journal_entries/01_french_monarchism.txt:1`、`events/french_pretenders.txt:4`、`events/heavenly_kingdom_events.txt:300`。
+原版法国三派觊觎者由国家日志积累复辟进度，政变事件里召回本人立为君主、流放旧君，再开“巩固王朝”日志；太平天国在起义建国时为新国家立洪秀全为天王。见 `common/journal_entries/01_french_monarchism.txt:1`、`events/french_pretenders.txt:4`、`events/heavenly_kingdom_events.txt:300`。
 
 ```text
 国家日志积累复辟／起义进度 → 换君或建国事件
@@ -127,7 +125,7 @@ trigger = {
 }
 ```
 
-`country_summon_character_effect` 处理本人的各种处境：在虚空中先放出，在流亡池就转籍并延长任期，在别国任职就转籍登位；如果他正是另一个君主国的现任君主，原版不转籍，而是让两国结成共主邦联（威望高者为宗主）。设计东燕复国这类内容时先决定这一情形能否接受。见 `common/scripted_effects/00_victoria_ip4_scripted_effects.txt:2014`、:2119、:2130、:2166、:2210。巩固日志按 `dynasty_var` 判断，同一王朝内换人不算失败。见 `01_french_monarchism.txt:268`、:299、:418。
+`country_summon_character_effect` 处理本人的各种处境：在虚空中先放出，在流亡池就转籍并延长任期，在别国任职就转籍登位；如果他正是另一个君主国的现任君主，原版不转籍，而是让两国结成共主邦联（威望高者为宗主）。见 `common/scripted_effects/00_victoria_ip4_scripted_effects.txt:2014`、:2119、:2130、:2166、:2210。巩固日志按 `dynasty_var` 判断，同一王朝内换人不算失败。见 `01_french_monarchism.txt:268`、:299、:418。
 
 **同一人从煽动者变成新国家君主。** 原版太平天国在起义时处死作为煽动者的洪秀全，再按同一模板为新国家另建一个天王，人物前一阶段的修正、变量和人气都不带过去；若他此前被流放并为别国所用，新国家改用无名替身。见 `events/heavenly_kingdom_events.txt:325`、:333、:519；`common/scripted_effects/00_victoria_scripted_effects.txt:151`、:162、:182。要保留同一人时，建国后在原引用上转籍并立君：
 

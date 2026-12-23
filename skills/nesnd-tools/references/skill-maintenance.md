@@ -4,18 +4,19 @@
 
 ## 什么可以写进技能
 
-- 作者明确提出的长期要求。
-- 同一种错误出现两次以上、且有共同原因时，总结成一条规则，附一个正例和一个反例。
-- 已在 GAME 源码或游戏中证实的接口事实，注明游戏版本。
+作者 2026-12-23：「现在AI读skill并没有帮助，反而被skill里面早期累积下来的AI八股文风所带偏。所以要大批量删减和精简skill。」技能里只写下面六类内容：
 
-单次事故、任务进度、运行编号、测试数量写进源目录 `.scratch/debug-release/issues/` 或 `docs/agents/STATUS.md`，不写进技能。
+- 作者明确提出的长期要求，写明「作者 年-月-日」。
+- 已经在游戏文件或游戏中证实的接口事实和设定事实，注明游戏版本或出处。
+- 脚本规则：哪种写法会报错、不生效或产生错误结果，以及正确的写法。
+- 样本：作者原稿和游戏原版文字，原样收录。
+- 有具体命令、具体文件的步骤。
+- 导航：什么任务读什么文件。
+
+不写进技能的内容：代理对文字应当怎样写的看法、步骤公式和要素清单；设计议论；规则的理由和出事的经过；口号和强调语；重复别处的规则；还没有结论的问题。
 
 ## 结构
 
-- `nesnd-victoria3` 是共用底座：`SKILL.md` 只做入口（开工前检查、所有任务共用的硬规则、通用做法、“任务 → 技能”表）；`references/` 放共用的做法，`lookup/` 放查表（接口事实、数值量级、设定、清单），`tools/<组>/` 放共用脚本和该组的细则（`references/tools.md` 是总目录，每组一行；共用模块在 `tools/lib/`）。按主题找文件的表在 `lookup/topics.md`。
-- 每类任务一个独立技能，放在仓库 `skills/` 下（`nesnd-fix`、`nesnd-new-content`、`nesnd-migration`、`nesnd-tools`、`nesnd-analysis`；文字是 `nesnd-player-writing`），由 `description` 触发。只给这一类任务用的参考文件放在该技能自己的 `references/`。
-- 技能之间的指向、文件归属和新增任务类型，见仓库根目录 `AGENTS.md`「改技能时的规则」。
-- 新增、改名或删除任何技能后，重建 Claude 联接（见“Claude Code 入口”）。任务类型与源目录 `docs/agents/prompt-kit.md` 一致（修复 / 新内容 / 文字 / 迁移 / 工具 / 分析）。
 - 做法文件里只留支撑规则所需的一两句事实，成段的接口事实放 `nesnd-victoria3` 的 `lookup/`。
 - 每个参考文件在标题下写一行“何时读 / 不必读”。
 - 同一条规则只在一个地方写全，其他地方用一句话指向它。“静态检查不等于实机验证”只写在 `nesnd-victoria3` 的硬规则与 `references/verification.md` §3。
@@ -43,7 +44,7 @@ Get-ChildItem "$repo\skills" -Directory | Where-Object { Test-Path "$($_.FullNam
 
 ## 工具的增删
 
-工具按需求增删，不为整齐预先造工具。共用技能 `references/tools.md` 是总目录，`tools/<组>/README.md` 是细则。
+共用技能 `references/tools.md` 是总目录，`tools/<组>/README.md` 是细则。
 
 新增：
 - 先查总目录和工作台 `tools/`、近期报告目录，有能用或改一改就能用的，就用它。
@@ -65,7 +66,6 @@ Get-ChildItem "$repo\skills" -Directory | Where-Object { Test-Path "$($_.FullNam
 
 - 每个 `SKILL.md` 不超过约 8 KB；单个参考文件尽量不超过约 10 KB。
 - 加一条就检查能否删一条或合并一条。规则冲突时保留较新的作者要求，删掉旧的。
-- 与版本有关的事实写明版本号（如“1.15.0”）。游戏更新后，先核对这些条目，过时的改写或删除。
 
 ## Git
 

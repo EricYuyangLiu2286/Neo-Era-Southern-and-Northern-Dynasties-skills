@@ -5,7 +5,7 @@ description: 修复 NESND（Neo-Era Southern and Northern Dynasties）维多利�
 
 # NESND：修复
 
-**先使用 nesnd-victoria3 技能**：开工前检查、源目录与 MOD 文件夹、硬规则和通用做法都在那里，不读会做错。本技能只补修复任务专属的部分。所有修改在源目录进行，MOD 文件夹只由部署脚本写入。
+**先使用 nesnd-victoria3 技能**：开工前检查、源目录与 MOD 文件夹、硬规则和通用做法都在那里。
 
 ## 本类任务的硬规则（作者明确要求，不可变通）
 

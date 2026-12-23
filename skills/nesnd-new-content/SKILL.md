@@ -5,7 +5,7 @@ description: 为 NESND（Neo-Era Southern and Northern Dynasties）维多利亚3
 
 # NESND：新内容
 
-**先使用 nesnd-victoria3 技能**：开工前检查、源目录与 MOD 文件夹、硬规则和通用做法都在那里，不读会做错。本技能只补新内容任务专属的部分。所有修改在源目录进行，进游戏测试前运行部署脚本。
+**先使用 nesnd-victoria3 技能**：开工前检查、源目录与 MOD 文件夹、硬规则和通用做法都在那里。
 
 ## 必读
 

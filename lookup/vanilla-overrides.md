@@ -4,7 +4,7 @@
 
 对照 Victoria 3 1.15.3，Steam build 27028128。文件夹从 MOD 根目录或原版 `game/` 起算，拼上文件名即可定位双方文件。
 
-本表用于复查同名副本。新增、撤回同名副本，或完成版本迁移时，按源目录中的运行文件与本机原版重新比对，并同步技能副本。独立文件中的 `REPLACE:` 按覆盖的定义另行比对；例如秀全的通用选人条件对应 `common/scripted_triggers/00_ep2_victoria_scripted_triggers.txt` 中的 `character_is_valid_for_events`。
+新增、撤回同名副本，或完成版本迁移时，按源目录中的运行文件与本机原版重新比对，并同步技能副本。独立文件中的 `REPLACE:` 按覆盖的定义另行比对；例如秀全的通用选人条件对应 `common/scripted_triggers/00_ep2_victoria_scripted_triggers.txt` 中的 `character_is_valid_for_events`。
 
 ## 科举投票制涉及的单条原版覆盖（1.15.3 已核：四个原版对象在 1.15.2、1.15.3 均未改动）
 
@@ -17,7 +17,7 @@
 
 ## AI 触发器的单条原版覆盖（1.15.3 已核，2026-11-14 由同名副本改来）
 
-MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副本。MOD 文件 `common/scripted_triggers/ce_ai_triggers.txt` 用 `REPLACE:` 只替换下面 4 个键，原版其余 71 个触发器照常加载。版本更新时，把这 4 个键与新原版逐条比对，再把 MOD 的改动合并进去。1.15.2 只改了 `has_je_conquest_reason`（加俄国 `ecumenical_question_var` 一项），已合入。1.15.3 只新增 `ai_is_threatening_neighbor`，这 4 个键未改。
+MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副本。MOD 文件 `common/scripted_triggers/ce_ai_triggers.txt` 用 `REPLACE:` 只替换下面 4 个键，原版其余 71 个触发器照常加载。版本更新时，把这 4 个键与新原版逐条比对，再把 MOD 的改动合并进去。
 
 | 单条覆盖键 | 与原版的差异 |
 | --- | --- |
@@ -34,9 +34,9 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 
 | 原版对象（文件） | MOD 文件 | 1.15.2 的处理 |
 | --- | --- | --- |
-| `subject_type_tributary`、`_dominion`、`_protectorate`、`_puppet`（`common/subject_types/00_subject_types.txt`） | `common/subject_types/ce_subject_types.txt` | 原版删去 `breaks_if_subject_not_protected`，MOD 同删 |
+| `subject_type_tributary`、`_dominion`、`_protectorate`、`_puppet`（`common/subject_types/00_subject_types.txt`） | `common/subject_types/ce_subject_types.txt` |  |
 | `company_foochow_arsenal`（`common/company_types/00_companies_china.txt`） | `common/company_types/nesnd_fujian_company_location_overrides.txt` | 原版 `possible` 加「福建已并入」，MOD 照加，州为北福建 |
-| `je_the_eastern_border_treaty_of_beijing`、`_russia_chuguchak_protocol`、`_treaty_of_aigun`（`common/scripted_buttons/04_russia_buttons.txt`） | `common/scripted_buttons/nesnd_rus_regional_compat.txt` | 合入 `scope:donor_scope ?=` 与事件值降为 5；`possible` 两边都改，保留 MOD。所属日志 `je_the_eastern_border`（`common/journal_entries/nesnd_rus_regional_compat.txt`）作者 2026-11-19 定为停用，按钮不出现 |
+| `je_the_eastern_border_treaty_of_beijing`、`_russia_chuguchak_protocol`、`_treaty_of_aigun`（`common/scripted_buttons/04_russia_buttons.txt`） | `common/scripted_buttons/nesnd_rus_regional_compat.txt` | `possible` 两边都改，保留 MOD。所属日志 `je_the_eastern_border`（`common/journal_entries/nesnd_rus_regional_compat.txt`）作者 2026-11-19 定为停用，按钮不出现 |
 | `je_tp_tsar_gendarme_of_europe`（`common/journal_entries/08_tsarpoints.txt`） | `common/journal_entries/CE_08_tsar_gendarme_disabled.txt` | MOD 已停用，原版只改地图配色，不跟 |
 | `je_great_game_control`（`common/journal_entries/00_player_objectives_great_game.txt`） | `common/journal_entries/nesnd_disable_great_game.txt` | MOD 为停用空壳，不跟 |
 
@@ -44,10 +44,10 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 
 | 原版对象（文件） | MOD 文件 | 1.15.3 的处理 |
 | --- | --- | --- |
-| `law_chiefdom`、`law_colonial_administration`、`law_theocracy`、`law_corporate_state`（`common/laws/00_governance_principles.txt`） | `common/laws/nesnd_sha_governance_lock.txt` | 原版 `can_enact` 开头加「附属国不得是共主邦联或王冠领地」，MOD 照加，登莱解锁条件保留 |
-| `law_peasant_proprietorship`（`common/laws/01_land_reform.txt`） | `common/laws/nesnd_cne_ai_agenda_overrides.txt` | 自耕农政治力量由 `_mult = 0.15` 改为 `country_farmers_pol_str_add = 0.25`，MOD 照改 |
-| `guarantee_independence`（`common/treaty_articles/02_guarantee_independence.txt`） | `common/treaty_articles/nesnd_egypt_guarantee_overrides.txt` | `mutual_exclusions` 加两个新条款 `establish_protectorate`、`establish_tributary`，MOD 照加 |
-| `law_religious_schools`（`common/laws/01_education_system.txt`） | `common/laws/nesnd_education_system.txt` | MOD 只 `INJECT` 了 `is_visible`，原版改动（信仰集团政治力量改 `country_clergymen_pol_str_add = 5`）直接生效 |
+| `law_chiefdom`、`law_colonial_administration`、`law_theocracy`、`law_corporate_state`（`common/laws/00_governance_principles.txt`） | `common/laws/nesnd_sha_governance_lock.txt` | 登莱解锁条件保留 |
+| `law_peasant_proprietorship`（`common/laws/01_land_reform.txt`） | `common/laws/nesnd_cne_ai_agenda_overrides.txt` |  |
+| `guarantee_independence`（`common/treaty_articles/02_guarantee_independence.txt`） | `common/treaty_articles/nesnd_egypt_guarantee_overrides.txt` |  |
+| `law_religious_schools`（`common/laws/01_education_system.txt`） | `common/laws/nesnd_education_system.txt` | MOD 只 `INJECT` 了 `is_visible` |
 
 ## 远南开局日志涉及的单条原版覆盖（2026-12-18，对照 1.15.3）
 
@@ -115,7 +115,7 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 
 ## 公司扩充其余 15 区：原版公司的单条覆盖（1.15.3，2026-12-15，160 段）
 
-同一文件 `common/company_types/nesnd_vanilla_companies_overrides.txt`，接在上一节 31 段后面，全部用 `REPLACE_OR_CREATE:`。改动只有：初始与可选产业、通用名贵及其 `prestige_goods_trigger`、15 个合并日志的母公司加的「没有合并公司」条件（`company_schneider_creusot`、`company_putilov_company` 只加这一条）。苏伊士、巴拿马两家运河公司的产业去掉了贸易中心。下一节原来用 `INJECT:` 的四家（厄利孔、费兰蒂、诺贝尔兄弟、李·威尔逊）和整段覆盖的 `company_erste_brunner`、`company_philips`，已并进本节的整段覆盖，旧段删去。游戏更新后逐段与新原版比对。
+同一文件 `common/company_types/nesnd_vanilla_companies_overrides.txt`，接在上一节 31 段后面，全部用 `REPLACE_OR_CREATE:`。改动只有：初始与可选产业、通用名贵及其 `prestige_goods_trigger`、15 个合并日志的母公司加的「没有合并公司」条件（`company_schneider_creusot`、`company_putilov_company` 只加这一条）。苏伊士、巴拿马两家运河公司的产业去掉了贸易中心。游戏更新后逐段与新原版比对。
 
 | 原版文件（`common/company_types/`） | 公司 |
 | --- | --- |

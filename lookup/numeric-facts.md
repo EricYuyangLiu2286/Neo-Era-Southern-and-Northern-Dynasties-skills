@@ -14,7 +14,7 @@
 |识字率增长| `state_literacy_growth_add` |原版基础值 0.002。第三至第五时代的哲学实用主义、中央计划、分析哲学分别加 0.0001、0.0002、0.0002。误填 0.01 是这些科技增量的 50～100 倍。见 `static_modifiers/00_code_static_modifiers.txt:45`、`technology/technologies/30_society.txt:1350,1472,1769`。|
 |资质| `state_pop_qualifications_mult = 0.05` |影响人群取得职业资质，不能保证就业或立即增加 5% 工程师。见 `interest_group_traits/00_industrialists_traits.txt:99`。原版工程师资质正增长分支要求识字率超过 20% 等，见 `pop_types/engineers.txt:52–70`。|
 
-**先看受益范围和长期影响**　分别核对一州或全国、特定人群或全体、持续期、已有学校和医疗制度、公司与其他奖励。修正到期后，过去积累的人口和教育差异仍可能保留。识字率还关联职业资质，原版 `literacy_penalty` 按识字率缩放出生率惩罚（`00_code_static_modifiers.txt:160–163`）。不要把教育机会、识字率增长、资质当作三份互不相关的奖励。`set_pop_literacy` 直接设定人群识字率，原版见 `scripted_effects/00_starting_pop_literacy.txt:9`，不能当作增量。
+修正到期后，过去积累的人口和教育差异仍可能保留。识字率还关联职业资质，原版 `literacy_penalty` 按识字率缩放出生率惩罚（`00_code_static_modifiers.txt:160–163`）。`set_pop_literacy` 直接设定人群识字率，原版见 `scripted_effects/00_starting_pop_literacy.txt:9`，不能当作增量。
 
 ## 军事与贸易修正〔1.15.3 已核〕
 

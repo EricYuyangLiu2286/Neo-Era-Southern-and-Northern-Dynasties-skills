@@ -5,7 +5,7 @@ description: 分析 NESND（Neo-Era Southern and Northern Dynasties）维多利�
 
 # NESND：分析
 
-**先使用 nesnd-victoria3 技能**：开工前检查、源目录与 MOD 文件夹、硬规则和通用做法都在那里，不读会做错。本技能只补分析任务专属的部分。读的是源目录，报告写到工作台 `reports/<日期>-<主题>/`。
+**先使用 nesnd-victoria3 技能**：开工前检查、源目录与 MOD 文件夹、硬规则和通用做法都在那里。读的是源目录，报告写到工作台 `reports/<日期>-<主题>/`。
 
 ## 必读
 

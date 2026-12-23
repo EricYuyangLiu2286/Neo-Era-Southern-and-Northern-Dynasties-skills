@@ -22,7 +22,7 @@
 
 ### 2.1 路线专属策略（普鲁士统一型）
 
-何时：某国在某段路线里要持续进取或持续克制，且影响面超过一两个目标。原版 `ai_strategy_unify_germany`（`02_diplomatic_strategies.txt:1701`）：aggression 基础 −2.0，研究征兵办公室后对候选国 +10，军队规模 ×2（ASV:249-254），秘密目标 conquer/dominate 1000。
+原版 `ai_strategy_unify_germany`（`02_diplomatic_strategies.txt:1701`）：aggression 基础 −2.0，研究征兵办公室后对候选国 +10，军队规模 ×2（ASV:249-254），秘密目标 conquer/dominate 1000。
 
 ```
 ai_strategy_nesnd_<路线> = {
@@ -44,7 +44,7 @@ ai_strategy_nesnd_<路线> = {
 
 ### 2.2 日志期间的定向信心（昭昭天命型）
 
-何时：日志存在期间，对特定地区的拥有者要敢打。原版美国：recklessness +1（DS:4041）、aggression +5（DS:4617）、`wargoal_maneuvers_fraction` +0.25（DS:1500），加入 `has_je_conquest_reason`。在 MOD 的默认策略副本中，各块末尾加：
+原版美国：recklessness +1（DS:4041）、aggression +5（DS:4617）、`wargoal_maneuvers_fraction` +0.25（DS:1500），加入 `has_je_conquest_reason`。在 MOD 的默认策略副本中，各块末尾加：
 
 ```
 if = { # NESND <日志>
@@ -52,11 +52,11 @@ if = { # NESND <日志>
 	add = 1
 }
 ```
-量级：常规 recklessness +0.5～1、aggression +2～5；必须发生的历史战争 recklessness +5～10、aggression +50～100（奥斯曼、鸦片战争）。风险：AI 带一半兵力去打强国。开日志前先确认对手已被削弱（见 §4 正例）。
+量级：常规 recklessness +0.5～1、aggression +2～5；必须发生的历史战争 recklessness +5～10、aggression +50～100（奥斯曼、鸦片战争）。
 
 ### 2.3 时间或科技闸门
 
-何时：一定要等某个条件成熟才开打，例如等对方先乱。做法：基础给负 aggression，闸门满足后大加（2.1 的 −2.0 → +10）；或 `revolution_aversion` 加日期条件（DS:131-151）。风险：闸门条件 AI 永远达不到，路线就会卡死；要有日志超时或其他推进办法。
+做法：基础给负 aggression，闸门满足后大加（2.1 的 −2.0 → +10）；或 `revolution_aversion` 加日期条件（DS:131-151）。风险：闸门条件 AI 永远达不到，路线就会卡死；要有日志超时或其他推进办法。
 
 ### 2.4 按钮：必然、高频与严格
 
@@ -70,20 +70,20 @@ if = { # NESND <日志>
 
 ### 2.5 绝不退让或绝不开战
 
-原版：太平天国 boldness +1000（DS:1294），东印度公司对宗主 aggression ×0，尼古拉一世对中国 ×0，秘密目标同步排除（DS:5464、:9622）。注意 §1 的 multiply 限制。风险：盟友被拖进必败战争；生存内容卡住。
+原版：太平天国 boldness +1000（DS:1294），东印度公司对宗主 aggression ×0，尼古拉一世对中国 ×0，秘密目标同步排除（DS:5464、:9622）。注意 §1 的 multiply 限制。
 
 ### 2.6 对某类国家的集体敌意（无产阶级国家型）
 
-何时：某种政体或身份应当遭到全世界孤立，而且敌意要能随进度增减。原版部件：
+原版部件：
 1. 修正类型，挂在**目标国**上：`country_other_country_socialist_*_hostility_impact_{add,mult}`，`script_only = yes`（`modifier_type_definitions/14_ip5_script_modifiers.txt:29`）。
 2. 来源：法律 `modifier` add 50；日志 `scaling_modifiers_while_active = { modifier = X value = <条进度> }` 让 mult 随进度增长（`journal_entries/00_communism.txt:396`）；和解结局给 mult −0.5。
 3. 默认策略各处读 `scope:target_country.modifier:<类型>`：support −100（DS:1022）、aggression +5×(1+mult)（DS:5358）、befriend 乘至 0、antagonize ×2、政权更迭 +100；`static_treaty_acceptance` 扣分，到期后 AI 退约。
 
-恶名（国际弃民，≥100）则主要靠 defines：同情 +100（NAI:366）、威胁 ×1000（NAI:1067），再加脚本里大国 aggression +100（DS:4429）、遏制博弈 `dp_contain_threat`。defines 只能全局调，不能分国家。风险：全局敌意会波及无关国家；必须给玩家留和解路线。
+恶名（国际弃民，≥100）则主要靠 defines：同情 +100（NAI:366）、威胁 ×1000（NAI:1067），再加脚本里大国 aggression +100（DS:4429）、遏制博弈 `dp_contain_threat`。defines 只能全局调，不能分国家。
 
 ### 2.7 升级阶梯
 
-原版海地债务：法国对海地的 aggression 随修正等级 1→4 依次为 5、10、50、1000（DS:4640）。玩家能从修正等级读出风险，还有回头的机会。适合“拖得越久越危险”的外交僵局。
+原版海地债务：法国对海地的 aggression 随修正等级 1→4 依次为 5、10、50、1000（DS:4640）。
 
 ### 2.8 历史关系预设，之后自然衰减
 
@@ -98,7 +98,6 @@ if = { # NESND <日志>
 
 ## 4. 本 MOD 的正反例
 
-- **正：先煽动，看到乱局再解锁。** 登莱开局很弱，凡是要动武的环节，先用按钮或进度条煽动目标国内部的原生运动，检测到对方真的陷入乱局（运动爆发、起义、内战）后才给 aggression 和 recklessness。**反**：日志一开就给登莱 +5 aggression 去打俄国，AI 会送死。
 - **扩军（普鲁士式，2026-11-17）：** 蜀、楚、淮在易代争端中偏明或与吴交战时，行政策略 `ai_strategy_nesnd_south_muster`：`bg_army = 1.5`，策略内 `wanted_army_size = { value = wanted_army_size_script_value }` 与默认相加即 ×2，不覆盖原版脚本值。用行政类型是为了不顶掉属国对宗主的外交策略。条件里排除违约，避免扩军拖垮财政。
 - **正：先比实力。** `script_values/nesnd_small_ai.txt` 先比兵力比、GDP 比或可靠外援，达标才给自治、独立的权重。
 - **反：频繁重掷。** 三角贸易的 AI 每年重掷买卖身份，在途订单因此失效。现行做法是选边后锁定三个月，在途订单按原批次结算（`.scratch/triangle-trade/issues/03`）；“选边后永不重掷”作者不采纳（2026-11-14）。规则：AI 定期重掷时，已承诺的交易要按原双方结算，重掷后还要锁定一段时间。
@@ -108,6 +107,4 @@ if = { # NESND <日志>
 
 1. 每个加项的作用域写对：aggression/recklessness 用 `scope:target_country`，boldness 用 `scope:diplomatic_play`，support 用 `scope:country` 并写 `desc`。
 2. 算一遍合计值：默认值 + 当前外交策略 + 新加项；正负号与目标量级要对得上 §2 的表。
-3. 要开战的，确认日志已加进 `has_je_conquest_reason`。
-4. 有闸门的，写出“闸门永远不开”时怎么推进。
-5. 游戏内由作者在观察者局验证：策略名、秘密目标、博弈发起和选边。
+3. 游戏内由作者在观察者局验证：策略名、秘密目标、博弈发起和选边。

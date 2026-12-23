@@ -12,7 +12,7 @@
 
 〔1.15.0 已核：`00_carlist_war.txt:9` 仍用 `annex_as_civil_war = yes`；1.15 的 `effects.log` 另列 `## annex_as_civil_war`（581 行），`create_diplomatic_play` 说明仍写旧名（959 行）〕
 
-本机导出的 `effects.log` 在 `create_diplomatic_play` 说明中写 `handle_annexation_as_civil_war`，实际 `GAME/common/history/diplomatic_plays/00_carlist_war.txt:9`、`common/on_actions/00_code_on_actions.txt:5220` 使用 `annex_as_civil_war = yes`；Tiger也将前者指出为文档错名。新脚本以实际源码后者为候选，并单独真实触发博弈验证，不能把文档列出视为引擎已经接受。
+本机导出的 `effects.log` 在 `create_diplomatic_play` 说明中写 `handle_annexation_as_civil_war`，实际 `GAME/common/history/diplomatic_plays/00_carlist_war.txt:9`、`common/on_actions/00_code_on_actions.txt:5220` 使用 `annex_as_civil_war = yes`；Tiger也将前者指出为文档错名。新脚本以实际源码后者为候选。
 
 条约预检与创建的商品字段（`good` / `goods`）见[原生条约、供给和援助](native-treaty-aid.md)，1.15.0 已核。
 
@@ -30,7 +30,7 @@
 
 〔1.15.0 已核：`07_meiji_buttons.txt:87、211、295` 仍为 script value 形状；`00_colonial_administration_buttons.txt:40` 现为 `value = 100`（旧文写 0）〕
 
-`common/scripted_buttons/scripted_buttons.md` 仍示范 `ai_chance = { base = ... }`，但当前 `07_meiji_buttons.txt:87`、`:211`、`:295` 使用 script-value 形状 `ai_chance = { value = 10 if = { limit = { ... } add = 5 } }`，新按钮依据后者。事件 option 的 `ai_chance` 仍是 `base`/`modifier` 形状，两者不能互相移植。事件 modifier 的 trigger 里出现动态 add，不证明外层 AI 权重接受动态值。来源：GAME/common/scripted_buttons/00_scripted_buttons.txt、当前 events 语料。改写时要保持概率，就读取改前改后两份 AST，枚举相关条件组合核对等价，不默改权重。
+`common/scripted_buttons/scripted_buttons.md` 仍示范 `ai_chance = { base = ... }`，但当前 `07_meiji_buttons.txt:87`、`:211`、`:295` 使用 script-value 形状 `ai_chance = { value = 10 if = { limit = { ... } add = 5 } }`，新按钮依据后者。事件 option 的 `ai_chance` 仍是 `base`/`modifier` 形状，两者不能互相移植。事件 modifier 的 trigger 里出现动态 add，不证明外层 AI 权重接受动态值。来源：GAME/common/scripted_buttons/00_scripted_buttons.txt、当前 events 语料。
 
 ## 覆盖原版的加载实测〔1.15.3，2026-12-19 部署后 error.log〕
 
@@ -66,7 +66,7 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 
 〔部分核：1.15.0 triggers.log 仍分列 `has_role`、`has_role_of_type`（8204–8211）〕
 
-角色类型与角色数据库ID也不能互换：本机原生`add_character_role = general`使用类型，而`has_role = character_role_general`查询具体角色；`has_role_of_type`另有其职责。查实际执行脚本与数据库，不以README中的简称示例推断查询接受别名。来源：GAME/common/scripted_effects/00_victoria_ep2_scripted_effects.txt及common/character_roles/00_auto_assigned_roles.txt。建筑、人物、法律等引用须按所用字段解析到有效定义，不仅检查文本外形。
+角色类型与角色数据库ID也不能互换：本机原生`add_character_role = general`使用类型，而`has_role = character_role_general`查询具体角色；`has_role_of_type`另有其职责。查实际执行脚本与数据库，不以README中的简称示例推断查询接受别名。来源：GAME/common/scripted_effects/00_victoria_ep2_scripted_effects.txt及common/character_roles/00_auto_assigned_roles.txt。
 
 〔1.15.0 已核：`ideology_jingoist_leader` 在 `common/ideologies/01_character_ideologies.txt`〕
 
@@ -74,7 +74,7 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 
 〔MOD 事实，2026-11-05〕
 
-“马 马”已由原生角色字段证明是随机名池组合，不是作者模板。随机名字修订改`common/cultures/CE_cultures.txt`对应名池和独立`nesnd_given_*`键，不全局重译Ma；混合文化保留其其他片段，固定历史人物和旧存档已保存的名字不自动变化。单字名或名姓同字并非语言上必错，是否回避是本项目命名设计。完整溯源与候选见WORK/plans/two-empires/32-names-and-test-harness.md。
+“马 马”已由原生角色字段证明是随机名池组合，不是作者模板。随机名字修订改`common/cultures/CE_cultures.txt`对应名池和独立`nesnd_given_*`键，不全局重译Ma；混合文化保留其其他片段，固定历史人物和旧存档已保存的名字不自动变化。完整溯源与候选见WORK/plans/two-empires/32-names-and-test-harness.md。
 
 ## 日志与国家对象
 
@@ -119,7 +119,7 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 | 接口 | 引擎的表现 | 我们的改法 |
 |---|---|---|
 | 名单长度 | 空名单可以不存在。直接求长度报 `global_variable_list_size trigger [ Could not find list from read name flag nesnd_congress_urgent_pending ]`。 | 求长度前先查名单存在。判断空或未满时要允许名单不存在，有项时先要求存在。全局名单这一改法已实机证实。 |
-| 会场日志上的限时变量不倒数 | 在 context = none 的日志上用 days／weeks／years 设的变量，tick 一直不变。会场日志的 nesnd_congress_clock 在 1836.7.4 和 1836.12.31 都是 60（相隔 180 天，clock_serial 未变）；annual_clock 各档都是 365；before_last_week 各档都是 53。同一时刻全局 nesnd_congress_deadline 和成员国的 display_clock 在倒数（1837.1.2：会场钟 30，另两处 29）。`GetVarTimeRemaining` 3 月 10 日显示 4 月 9 日，3 月 17 日显示 4 月 16 日，两次都读到 30 天，就是这个原因。有持有国的日志上的限时变量会不会倒数：没有样本。 | 会场日志上不放限时变量。计时用带期限的全局变量（本体 `set_global_variable = { name = … years = 10 }`，`common/decisions/india_decisions.txt` 第 42 行；全局 deadline 正常倒数）或写在成员国上。窗口读国家变量要经 .MakeScope，从主导国 `GetGlobalVariable(…chair).GetCountry.MakeScope` 读；主导国没有计时就显示不带日期的阶段行。 |
+| 会场日志上的限时变量不倒数 | 在 context = none 的日志上用 days／weeks／years 设的变量，tick 一直不变。会场日志的 nesnd_congress_clock 在 1836.7.4 和 1836.12.31 都是 60（相隔 180 天，clock_serial 未变）；annual_clock 各档都是 365；before_last_week 各档都是 53。同一时刻全局 nesnd_congress_deadline 和成员国的 display_clock 在倒数（1837.1.2：会场钟 30，另两处 29）。有持有国的日志上的限时变量会不会倒数：没有样本。 | 会场日志上不放限时变量。计时用带期限的全局变量（本体 `set_global_variable = { name = … years = 10 }`，`common/decisions/india_decisions.txt` 第 42 行；全局 deadline 正常倒数）或写在成员国上。窗口读国家变量要经 .MakeScope，从主导国 `GetGlobalVariable(…chair).GetCountry.MakeScope` 读；主导国没有计时就显示不带日期的阶段行。 |
 | 临时和已保存的作用域同名 | `Trying to add the temporary target 'agenda_record' which has the same name as a permanent target`。表决事件显示期间重复求值会重复报错。 | 给临时绑定独立的名字，或由调用处直接传入要读的记录。按实际调用者检查每个读点。 |
 | 对象相等比较 | `Left side and right side during comparison were of different types (left was 'country', right was 'journal_entry')`。 | 在默认议案分支写名义提案标记。需要比较可能由国家或日志持有的两项记录时，比较唯一登记号。 |
 | 地块（province）上的变量 | 地块作用域不能存变量，读写都报错：`set_variable effect [ This scope doesn't support variables. Scope: 地块 x0AC4E5（30678） ]`、`remove_variable effect [ This scope does not have variables ]`。写入失败后读取永远为空，按变量判断的条件从不成立。地块本身可以放进州地区或国家的变量名单，遍历名单能走到地块。 | 按地块记的数据存在州地区或国家的名单里：「属于 X」写成「在 X 的名单里」，加入前用 `is_target_in_variable_list` 查重，查之前先 `has_variable_list`。例：源目录 ff264b6 的西进，美方国家上的 `nesnd_hus_west_held_land`、州地区上的 `nesnd_hus_west_awarded_land`。 |
@@ -136,8 +136,8 @@ IG判定用当前script_docs的 `ig_clout` / `ig_approval`；不能将scope列�
 Error: Failed to fetch variable for 'nesnd_congress_pending_lane' due to not being set
 ```
 
-- 保存作用域（save_scope_as 等）在预览中照常保存；写在被条件挡住的分支或循环里、读在外面时，后读才要 `?=` 或 `exists`。依据本体 `events/belle_epoque_events.txt` 第 1665–1676 行，选项先 save_scope_as，再无守护地进入该作用域。丹麦「修改会期」、法国选票 .1、俄国签署请求 .8 打开后暂停 60 秒以上，错误计数都不涨（440、472、4483 不变），这些选项的效果链里都有先保存、后读取的作用域。这是间接证据：只说明这几个入口没有因此出错。
-- **条件提示不走 hidden_trigger。** 引擎生成条件列表（scripted_gui 的 IsValidTooltip、scripted_button 和决议的 possible、事件选项的 trigger）时不进入 hidden_trigger；实际判定（IsValid、选项能否点）照常进入。所以写在 hidden_trigger 里的 save_temporary_scope_as 在提示里没有值，外面读它就报错，悬停期间每帧都报。已证实：法国为丹麦递交集体防御，确认页 7 秒内 3,630 条，按钮照样可点、议案照常通过，第一条：
+- 保存作用域（save_scope_as 等）在预览中照常保存；写在被条件挡住的分支或循环里、读在外面时，后读才要 `?=` 或 `exists`。依据本体 `events/belle_epoque_events.txt` 第 1665–1676 行，选项先 save_scope_as，再无守护地进入该作用域。
+- **条件提示不走 hidden_trigger。** 引擎生成条件列表（scripted_gui 的 IsValidTooltip、scripted_button 和决议的 possible、事件选项的 trigger）时不进入 hidden_trigger；实际判定（IsValid、选项能否点）照常进入。所以写在 hidden_trigger 里的 save_temporary_scope_as 在提示里没有值，外面读它就报错，悬停期间每帧都报。已证实：按钮照样可点、议案照常通过，第一条：
 
   ```
   Error: Event target link 'scope' returned an unset scope
@@ -153,11 +153,11 @@ Error: Failed to fetch variable for 'nesnd_congress_pending_lane' due to not bei
   写法：保存放在 hidden_trigger 外，写在同一触发器最前面（有存在性检查守着的，紧接在检查之后），hidden_trigger 里只留 is_country_alive、exists 之类的判断。保存本身不产生提示行。本体在显示条件列表的 possible 里直接保存：`common/treaty_articles/02_guarantee_independence.txt` 第 44–47 行（1.15.3）（含只装一句保存的作用域切换）；`common/scripted_buttons/04_russia_buttons.txt` 第 58–61 行（custom_tooltip 里保存，外面再读）。
 - 本体守护实例（都在事件选项里）：`var:X ?= 值` `events/balkans_events/00_ip3_hungary_events.txt` 第 2298 行；`scope:X ?= 值` `events/agitators_events/garibaldi_events.txt` 第 966–967 行；`scope:X ?= { 效果 }` `events/1848.txt` 第 448 行；`has_variable` `events/agitators_events/algeria_events.txt` 第 986 行；`exists = scope:X` `events/agitators_events/dreyfus_events.txt` 第 559 行。
 
-**context = none 的日志没有持有国。** 会场日志 je_nesnd_congress 这类全局日志，日志作用域里的 `owner` 为空，`owner = { set_variable … }` 什么也不写（存档里没有一个国家带 display_clock，debug.log 报它设置但从未使用）。界面上 `JournalEntry.GetCountry` 取不到国家，`GetVarTimeRemaining` 得 0，日期显示成当天。要按国家显示计时，变量写在国家上，界面从一个确定的国家读，例如主导国 `GetGlobalVariable(…chair).GetCountry.MakeScope`。这种日志自己身上带期限的变量也不倒数（上表「会场日志上的限时变量不倒数」）。结束这种日志见上文 conclude_journal_entry。
+**context = none 的日志没有持有国。** 会场日志 je_nesnd_congress 这类全局日志，日志作用域里的 `owner` 为空，`owner = { set_variable … }` 什么也不写（存档里没有一个国家带 display_clock，debug.log 报它设置但从未使用）。界面上 `JournalEntry.GetCountry` 取不到国家，`GetVarTimeRemaining` 得 0，日期显示成当天。要按国家显示计时，变量写在国家上，界面从一个确定的国家读，例如主导国 `GetGlobalVariable(…chair).GetCountry.MakeScope`。结束这种日志见上文 conclude_journal_entry。
 
 **无方向条约没有 source_country、target_country。** 同盟（alliance）、共同防御（defensive_pact）这类条款没有方向，读 `source_country`、`target_country` 报 `Can only get source_country of directed articles. defensive_pact is not directed`。条件提示会对条约的每一款逐行求值，即使前一行 `has_type` 已不成立，所以只在有方向的条款上读两端：`trigger_if = { limit = { is_directed = yes } source_country = … }`，本体 `common/treaty_articles/31_ship_transfer.txt` 第 288–292 行。判断一国是否为某条约的一方用条约作用域的 `binds = <国家>`（docs/triggers.log「binds」）；无方向条约的双方取条约的 `first_country`、`second_country`（docs/event_targets.log 第 7–23 行）。
 
-**嵌套取到的键看不到 SCOPE。** 2026-11-23，1.15.2 观察者悬停吴国「第二次靖难」军心条，标签打开的内层读取 `SCOPE.sCountry`，同一秒连报七组错误，随后游戏以 `EXCEPTION_ACCESS_VIOLATION` 崩溃。顶层键（事件 title／desc／option name、custom_tooltip 的键、界面 text 属性）和用 `$键$` 内联进来的文字能读 `SCOPE`。经 `Localize('键')`、`SelectLocalization(条件,'键1','键2')` 的键名参数、`Localize(Concatenate(…))` 拼出的键、`X.GetCustom('名')` 选中的键取到的那一层另建求值环境，`SCOPE` 为空：读它就报错，这段文字是空的。每次显示报一组三条（13 次选票 39 条；军援确认页每帧一组，暂停中 27,561 条）。外层的 SelectLocalization 不报错，进到被取的键里第一处读 SCOPE 才报：
+**嵌套取到的键看不到 SCOPE。** 2026-11-23，1.15.2 观察者悬停吴国「第二次靖难」军心条，标签打开的内层读取 `SCOPE.sCountry`，同一秒连报七组错误，随后游戏以 `EXCEPTION_ACCESS_VIOLATION` 崩溃。顶层键（事件 title／desc／option name、custom_tooltip 的键、界面 text 属性）和用 `$键$` 内联进来的文字能读 `SCOPE`。经 `Localize('键')`、`SelectLocalization(条件,'键1','键2')` 的键名参数、`Localize(Concatenate(…))` 拼出的键、`X.GetCustom('名')` 选中的键取到的那一层另建求值环境，`SCOPE` 为空：读它就报错，这段文字是空的。每次显示报一组三条。外层的 SelectLocalization 不报错，进到被取的键里第一处读 SCOPE 才报：
 
 ```
 Promote 'SCOPE' returned nullptr, in 'nesnd_congress_text_kind('nesnd_congress_','congress_venue','congress_motion_index').IsSet'
@@ -170,7 +170,7 @@ Data error in loc string 'nesnd_congress_doc_ballot_bound'
 - 规则：读 SCOPE 或保存作用域的文字只作顶层键，或经 `$键$` 内联进顶层键。Localize、SelectLocalization 的键名参数、Localize(Concatenate(…))、GetCustom 只取不读 SCOPE 的键：静态名字，以及读 GetPlayer、全局变量、GetStaticModifier、界面数据上下文的键。
 - 在同一层用条件守护、直接写表达式：本体 `localization/english/caucasus_l_english.yml` 第 60 行 `SelectLocalization(SCOPE.sCountry('russia_scope').IsValid, SCOPE.sCountry('russia_scope').GetName, 'RUS')`。同一行里被 SelectLocalization 选中的几个键（je_caucasian_war_reason_russia 等）都不读 SCOPE。
 - 按条件换整段文字，在事件脚本里选键：`first_valid = { triggered_desc = { trigger = { … } desc = 键 } … }`，选中的键是顶层键。desc 列表里 first_valid 可以和别的项并列：本体 `events/oscar_wilde.txt` 第 8–21 行。本体没有 triggered_desc 里再嵌块、first_valid 里再嵌 first_valid 的写法。
-- GetCustom 的情形：`X.GetCustom('名')` 以 X 为根，自定义本地化触发器里的 `scope:名字` 都没有值，选不到依赖它的那一行，落到兜底；选票 .1、.8、.7 当时全部显示通用兜底。要用保存的对象，把它当接收者：`localization/english/brazil_2_l_english.yml` 第 16 行 `SCOPE.sCountry('britain_scope').GetCustom('royal_navy_loc')`，自定义本地化 `common/customizable_localization/bp1_custom_loc.txt` 只判断根国家本身。
+- GetCustom 的情形：`X.GetCustom('名')` 以 X 为根，自定义本地化触发器里的 `scope:名字` 都没有值，选不到依赖它的那一行，落到兜底。要用保存的对象，把它当接收者：`localization/english/brazil_2_l_english.yml` 第 16 行 `SCOPE.sCountry('britain_scope').GetCustom('royal_navy_loc')`，自定义本地化 `common/customizable_localization/bp1_custom_loc.txt` 只判断根国家本身。
 - 本体里经 SelectLocalization 取到、又读 SCOPE 的键只见 `localization/english/events_l_english.yml` 第 397–398 行（远征通知），在通知里是否有效未知，不作依据。
 
 **save_scope_value_as 的 value 不收布尔变量。** value 按数值求，读一个存着 yes／no 的变量会报类型错，存下来的是数值，之后 `?= yes` 再报一次。原文：`Value of wrong type in 'common/scripted_effects/nesnd_org_ballot.txt:261'. Got value of type 'boolean'`，随后 `Left side and right side during comparison were of different types (left was 'value', right was 'boolean')`（events/nesnd_congress.txt:77）。要复制一个是非标志，按字面量存：`if = { limit = { $SIGNATURE$ ?= yes } save_scope_value_as = { name = X value = yes } } else = { save_scope_value_as = { name = X value = no } }`。用字面量 `value = yes` 保存、再经变量 `= yes` 比较的写法没有报错。

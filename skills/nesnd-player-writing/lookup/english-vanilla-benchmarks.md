@@ -1,4 +1,4 @@
-# 英文对译唯一标杆库：100% Paradox Victoria 3 原版母语文本
+# 英文对译唯一标杆库：Paradox Victoria 3 原版母语文本
 
 > 何时读：将定稿中文翻译为 `l_english` 或审校英文文本时必读。不必读：只写中文草稿或只改中文短字段。
 > 使用规定见 `SKILL.md` §1。
@@ -35,11 +35,6 @@
 ---
 
 ## 3. 对应档位 `3A / 3B`（文言奏议、君主诏敕与古诗/歌行全译标杆）
-
-> **译法准则**：不用生僻难懂的古英语（不用 `thee/thou/hath`），而是采用 **19 世纪维多利亚时代国务文书体与汉学经典译体**：
-> - **君主诏敕 (`3A`)**：使用皇家复数 `We / Our / Us`、`Divine Providence`、长从句庄重结构。
-> - **东亚文言奏议/先贤典故 (`3A` / `3B`)**：参照下方原版大盐平八郎檄文 `tenpo_events.2.f`（同含“汤武”“孔孟”典故）——用 `Though we do not have the might of Tang and Wu, nor the virtue of Confucius and Mencius... for the sake of the realm... We shall...` 的庄严均衡句式完整译出每一层意思。
-> - **古典诗词与叙事歌谣 (`3B` / `3C`)**：参照下方原版波斯诗谣 `persia_events.2.f` / `3.f`——分行排版（`\n`）加 `#italic ...#!`，重意象对仗与节奏重音，不硬凑拙劣尾韵，更严禁截断。
 
 ```yaml
  # [君主神权专制诏书]（Vanilla ip5_02_l_english.yml）

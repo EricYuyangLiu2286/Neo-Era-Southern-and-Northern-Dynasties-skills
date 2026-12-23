@@ -5,7 +5,7 @@ description: 编写、修改或运行 NESND（Neo-Era Southern and Northern Dyna
 
 # NESND：工具
 
-**先使用 nesnd-victoria3 技能**：开工前检查、源目录与 MOD 文件夹、硬规则和通用做法都在那里，不读会做错。本技能只补工具任务专属的部分。工具放工作台 `tools/`；部署脚本在源目录（`deploy.bat`、`deploy/`）。
+**先使用 nesnd-victoria3 技能**：开工前检查、源目录与 MOD 文件夹、硬规则和通用做法都在那里。部署脚本在源目录（`deploy.bat`、`deploy/`）。
 
 ## 必读
 

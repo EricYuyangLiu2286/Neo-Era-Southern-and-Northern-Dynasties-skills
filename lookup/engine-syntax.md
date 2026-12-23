@@ -2,7 +2,7 @@
 
 > 何时读：写一种不熟悉的脚本对象前，查骨架、作用域前缀、条件与效果的语法区别，以及该读哪份官方文档、对照哪份原版实现。不必读：已知写法、只查某接口的版本差异（读 engine-facts.md）。
 
-这里提供可定位、可复核的配方。完整引擎 effect/trigger/scope/modifier 清单必须由当前游戏 `script_docs` 导出，不能把本页当穷举 API。`catalog.py find 名称` 返回文件、行号、类型及源哈希。
+完整引擎 effect/trigger/scope/modifier 清单必须由当前游戏 `script_docs` 导出。`catalog.py find 名称` 返回文件、行号、类型及源哈希。
 
 ## Victoria 3 专属约束
 
@@ -25,7 +25,7 @@ ce_example.1 = {
 
 效果的 `if = { limit = { ... } ... } / else_if / else` 与条件里的 `trigger_if / trigger_else_if / trigger_else` 不同。script value 的 `value/add/multiply/min/max` 又是一种上下文。GUI 使用 Jomini widget/datacontext 及 `[Get...()]` 绑定，不能把效果写进 GUI 属性。
 
-作用域是 API 的组成部分。写每个效果前记录“输入 scope→返回/跳转 scope→副作用”。事件可以是 country_event、character_event 等，不能从其他 Paradox 游戏推断 root。
+事件可以是 country_event、character_event 等，不能从其他 Paradox 游戏推断 root。
 
 ## 必读文档与当前实现配对
 
