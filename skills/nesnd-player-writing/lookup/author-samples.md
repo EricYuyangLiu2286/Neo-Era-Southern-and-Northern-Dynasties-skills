@@ -197,6 +197,19 @@
 
 ---
 
+## 作者认可的文风实例（不要照抄）
+
+> 不是作者手写，是写手交稿后作者点名认可的，各条写明日期和原话。只当实例看，不照抄：别的事件各写各的冲突，不套它的结构、物件和句子。
+
+```yaml
+ # [冲突事件：属地民众抗议汉化政策]（源目录现文 nesnd_nanyang.23；作者 2026-12-24：「这个事件写的非常好。就是我要的冲突事件的效果。」）
+ nesnd_nanyang.23.t:0 "[SCOPE.sCulture('nesnd_ny_protest_culture').GetName]人群抗议汉化政策"
+ nesnd_nanyang.23.d:0 "[SCOPE.sState('nesnd_ny_protest_state').GetName]的[SCOPE.sCulture('nesnd_ny_protest_culture').GetName]人群因[SCOPE.sCountry('nesnd_ny_protest_overlord').GetName]近期推行的汉化政策发起了抗议。他们发现自己的孩子被迫开始改变平时所说的话，周围的公文也变成了[SCOPE.sCountry('nesnd_ny_protest_overlord').GetGovernment.GetName]的文字，这极大地增加了他们日常生活的不便，同时也让许多因循守旧或是热爱本族文化的人十分愤怒。"
+ nesnd_nanyang.23.f:0 "[SCOPE.sState('nesnd_ny_protest_state').GetName]的街头浓烟滚滚，贴满新公文的告示牌被整块拽倒砸碎，撕扯下来的纸页在火堆里烧得噼啪作响。愤怒的[SCOPE.sCulture('nesnd_ny_protest_culture').GetName]人冲垮了路口的木栅栏，同持棍阻拦的守卫激烈扭打，飞掷的石块接连砸在地方公署的门窗上。\n\n“满街的公文全换成了[SCOPE.sCountry('nesnd_ny_protest_overlord').GetName]的字，现在连我们的孩子开口说句家里话都不许！”有人踩在掀翻的木牌上，挥着折断的木棍嘶声怒吼，“他们还指望我们低头认命吗？把这些硬塞过来的东西全烧干净！”\n\n前排的守卫被汹涌的人潮逼退回门内，随之而来的是擂鼓般的撞门声与震耳的呐喊。"
+```
+
+---
+
 ## 界面短字段真迹（简表；完整 121 条原版 + 原作双语实例见 `lookup/mode-4-ui-short-fields.md`）
 
 | 键 | 作者原文 | 注 |
