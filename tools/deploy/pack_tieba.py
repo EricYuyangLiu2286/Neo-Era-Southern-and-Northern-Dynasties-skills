@@ -11,6 +11,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -57,11 +58,14 @@ def read(p):
 
 
 def previous_release():
-    """最近一次输出目录里的 zip 与它的版本号（从包内 metadata 读）。打不开的 zip 跳过。"""
+    """最近一次输出目录里的 zip 与它的版本号（从包名读；包名里没有就从包内 metadata 读）。打不开的 zip 跳过。"""
     dirs = sorted(d for d in glob.glob(os.path.join(OUT_ROOT, "NESND-release-*")) if os.path.isdir(d))
     for d in reversed(dirs):
         zips = glob.glob(os.path.join(d, "*.zip"))
         if len(zips) == 1 and zipfile.is_zipfile(zips[0]):
+            m = re.search(r"贴吧周更版-(.+?)-Windows-", os.path.basename(zips[0]))
+            if m:
+                return zips[0], m.group(1)
             with zipfile.ZipFile(zips[0]) as z:
                 meta = json.loads(z.read(f"{MODNAME}/.metadata/metadata.json").decode("utf-8-sig"))
             return zips[0], meta["version"]
@@ -70,7 +74,7 @@ def previous_release():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--version", required=True, help="MOD 版本号，必须等于 MOD 文件夹 metadata.json 的 version")
+    ap.add_argument("--version", required=True, help="这一版的版本号，作者给；只写进包名和安装说明，不必等于 metadata.json 的 version")
     ap.add_argument("--codename", default="", help="版本代号，例如 黄浦江-v3")
     ap.add_argument("--stage", default="Beta", help="阶段字样，空字符串表示不写")
     ap.add_argument("--save-note", default=None, help="说明末尾的存档一句；默认按上一版版本号生成")
@@ -106,8 +110,8 @@ def main():
     with open(os.path.join(MOD, ".metadata", "metadata.json"), encoding="utf-8-sig") as f:
         meta = json.load(f)
     game = meta["supported_game_version"]
-    if not check(meta["version"] == a.version, f"metadata.json version {meta['version']}，要打 {a.version}；适配 {game}"):
-        raise SystemExit("版本号不符：先在源目录改 metadata.json、部署、提交，再打包")
+    # 包的版本号由作者给，与 metadata.json 的 version 无关，两者可以不同（作者 2026-12-24：本地版本号不动）。
+    log(f"包的版本号 {a.version}；metadata.json version {meta['version']}（不改）；适配 {game}")
     if not ok:
         raise SystemExit("来源核对未过，停下")
 
@@ -165,8 +169,8 @@ def main():
                 if hashlib.sha256(z.read(i)).hexdigest() != sha(os.path.join(out, *i.filename.split("/")))]
         check(not mism, f"每条 SHA-256 与输出目录一致；不一致：{mism}")
         zm = json.loads(z.read(f"{MODNAME}/.metadata/metadata.json").decode("utf-8-sig"))
-        check(zm["version"] == a.version and zm["supported_game_version"] == game,
-              f"包内 metadata：{zm['version']} / {zm['supported_game_version']}")
+        check(zm["version"] == meta["version"] and zm["supported_game_version"] == game,
+              f"包内 metadata 与 MOD 文件夹相同：{zm['version']} / {zm['supported_game_version']}")
         new_map = {i.filename: i.file_size for i in infos}
         new_crc = {i.filename: i.CRC for i in infos}
     size = os.path.getsize(zp)
