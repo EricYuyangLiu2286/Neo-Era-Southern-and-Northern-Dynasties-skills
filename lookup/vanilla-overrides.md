@@ -225,6 +225,17 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 - `nesnd_keju_voting.txt`：荷属东印度公司信仰利益集团的意识形态。
 - 以后同类改动照此写；要删改原版历史语句，才整文件覆盖（见上「开局数据不跟原版」）。
 
+## 名贵商品日志与公司的生产条件（1.15.3，作者 2026-12-25）
+
+所有公司都要先完成本行业的名贵日志才能生产名贵商品，专属名贵也不例外。每种基础商品一本日志，共 51 本，由工作台 `reports/2026-12-25-prestige-journals/generate.py` 生成。
+
+| 原版条目 | 写在哪个 MOD 文件 | 相对原版改了什么 |
+| --- | --- | --- |
+| `je_prestige_goods_<商品>` 16 本（`common/journal_entries/05_prestige_goods.txt`） | `common/journal_entries/nesnd_prestige_goods_vanilla_overrides.txt`，逐条 `REPLACE:` | 选公司的条件由「能产这一种通用名贵」改为「能产这一行业的任一种名贵」（`nesnd_prestige_company_of_<商品>`）；每月重选公司改用 `nesnd_rebind_prestige_good_company`；`immediate` 末尾加 `trigger_event = nesnd_prestige.1`。其余逐字照原版 |
+| `company_east_india_company`、`company_nhm`、`company_fiskars`、`company_mitsui` | `common/company_types/nesnd_vanilla_companies_overrides.txt`，`REPLACE_OR_CREATE:` | 只加 `prestige_goods_trigger`，其余照原版 |
+
+游戏更新时：对照原版 `05_prestige_goods.txt` 和 `00_scripted_effects.txt` 的 `rebind_prestige_good_company`、`re_add_prestige_good_je_if_lost` 有没有变，有变就改生成脚本的模板再重跑。原版新增名贵商品或通用名贵时，补进对应行业的 `nesnd_prestige_company_of_<商品>`。
+
 ## 内容有改动（176 个）
 
 | 文件夹 | 文件名 |
