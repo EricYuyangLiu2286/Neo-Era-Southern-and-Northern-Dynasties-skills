@@ -13,7 +13,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import zipfile
 from datetime import datetime, timezone
@@ -88,25 +87,22 @@ def main():
         ok = ok and cond
         return cond
 
-    # 1. 来源核对：三个版本号一致；MOD 文件夹每个文件与源目录同名文件相同
+    # 1. 来源核对：只看三个版本号是否一致（作者 2026-12-25）。一致就照 MOD 文件夹现在的样子打包，
+    #    不比对源目录、不查提交：作者自己部署过、源目录里有没提交的改动，都不是重新部署或提交的理由。
+    #    只有版本号不一致或缺失（部署出了岔子）才需要重新部署并提交。
     log("== 来源核对")
     with open(os.path.join(SRC, "update_record.json"), encoding="utf-8-sig") as f:
         rec = json.load(f)
     last = rec[-1] if isinstance(rec, list) else rec["records"][-1]
     last_v = last.get("version") or last.get("deploy_version")
-    v_mod, v_src = read(os.path.join(MOD, VERSION_FILE)), read(os.path.join(SRC, VERSION_FILE))
-    if not check(v_mod == v_src == last_v, f"部署版本号 MOD={v_mod} 源={v_src} 记录={last_v}"):
-        raise SystemExit("版本号不一致：按 AGENTS.md 开工前检查第 3 条停下，交作者")
+    def version(folder):  # 没有版本号文件时给 None，和不一致同样处理
+        p = os.path.join(folder, VERSION_FILE)
+        return read(p) if os.path.isfile(p) else None
+    v_mod, v_src = version(MOD), version(SRC)
+    if not check(v_mod is not None and v_mod == v_src == last_v, f"部署版本号 MOD={v_mod} 源={v_src} 记录={last_v}"):
+        raise SystemExit("版本号不一致或缺失：这是部署出了岔子，先重新部署并提交，再打包")
     mod_files = tree(MOD)
     mod_sha = {k: sha(v) for k, v in mod_files.items()}
-    differ = [k for k in mod_sha if k != VERSION_FILE
-              and (not os.path.isfile(os.path.join(SRC, k)) or sha(os.path.join(SRC, k)) != mod_sha[k])]
-    check(not differ, f"MOD 文件夹 {len(mod_sha)} 个文件与源目录同名文件相同；不同：{differ[:20]}")
-    dirty = subprocess.run(["git", "-C", SRC, "status", "--porcelain"], capture_output=True, text=True,
-                           encoding="utf-8").stdout.splitlines()
-    dirty_in_mod = [l for l in dirty if l[3:].strip('"') in mod_sha]
-    head = subprocess.run(["git", "-C", SRC, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-    check(not dirty_in_mod, f"包内文件都已提交（HEAD {head}）；未提交而在包内：{dirty_in_mod}")
     with open(os.path.join(MOD, ".metadata", "metadata.json"), encoding="utf-8-sig") as f:
         meta = json.load(f)
     game = meta["supported_game_version"]
