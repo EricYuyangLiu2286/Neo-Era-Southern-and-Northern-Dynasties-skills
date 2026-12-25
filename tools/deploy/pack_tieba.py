@@ -89,7 +89,7 @@ def main():
 
     # 1. 来源核对：只看三个版本号是否一致（作者 2026-12-25）。一致就照 MOD 文件夹现在的样子打包，
     #    不比对源目录、不查提交：作者自己部署过、源目录里有没提交的改动，都不是重新部署或提交的理由。
-    #    只有版本号不一致或缺失（部署出了岔子）才需要重新部署并提交。
+    #    版本号不一致或缺失时，按下面的提示处理。
     log("== 来源核对")
     with open(os.path.join(SRC, "update_record.json"), encoding="utf-8-sig") as f:
         rec = json.load(f)
@@ -100,7 +100,7 @@ def main():
         return read(p) if os.path.isfile(p) else None
     v_mod, v_src = version(MOD), version(SRC)
     if not check(v_mod is not None and v_mod == v_src == last_v, f"部署版本号 MOD={v_mod} 源={v_src} 记录={last_v}"):
-        raise SystemExit("版本号不一致或缺失：这是部署出了岔子，先重新部署并提交，再打包")
+        raise SystemExit("版本号或文件完整性出现问题，请检查后重新部署并提交，然后继续打包。")
     mod_files = tree(MOD)
     mod_sha = {k: sha(v) for k, v in mod_files.items()}
     with open(os.path.join(MOD, ".metadata", "metadata.json"), encoding="utf-8-sig") as f:
