@@ -56,6 +56,7 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 | `law_homesteading`（`common/laws/01_land_reform.txt`） | `common/laws/nesnd_land_reform.txt` | 整条照原版，`is_visible` 加「没有私有化屯垦卫所、不是远南」 |
 | `law_interventionism`、`law_laissez_faire`（`common/laws/01_economic_system.txt`） | `common/laws/nesnd_economic_system_overrides.txt` | 整条照原版，各加 `can_enact`：农本主义带修正案 `amendment_nesnd_yn_agrarian_capitalism` 时不能改行 |
 | `law_peasant_proprietorship`（已有覆盖） | `common/laws/nesnd_cne_ai_agenda_overrides.txt` | `is_visible` 再加「没有私有化屯垦卫所、不是远南」 |
+| `law_guild_system`（`common/laws/02_labour_associations.txt`） | `common/laws/nesnd_labour_associations.txt` | MOD 只 `INJECT` 了 `is_visible`：远南只在已施行行会制度时显示，其余时候由法治主义代替（作者 2026-12-27） |
 | `ai_has_reasons_to_not_oppose_law`、`ai_has_enact_weight_modifier_journal_entries`（已有覆盖） | `common/scripted_triggers/ce_ai_triggers.txt` | 各加 `nesnd_yn_ai_wants_petition_law = yes` |
 | `building_manor_house`（`common/buildings/11_private_infrastructure.txt`） | `common/buildings/nesnd_consumer_industries.txt`，`REPLACE:` 整条 | `investment_scores` 加 `bg_light_industry` 一项，`bg_mining` 加条件分：施行私有化屯垦卫所时各 0.5 |
 
