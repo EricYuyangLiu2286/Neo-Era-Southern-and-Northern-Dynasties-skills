@@ -17,16 +17,18 @@
 
 ## 1.1 检查通过后仍漏掉过的写法〔1.15.3；2026-12-27 一局 error.log 与当日修复的实例〕
 
-这些都在「静态检查通过」之后才被作者或日志发现。交付前逐条过；每条是会出错的写法、正确写法、怎样查。
+这些都在「静态检查通过」之后才被作者或日志发现。交付前逐条过；每条是会出错的写法、正确写法、怎样查。第 1、5、7、8 条已进 `tools/check/static_lints.py`（`args`、`province`、`rmmod`、`barclamp`）。
 
-1. **带参数的脚本效果或触发器，调用处多传了正文没有用到的参数。** 整段编译失败，调用等于什么都没做；启动时报 `Compiling source for <名字> failed for unknown arguments`。改正文里的 `$参数$` 后，同步改每一处调用。查：启动段 error.log 搜这句；全仓核对跑工作台 `reports/2026-12-27-cne-warlord/检查-城市化/参数核对.py`。
+作者 2026-12-27：「检查结果仅代表受测条目代码无误，实际检查时要根据设计意图进行判断，并非A必然等于B，也不能机械规制所有设计必须按照受测条目设计。」
+
+1. **带参数的脚本效果或触发器，调用处多传了正文没有用到的参数。** 整段编译失败，调用等于什么都没做；启动时报 `Compiling source for <名字> failed for unknown arguments`。改正文里的 `$参数$` 后，同步改每一处调用。查：`static_lints.py` 的 `args`；启动段 error.log 搜这句。
 2. **日志开启当刻完成条件就成立。** 开启即结束。`immediate` 里给日志设「已开启」变量，完成条件先读它（成例：`ce_cne_land_draft.txt` 的 `nesnd_cne_urban_provinces`）。查：逐本日志问「刚开启时每个结局的条件是真是假」。
 3. **判本国身份只写 `c:TAG ?= this`。** 改号后恒假。写 `OR = { c:TAG ?= this was_formed_from = TAG }`。拿 `c:TAG = { … }` 当作用域发事件、加修正的，改号后对象不存在，要另用 `random_country` 加同样的条件。查：`grep -n "c:[A-Z0-9]* ?= \(this\|root\)"`，逐处看有没有 `was_formed_from`。
 4. **某个结局分支漏写办结变量。** 日志的显示与开启条件再次成立，反复重开。同一本日志的每个结局、每条收尾路径都写同一个办结变量。查：列出这本日志全部结局和收尾效果，逐个找这个变量。
-5. **从州作用域用 `random_province`、`every_province`。** 报 `Wrong scope for effect: state, expected province`，后面读这个省份的条件恒假。要记住一块地，记地域（`state_region`），之后用 `any_scope_state` 取回当时的地区；确实要省份时照原版写死编号（`p:xRRGGBB`，例：GAME `00_sepoy_mutiny_scripted_effects.txt`）。查：`grep -rn "random_province\|every_province\|ordered_province" common events`。
+5. **从州作用域用 `random_province`、`every_province`。** 报 `Wrong scope for effect: state, expected province`，后面读这个省份的条件恒假。要记住一块地，记地域（`state_region`），之后用 `any_scope_state` 取回当时的地区；确实要省份时照原版写死编号（`p:xRRGGBB`，例：GAME `00_sepoy_mutiny_scripted_effects.txt`）。查：`static_lints.py` 的 `province`。
 6. **决议、按钮用「信众或文化占人口几成」作条件。** 已灭亡的国家没有人口，这类条件判成立，电脑照点：设国教报 `Country … doesn't exist`，其余效果照常执行（利益集团被改名，复国后没有领袖）。给 `is_shown` 或 `visible` 加 `total_population > 0`。查：`grep -rn "religion_percent_country\|culture_percent_country" common/decisions common/scripted_buttons`。
-7. **`remove_modifier` 前没有判 `has_modifier`。** 没有这个修正时报 `Timed modifier … not found`，显示结局效果时每次都报。写 `if = { limit = { has_modifier = X } remove_modifier = X }`。
-8. **改了进度变量没有封顶就 `set_bar_progress`。** 超过上限报 `Trying to set a progress bar value higher than its max value`。每次 `change_variable` 后跟 `clamp_variable`，或在统一刷新进度条的效果里封顶。查：`grep -n "change_variable" <文件>`，逐处看后面有没有 `clamp_variable`。
+7. **`remove_modifier` 前没有判 `has_modifier`。** 没有这个修正时报 `Timed modifier … not found`，显示结局效果时每次都报。写 `if = { limit = { has_modifier = X } remove_modifier = X }`。查：`static_lints.py` 的 `rmmod`；先移除再加同名修正来重置期限的写法同样要判。
+8. **改了进度变量没有封顶就 `set_bar_progress`。** 超过上限报 `Trying to set a progress bar value higher than its max value`。每次 `change_variable` 后跟 `clamp_variable`，或在统一刷新进度条的效果里封顶。查：`static_lints.py` 的 `barclamp`，每个变量一行，列出没有紧跟封顶的改动和现有的封顶处；它不跟调用顺序，另有效果先封顶再设进度条的不算错。
 9. **比较一个可能失效的链接用了 `=`。** 流亡角色的母国、已灭亡国家的首都等会失效，报 `Event target link … returned an invalid object`。比较写 `link ?= 对象`，进入作用域写 `link ?= { … }`（原版例：`home_country ?= {`）。
 10. **按钮的可点条件与效果里的把关条件不一致。** 可见、可点，点了没有效果。效果里再判一次的条件必须与 `possible` 用同一个触发器。
 11. **一个事件有几种情形，引文或提示只写了一种。** 另一种情形下文字与事实相反。正文、引文按情形分键（`first_valid`），逐种情形对一遍脚本；效果在弹出前已发生的，选项下逐条写出实际效果，一条一件事，不写「协议生效」这类空话。

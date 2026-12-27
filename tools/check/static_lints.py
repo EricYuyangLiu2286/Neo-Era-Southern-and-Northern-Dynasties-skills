@@ -19,8 +19,18 @@ The anyeq check is a text scan. A hit is a risk to review, not proof of an error
 when the condition is actually described in the UI.
 
   pulseguards  country monthly children without a trigger and constant-false else on periodic paths.
+  args     call of a scripted effect/trigger/modifier whose arguments differ from the $PARAM$ set of its
+           definition (engine: "Compiling source for X failed for unknown arguments"; the whole definition is dropped).
+  province random_/every_/ordered_/any_province (engine rejects them from a state scope).
+  rmmod    remove_modifier = X with no enclosing if whose limit has has_modifier = X
+           (engine: "Timed modifier X ... not found").
+  barclamp a variable read by set_bar_progress changed without clamp_variable
+           (engine: "Trying to set a progress bar value higher than its max value").
 
-    python tools/check/static_lints.py [--root DIR] [--checks bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards] [--out report.json]
+A check result only says the tested lines are free of that one fault. Author 2026-12-27:
+检查结果仅代表受测条目代码无误，实际检查时要根据设计意图进行判断，并非A必然等于B，也不能机械规制所有设计必须按照受测条目设计。
+
+    python tools/check/static_lints.py [--root DIR] [--checks bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards,args,province,rmmod,barclamp] [--out report.json]
 """
 import argparse
 import json
@@ -358,6 +368,162 @@ def check_pulse_guards():
     return sorted(issues, key=lambda hit: (hit['file'], hit['line'], hit['rule']))
 
 
+_TOK = re.compile(r'"[^"\n]*"|#[^\n]*|[{}]|[<>!?]?=|[<>]|[^\s{}=<>"#]+')
+_SCRIPT_DIRS = ['common', 'events']
+
+
+def _script_files(root, subs):
+    for sub in subs:
+        d = root / sub
+        if d.exists():
+            yield from sorted(d.rglob('*.txt'))
+
+
+def _tokens(p):
+    """(token, line, offset) for every token that is not a comment."""
+    t = text(p)
+    ln, last, out = 1, 0, []
+    for m in _TOK.finditer(t):
+        ln += t.count('\n', last, m.start())
+        last = m.start()
+        if m.group()[0] != '#':
+            out.append((m.group(), ln, m.start()))
+    return out, t
+
+
+def _tok_end(T, i):
+    d = 0
+    while i < len(T):
+        if T[i][0] == '{':
+            d += 1
+        elif T[i][0] == '}':
+            d -= 1
+            if d == 0:
+                return i
+        i += 1
+    return i
+
+
+def check_args():
+    """Calls of scripted effects, triggers and modifiers whose arguments differ from the $PARAM$ set
+    in the definition. An extra argument makes the engine drop the whole definition at load
+    ("Compiling source for X failed for unknown arguments")."""
+    from catalog import GAME
+    defs = {}
+    for root in (GAME, MOD):
+        for q in _script_files(root, ['common/scripted_effects', 'common/scripted_triggers', 'common/scripted_modifiers']):
+            T, _ = _tokens(q)
+            i = 0
+            while i + 2 < len(T):
+                if T[i + 1][0] == '=' and T[i + 2][0] == '{':
+                    e = _tok_end(T, i + 2)
+                    body = ' '.join(x[0] for x in T[i + 2:e + 1])
+                    defs[re.sub(r'^[A-Z_]+:', '', T[i][0])] = set(re.findall(r'\$(\w+)\$', body))
+                    i = e + 1
+                else:
+                    i += 1
+    out = []
+    for q in _script_files(MOD, _SCRIPT_DIRS):
+        T, _ = _tokens(q)
+        d = 0
+        for i in range(len(T) - 2):
+            tok = T[i][0]
+            if tok == '{':
+                d += 1
+            elif tok == '}':
+                d -= 1
+            elif d > 0 and tok in defs and T[i + 1][0] in ('=', '?='):  # depth 0 is a definition, not a call
+                want, got = defs[tok], set()
+                if T[i + 2][0] == '{':
+                    e, j, dd = _tok_end(T, i + 2), i + 3, 0
+                    while j < e:
+                        if T[j][0] == '{':
+                            dd += 1
+                        elif T[j][0] == '}':
+                            dd -= 1
+                        elif dd == 0 and T[j + 1][0] == '=':
+                            got.add(T[j][0])
+                        j += 1
+                if got != want:
+                    out.append({'file': q.relative_to(MOD).as_posix(), 'line': T[i][1], 'call': tok,
+                                'extra': ','.join(sorted(got - want)) or '-', 'missing': ','.join(sorted(want - got)) or '-'})
+    return out
+
+
+def check_province():
+    """random_/every_/ordered_/any_province: the engine rejects them from a state scope
+    ("Wrong scope for effect: state, expected province"). Every use is listed for review."""
+    out = []
+    for q in _script_files(MOD, _SCRIPT_DIRS):
+        t = text(q)
+        for m in re.finditer(r'^[^#\n]*?\b((?:random|every|ordered|any)_province)\s*=', t, re.M):
+            out.append({'file': q.relative_to(MOD).as_posix(), 'line': line_of(t, m.start(1)), 'iterator': m.group(1)})
+    return out
+
+
+def check_rmmod():
+    """remove_modifier = X that nothing around it shows to be present: no enclosing block (if, else_if,
+    an iterator) with has_modifier = X in its own limit, and no possible/trigger/visible/is_shown of
+    the same button, decision or option that requires it. When the modifier is absent the engine logs
+    "Timed modifier X ... not found", again every time the effect is described. A hit is a risk to
+    review, not proof of an error."""
+    conds = ('limit', 'possible', 'trigger', 'visible', 'is_shown', 'is_valid')
+    out = []
+    for q in _script_files(MOD, _SCRIPT_DIRS):
+        T, t = _tokens(q)
+        stack = []  # [key before the brace, offset of the brace, text of closed condition children]
+        for i, (tok, ln, off) in enumerate(T):
+            if tok == '{':
+                key = T[i - 2][0] if i >= 2 and T[i - 1][0] in ('=', '?=') else ''
+                stack.append([key, off, []])
+            elif tok == '}':
+                if stack:
+                    key, start, _ = stack.pop()
+                    if key in conds and stack:
+                        stack[-1][2].append(t[start:off])
+            elif tok == 'remove_modifier' and i + 2 < len(T) and T[i + 1][0] == '=' and T[i + 2][0] != '{':
+                name = T[i + 2][0]
+                has = re.compile(r'\bhas_modifier\s*=\s*' + re.escape(name) + r'(?![\w$])')
+                if not any(has.search(c) for _, _, cs in stack for c in cs):
+                    out.append({'file': q.relative_to(MOD).as_posix(), 'line': ln, 'modifier': name})
+    return out
+
+
+def check_barclamp():
+    """One line per variable that set_bar_progress reads, when some change_variable of it has no
+    clamp_variable right after and the block that sets the bar does not clamp it first. Above the
+    bar's max the engine logs "Trying to set a progress bar value higher than its max value".
+    The check cannot follow call order: where a separate effect clamps before the bar is set, the
+    hit is fine. It lists the open changes and the clamps so the path can be read."""
+    files = {q: text(q) for q in _script_files(MOD, _SCRIPT_DIRS)}
+    rel = lambda q: q.relative_to(MOD).as_posix()
+    fed = {}
+    for q, t in files.items():
+        for m in re.finditer(r'\bset_bar_progress\s*=\s*\{([^{}]*)\}', t):
+            head = max(t.rfind('\n}', 0, m.start()), 0)  # end of the previous top-level block
+            for v in re.findall(r'\bvar:(\w+)', m.group(1)):
+                if v.endswith('_'):  # name built from a $PARAM$
+                    continue
+                clamped = re.search(r'\bclamp_variable\s*=\s*\{\s*name\s*=\s*' + re.escape(v) + r'\b', t[head:m.start()])
+                fed.setdefault(v, []).append(bool(clamped))
+    out = []
+    for v in sorted(v for v, sites in fed.items() if not all(sites)):
+        clamp = re.compile(r'\bclamp_variable\s*=\s*\{\s*name\s*=\s*' + re.escape(v) + r'\b')
+        reset = re.compile(r'\bset_variable\s*=\s*\{\s*name\s*=\s*' + re.escape(v) + r'\s+value\b')  # capped by hand
+        opened, clamps = [], []
+        for q, t in files.items():
+            clamps += [f'{rel(q)}:{line_of(t, m.start())}' for m in clamp.finditer(t)]
+            for m in re.finditer(r'\bchange_variable\s*=\s*\{\s*name\s*=\s*' + re.escape(v) + r'\b[^{}]*\}', t):
+                if re.search(r'\bmultiply\s*=\s*0?\.\d', m.group(0)):  # scaling down cannot leave the range
+                    continue
+                if not (clamp.search(t[m.end():m.end() + 300]) or reset.search(t[m.end():m.end() + 300])):
+                    opened.append(f'{rel(q)}:{line_of(t, m.start())}')
+        if opened:
+            out.append({'variable': v, 'unclamped_changes': len(opened), 'at': ' '.join(opened[:6]),
+                        'clamps': ' '.join(clamps[:4]) or 'none'})
+    return out
+
+
 def check_replace():
     return [{'file': rel, 'rule': '本地化 yml 必须放在 localization/<语言>/replace/ 下'} for rel in outside_replace(MOD)]
 
@@ -366,12 +532,12 @@ def main():
     global MOD
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--root', type=Path, help='MOD tree to scan (default: catalog.MOD, the source folder)')
-    ap.add_argument('--checks', default='bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards')
+    ap.add_argument('--checks', default='bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards,args,province,rmmod,barclamp')
     ap.add_argument('--out', type=Path)
     a = ap.parse_args()
     if a.root:
         MOD = a.root.resolve()
-    fns = {'bom': check_bom, 'color': check_color, 'anyeq': check_anyeq, 'locsv': check_locsv, 'tipctx': check_tipctx, 'deadhook': check_deadhook, 'replace': check_replace, 'pulseguards': check_pulse_guards}
+    fns = {'bom': check_bom, 'color': check_color, 'anyeq': check_anyeq, 'locsv': check_locsv, 'tipctx': check_tipctx, 'deadhook': check_deadhook, 'replace': check_replace, 'pulseguards': check_pulse_guards, 'args': check_args, 'province': check_province, 'rmmod': check_rmmod, 'barclamp': check_barclamp}
     res = {c: fns[c]() for c in a.checks.split(',')}
     for c, items in res.items():
         print(f'{c}: {len(items)}')

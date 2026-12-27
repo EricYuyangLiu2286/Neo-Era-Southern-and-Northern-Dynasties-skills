@@ -19,4 +19,5 @@
 | 本地化链接检查 | `WORK/tools/loc_link_check.py` | 本地化里的概念链接与函数是否存在；交付本地化前跑 |
 
 坑：
+- `static_lints.py` 的 `args`（调用脚本效果、触发器时参数与定义里的 `$参数$` 不一致）、`province`（`random_province` 一类迭代器）、`rmmod`（`remove_modifier` 周围没有 `has_modifier` 把关）、`barclamp`（进度条读的变量改动后没有封顶）四项，2026-12-27 加，来由见 [verification.md](../../references/verification.md) §1.1。`rmmod`、`barclamp` 的命中是要人看的风险，不是定论：原版覆盖副本里照抄原版的行、用同名变量把关的移除、只会缩小的改动都会被列出。作者 2026-12-27：「检查结果仅代表受测条目代码无误，实际检查时要根据设计意图进行判断，并非A必然等于B，也不能机械规制所有设计必须按照受测条目设计。」
 - `script_xcheck.py` 对 `ai_chance` 里的 `base`、`trigger` 报“未知键”，是工具的已知误报。
