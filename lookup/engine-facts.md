@@ -189,3 +189,10 @@ Data error in loc string 'nesnd_congress_doc_ballot_bound'
 | 作用域链：国家 `.power_bloc` 到集团，集团 `.identity`、`.num_mandates`、`.power_bloc_leader`；触发器 `is_in_power_bloc`、`is_power_bloc_leader`、`can_leave_power_bloc`、`has_identity`。 | event_targets.log 第 1460、1905、1910、1915 行；triggers.log 第 9435、9860、6298、7792 行 |
 | 贸易联盟身份 `identity_trade_league` 本身带 `power_bloc_customs_union_bool = yes`，即统一市场；原则 `principle_market_unification_2`、`_3` 也各带一份。所以只去掉市场统一原则分不了市（1.15.3 复核仍成立）。 | `common/power_bloc_identities/00_power_bloc_identities.txt` 第 3 行；`common/power_bloc_principles/00_power_bloc_principles.txt` 第 191、213 行 |
 | 加入后 6 个月内不能离开（`LEAVE_COOLDOWN_MONTHS = 6`）；集团至少 2 个成员（含盟主）才算存续（`MIN_MEMBERS = 2`）；成员威望超过盟主 1.2 倍时开始争夺领导权。脚本 `leave_power_bloc` 是否也受冷却限制，未查到用例。 | `00_defines.txt` 第 1403、1404、1411 行 |
+## 公司的成立与建筑〔1.15.3 本体文件与本机 exe 文字已核；「不足 5 级即不能维持」未实机〕
+
+- `add_company` 只把公司类型加进国家，不带建筑。原版只在 `common/history/countries/` 用它，随后 `set_company_state_region` 定总部地域，建筑由 `common/history/buildings/` 的 `add_ownership = { company = { type = … country = … levels = … } }` 交给公司；原版脚本和事件里没有一处在游戏中途用 `add_company` 或 `add_ownership`。
+- `common/defines/00_defines.txt`：`COMPANY_MINIMUM_LEVELS_PER_HQ = 5`，注释为「成立或维持一家公司，每个总部所需的最低建筑等级」。界面文字 `COMPANY_CANNOT_ESTABLISH_NOT_ENOUGH_ASSETS`：这 5 级须是该公司 `building_types` 里的产业、在同一个州、归本国私人或国家所有且不属于别的公司。
+- 效果里没有把现有建筑转给公司的写法（exe 中与所有权有关的效果只有 `create_building` 的 `add_ownership`）。
+- 所以游戏中途要让一国得到某家公司：用变量放开它的 `potential`、`possible`、`ai_will_do`，由该国在公司界面成立，产业由引擎转入。三合一公司照此做（源目录 `common/scripted_buttons/nesnd_national_companies.txt`，2026-12-28）。
+- 字段说明在本体 `common/company_types/companies.md`（含 `replaces_company`、`can_establish_in`）。解散后同一家公司 48 个月内不能重新成立（`COMPANY_ON_DISBAND_COOLDOWN_MONTHS`）。
