@@ -26,6 +26,7 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
   - **MOD 文件夹**：文档下 mod 文件夹中本 MOD 的那个文件夹，即 `D:/Users/Eric Liu/Documents/Paradox Interactive/Victoria 3/mod/Neo-Era Southern and Northern Dynasties`。它是部署产物，只包含运行文件和部署版本号，每次部署都会被完全清空后重建，不得直接修改。
   - 所有读写都在源目录进行。
   - 需要进游戏测试、读取 error.log 对应的部署版本，或者发布之前，先运行部署脚本（用法见 [tools/deploy](tools/deploy/README.md)）。
+  - **部署许可（作者 2026-12-29）：** 任务开始前确定本任务的部署许可，不要一直询问，但必须在每个会话开始时获得许可并记在会话日志行里，此后按作者的授权行事。没有获得许可的会话不部署；执行代理的提示词不写部署步骤。
   - 报告中提到路径时，写明是源目录还是 MOD 文件夹。
 - 游戏本体和所有创意工坊目录只读。工坊 MOD 只用于查兼容接口（例如 EACR 服装资源的引用名）；**不学习、不仿写、不复制其他作者的内容设计和代码**。不复制 EACR 的任何素材。
 - **启动游戏须有用户在当次任务中的明确要求。**“修复”“测试”“继续”或过去的许可都不算。要求“观察者五速并保存”时，做完这三步就停止，不监看、不轮询日志、不重开。
@@ -46,6 +47,8 @@ description: Neo-Era Southern and Northern Dynasties（NESND）维多利亚3 MOD
 - **工作产物、备份、日志、临时文件都写到 D 盘工作台**（`nesnd-workbench` 的 `backups/`、`reports/<日期>-<主题>/`、`tools/`），不写到 C 盘。会话草稿目录只放用完即弃的中间文件。
 
 ## 3. 通用做法
+
+设计、派工和验收玩法时，先读[设计必要性与验收](references/design-from-research.md)第 0 节。单个按钮也适用。
 
 1. **只做被要求的事。** 发现相关问题就列出来问，不顺手扩展成新系统、新事件、新修正或救档分支。
 2. **兜底用最小原生守卫：** `?=`、`exists`、`limit`、一个 `hidden invalid_outcome`、`can_revolution_inherit`、`transferable`。只有作者要求、或真实对局出过错的情形，才新增事件、修正或状态变量。对照表见 [content-design.md](references/content-design.md) §4。
