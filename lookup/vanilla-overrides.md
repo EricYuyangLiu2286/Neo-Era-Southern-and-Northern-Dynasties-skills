@@ -48,6 +48,7 @@ MOD 不再放原版 `common/scripted_triggers/00_ai_triggers.txt` 的同名副�
 | `law_peasant_proprietorship`（`common/laws/01_land_reform.txt`） | `common/laws/nesnd_cne_ai_agenda_overrides.txt` |  |
 | `guarantee_independence`（`common/treaty_articles/02_guarantee_independence.txt`） | `common/treaty_articles/nesnd_egypt_guarantee_overrides.txt` |  |
 | `law_religious_schools`（`common/laws/01_education_system.txt`） | `common/laws/nesnd_education_system.txt` | MOD 只 `INJECT` 了 `is_visible` |
+| `law_presidential_republic`（`common/laws/00_governance_principles.txt`） | `common/laws/nesnd_sha_governance_lock.txt` | 定义照原版，MOD 只 `INJECT` 了 `modifier` 一键：`state_decree_cost_mult = -0.15`（作者 2026-12-29） |
 
 ## 远南开局日志涉及的单条原版覆盖（2026-12-18，对照 1.15.3）
 
