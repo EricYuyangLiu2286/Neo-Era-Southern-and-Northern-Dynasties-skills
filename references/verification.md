@@ -8,10 +8,10 @@
 2. **写之后，游戏外**：
    - Paradox Modding Toolkit（VS Code 扩展 `JDeffner.px-toolkit`，或命令行 `px-lsp`）：解析、作用域补全、括号/BOM/本地化头/缺失事件诊断，集成 vic3-tiger，有按触发顺序排列的事件图和本地化覆盖视图。它的规则可能落后于最新游戏版本，报错先对照 GAME 再判断。
    - 本技能 `tools/lib/pdx.py`（保序解析，保留重复键）、`tools/lookup/audit.py`（GAME+MOD 数据图）、`tools/lib/catalog.py find <名称>`（定位符号的真实路径与行号）。
-   - 交付前跑 `tools/check/static_lints.py`，扫三类 Toolkit 查不出、只在加载或显示时报错的问题：缺 UTF-8 BOM、可见结局缺 `color`、会生成说明的条件里有随遍历对象变化的 `any_*` 比较（规则见 [journal-display.md](journal-display.md)）。它还查本地化位置，规则见根目录 `SKILL.md` 第 2 节。
+   - 交付前跑 `tools/check/static_lints.py`，扫三类 Toolkit 查不出、只在加载或显示时报错的问题：缺 UTF-8 BOM、可见结局缺 `color`、会生成说明的条件里有随遍历对象变化的 `any_*` 比较（规则见 [journal-display.md](journal-display.md)）。它还查本地化位置，规则见源目录 `AGENTS.md` 的项目约束。
    - 查一个具体问题就写一个小检查，不建通用模拟器。为一个内容估算概率和数值时，按 [tools/simulate](../tools/simulate/README.md) 为它单写一个模拟，放在该任务的报告目录。
    - 声称某些对象相互连接时（结构梳理、调用链），做两项防幻觉检查：随机抽若干条边回原文件逐行核对；反向检查——每个对象的 id 在原文中的每处出现，都能由一条边或定义解释。内容树报告自带这两项，见 nesnd-analysis 技能的 `references/content-tree.md`。
-3. **游戏内**：只在用户当次明确要求时启动（见 SKILL.md）。通常由作者自己测试，代理读作者留下的日志。
+3. **游戏内**：只在用户当次明确要求时启动（见源目录 AGENTS.md）。通常由作者自己测试，代理读作者留下的日志。
 
 现成的检查脚本（Toolkit 语言服务器、Tiger 前后对比、按 script_docs 交叉检查）见 [tools.md](tools.md)。
 
@@ -47,7 +47,7 @@
 ## 3. 交付时怎么写
 
 - `STATIC_PASS`：只有游戏外检查。`ENGINE_VERIFIED`：在指定版本的游戏中看到了该行为，写明场景。
-- 正式包只含玩法与必要资源。QA 浮层、测试事件、测试存档和验证脚本留在工作台。发布即从启动器上传 MOD 文件夹；上传前先部署，部署白名单保证 MOD 文件夹里只有运行文件。
+- 正式包只含玩法与必要资源。QA 浮层、测试事件、测试存档和验证脚本留在工作台。发布即从启动器上传 MOD 文件夹；上传前仅按本会话许可部署，部署白名单保证 MOD 文件夹里只有运行文件。
 
 ## 4. 备份与版本
 
@@ -57,7 +57,7 @@
   - 技能大改前的 `pre-change-*` 备份在核对通过并提交进技能仓库 Git 后，**只保留最新一份**，旧备份删掉（历史在 Git 中）。
   - 内容线或专项任务修改结束并已提交进源目录 Git 后，其 `backups/` 与 `reports/` 下的 `before/`、`after/`、`git archive` 整树快照不再保留，报告只留对照的 Git 提交号与检查输出。
   - 删除前确认备份里不含未入 Git 的作者改稿或工作台独有文件。
-- Git 仓库就在源目录里。MOD 文件夹是部署产物，不再与 Git 逐文件合并；要让游戏读到改动，运行部署脚本（[tools/deploy](../tools/deploy/README.md)）。
+- Git 仓库就在源目录里。MOD 文件夹是部署产物，不再与 Git 逐文件合并；仅按源目录 AGENTS.md 的会话许可运行部署脚本（[tools/deploy](../tools/deploy/README.md)）。
 - 远端：`EricYuyangLiu2286/Neo-Era-Southern-and-Northern-Dynasties`。提交到 `main` 后直接推送到远端 `origin/main`（作者 2026-12-09）。
 
 只备份将要改动的部分（例如技能目录、`AGENTS.md`、`docs/agents/`）时，用 `tools/upkeep/backup.py --paths <文件或目录>…`；路径须在源目录或技能目录内，备份目录同样带 SHA-256 清单。

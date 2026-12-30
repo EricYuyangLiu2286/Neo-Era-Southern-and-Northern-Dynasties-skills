@@ -1,25 +1,8 @@
 ---
 name: nesnd-analysis
-description: 分析 NESND（Neo-Era Southern and Northern Dynasties）维多利亚3 MOD 而不直接修改。在要梳理内容树、核查触发链与可达性、估算概率与节奏、审核代理稿、复核代理交回的批次、只出报告时使用。要动手修改时改用 nesnd-fix 或 nesnd-new-content。
+description: 点名查阅内容树、触发链或批次复核方法。
 ---
 
-# NESND：分析
+# NESND 分析
 
-**先使用 nesnd-victoria3 技能**：开工前检查、源目录与 MOD 文件夹、硬规则和通用做法都在那里。读的是源目录，报告写到工作台 `reports/<日期>-<主题>/`。
-
-## 必读
-
-1. [content-tree.md](references/content-tree.md)：内容树与防幻觉检查。
-2. nesnd-victoria3 技能的 `references/tools.md`。
-3. 复核代理交回的批次：[batch-review.md](references/batch-review.md)。
-
-## 可选
-
-下列文件都在 nesnd-victoria3 技能里。
-
-| 需要 | 读 |
-|---|---|
-| 防幻觉检查 | `references/verification.md` §1 |
-| 概率与节奏 | `references/numeric-scale-contract.md` |
-| 复盘一条内容线、出顶层设计与分批提示词 | `references/design-from-research.md` |
-| 其他主题 | `lookup/topics.md` |
+只读任务只提供结论和证据。分析一条边可直接查脚本。制作完整图时参考 [内容树](references/content-tree.md)，验收批次时参考 [复核](references/batch-review.md)。数值与节奏可查资料库根目录的 `references/numeric-scale-contract.md`。

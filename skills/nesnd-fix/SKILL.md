@@ -1,27 +1,15 @@
 ---
 name: nesnd-fix
-description: 修复 NESND（Neo-Era Southern and Northern Dynasties）维多利亚3 MOD 的报错与玩法缺陷。在要读 error.log、归类报错、查崩溃或人物像问题，或日志/按钮/进度条/事件不按设计工作时使用。新写内容用 nesnd-new-content，游戏版本迁移用 nesnd-migration，改玩家文字用 nesnd-player-writing。
+description: 点名查阅 NESND 排错经验。
 ---
 
-# NESND：修复
+# NESND 修复
 
-**先使用 nesnd-victoria3 技能**：开工前检查、源目录与 MOD 文件夹、硬规则和通用做法都在那里。
+修复以修正版新局为验收基准，旧档用于定位。对照 error.log 的时间和该次部署记录，标明旧日志。排查线索见 [debugging.md](references/debugging.md)。部署与否只看源目录 AGENTS.md 中本会话的许可。
 
-## 本类任务的硬规则（作者明确要求，不可变通）
+## 按症状查询
 
-- 修复以修正版的**新开局**为验收基准，旧存档只用来定位问题，不写救档（[debugging.md](references/debugging.md)“新开局是验收基准”）。
-- 读 error.log 前先运行源目录的 `deploy.bat check`，确认日志对应的部署版本号：日志时间早于最近一次部署，就反映的是旧版本，先告诉用户。
-- 修完后运行部署脚本，把修改部署到 MOD 文件夹，交付里写新的版本号。
-
-## 必读
-
-1. [debugging.md](references/debugging.md)：修复流程。
-2. nesnd-victoria3 技能的 `references/verification.md`：外部检查、读日志与交付写法。
-3. 修复要新写或改写玩家看到的文字（日志正文、选国描述、提示、事件）时，先使用 nesnd-player-writing 技能，读它路由表里的全部必读文件再动笔。
-
-## 按症状再读
-
-下列文件都在 nesnd-victoria3 技能里。
+表中未标本地链接的路径相对资料库根目录。
 
 | 症状 | 读 |
 |---|---|

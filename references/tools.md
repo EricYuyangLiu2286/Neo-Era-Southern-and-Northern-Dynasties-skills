@@ -19,7 +19,7 @@
 | 改人口、拆州、查地图与港口 | `pop_rewrite.py`、地图审计、路网工具、编辑器工程 | 守恒改人口；只读查路网；隔离启动编辑器 | [tools/map-pops](../tools/map-pops/README.md) |
 | 估算概率、时间和数值 | 按脚本逐月模拟 | 规则带出处，AI 与玩家分开，参数扫描后交作者挑 | [tools/simulate](../tools/simulate/README.md) |
 | 改动前备份、整理技能后查漏 | `backup.py`、`skill_loss_check.py` | 带 SHA-256 清单的备份；逐段核对旧内容去向 | [tools/upkeep](../tools/upkeep/README.md) |
-| 部署到 MOD 文件夹 | 源目录 `deploy.bat` | `check` 开工，`deploy` 交付 | [tools/deploy](../tools/deploy/README.md) |
+| 部署到 MOD 文件夹 | 源目录 `deploy.bat` | `check` 核对，部署只按源目录 AGENTS.md 的会话许可 | [tools/deploy](../tools/deploy/README.md) |
 | 打贴吧周更版（百度网盘安装包） | `pack_tieba.py` | 从 MOD 文件夹打 zip 加安装说明，逐项核验，与上一版对比 | [tools/deploy](../tools/deploy/README.md) |
 
 工作台 `tools/` 和各报告目录里其余脚本多为一次性（带日期或任务名），不登记；需要时按报告目录查。工具什么时候新增、升格、合并或撤下，按 nesnd-tools 技能 `references/skill-maintenance.md` 的“工具的增删”做，改完跑 `tools/upkeep/tools_index_check.py`。

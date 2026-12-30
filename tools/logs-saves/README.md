@@ -8,7 +8,7 @@
 | Rakaly 0.8.22 | `WORK/tools/rakaly-0.8.22/rakaly-0.8.22-x86_64-pc-windows-msvc/rakaly.exe` | 解码二进制或压缩存档：先把存档复制到工作台 `reports/<日期>-<主题>/saves/`，再 `rakaly.exe melt --unknown-key stringify <存档>`，得到同名 `_melted.v3` 明文 |
 | 存档结构导出 | `WORK/tools/save_structure.py` | 逐州职业、配员、基础设施、建筑账项 |
 
-读日志的做法见 [verification.md](../../references/verification.md) 第 2 节；读之前核对部署版本号，见 nesnd-fix 技能的 `SKILL.md`。
+读日志的做法见 [verification.md](../../references/verification.md) 第 2 节；按日志时间核对当时部署号，不为读日志部署。
 
 读存档：
 - 自动存档 `autosave_N.v3` 有的是明文、有的是压缩二进制（文件头 `SAV01…` 后紧跟 `PK`，或体积只有明文的约七分之一）。二进制的一律用 Rakaly 解码。

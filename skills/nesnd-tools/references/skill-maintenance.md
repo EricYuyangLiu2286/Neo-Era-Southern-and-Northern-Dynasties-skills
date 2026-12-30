@@ -15,32 +15,17 @@
 
 不写进技能的内容：代理对文字应当怎样写的看法、步骤公式和要素清单；设计议论；规则的理由和出事的经过；口号和强调语；重复别处的规则；还没有结论的问题。
 
-## 结构
+## 结构与调用
+
+共用资料由 README.md 索引。按主题查小节，专用资料保留在相应主题目录。项目 AGENTS.md 是会话部署和提交规则的唯一来源。修改入口时核对 Victoria 3 目录的 AGENTS.md、CLAUDE.md、源目录 docs/agents/prompt-kit.md，避免恢复自动调用和重复授权。保留点名入口的 `allow_implicit_invocation: false`。Claude 可直接按文件路径查阅，不依赖目录联接。
 
 - 做法文件里只留支撑规则所需的一两句事实，成段的接口事实放 `nesnd-victoria3` 的 `lookup/`。
 - 每个参考文件在标题下写一行“何时读 / 不必读”。
-- 同一条规则只在一个地方写全，其他地方用一句话指向它。“静态检查不等于实机验证”只写在 `nesnd-victoria3` 的硬规则与 `references/verification.md` §3。
 - 版本事实在 `lookup/engine-facts.md`、`lookup/numeric-facts.md` 标注〔1.15.0 已核〕。复核一条就改一条标记。
-- 源目录的 `docs/agents/prompt-kit.md` 按技能名引用任务类型；技能改名或拆分时同步修改它。
-
-## Claude Code 入口
-
-Codex 从 `~/.codex/skills` 和源目录 `AGENTS.md` 读入口；Claude Code 不读这两处，另有两样东西，都不在本仓库里：
-
-- 入口文件 `D:/Users/Eric Liu/Documents/Paradox Interactive/Victoria 3/CLAUDE.md`（文档目录下，不在任何仓库里）：用 `@nesnd-source/AGENTS.md` 引用源目录入口，下面补几句 Claude 专用的话。会话开在 MOD 文件夹、源目录或工作台都会自动加载。开在 MOD 文件夹时，第一次会请作者批准加载外部文件。
-- 技能：`C:/Users/Eric Liu/.claude/skills/` 下每个技能一个目录联接，`nesnd-victoria3` 指向本仓库根目录，其余指向 `skills/<技能名>`。改文件不用动联接；新增、改名、删除技能后，在 PowerShell 里运行下面这段重建（只删指向本仓库的联接，不碰别的技能）：
-
-```powershell
-$repo = 'C:\Users\Eric Liu\.codex\skills\nesnd-victoria3'; $dst = 'C:\Users\Eric Liu\.claude\skills'
-New-Item -ItemType Directory -Force $dst | Out-Null
-Get-ChildItem $dst -Force | Where-Object { $_.LinkType -eq 'Junction' -and ($_.Target -like "$repo*") } | ForEach-Object { $_.Delete() }
-New-Item -ItemType Junction -Path "$dst\nesnd-victoria3" -Target $repo | Out-Null
-Get-ChildItem "$repo\skills" -Directory | Where-Object { Test-Path "$($_.FullName)\SKILL.md" } | ForEach-Object { New-Item -ItemType Junction -Path "$dst\$($_.Name)" -Target $_.FullName | Out-Null }
-```
 
 ## 整理与防丢失
 
-备份与检查的命令见仓库根目录 `AGENTS.md`「改技能时的规则」第 6 条。`tools/upkeep/skill_loss_check.py` 把旧文件逐段（段落、列表项、表格行）与所有 `nesnd-*` 技能的新内容比对，列出找不到去向的条目；每条要么补回，要么在 `nesnd-victoria3` 的 `MIGRATION.md` 里写明去向或理由。核对通过并提交到技能仓库后，旧的技能改前备份按 `nesnd-victoria3` 的 `references/verification.md` §4 清理。
+备份与检查的命令见仓库根目录 `AGENTS.md`「维护」。`tools/upkeep/skill_loss_check.py` 把旧文件逐段（段落、列表项、表格行）与所有 `nesnd-*` 技能的新内容比对，列出找不到去向的条目；每条要么补回，要么在 `nesnd-victoria3` 的 `MIGRATION.md` 里写明去向或理由。核对通过并提交到技能仓库后，旧的技能改前备份按 `nesnd-victoria3` 的 `references/verification.md` §4 清理。
 
 ## 工具的增删
 

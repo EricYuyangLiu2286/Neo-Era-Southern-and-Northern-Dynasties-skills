@@ -4,8 +4,8 @@
 
 | 代号 | 路径 | 用途与权限 |
 |---|---|---|
-| MOD（源目录） | `D:\Users\Eric Liu\Documents\Paradox Interactive\Victoria 3\nesnd-source` | 定义见根目录 `SKILL.md` 第 2 节；修改前独立备份。技能和脚本里的代号 MOD 都指这里 |
-| MOD 文件夹 | `D:\Users\Eric Liu\Documents\Paradox Interactive\Victoria 3\mod\Neo-Era Southern and Northern Dynasties` | 定义见根目录 `SKILL.md` 第 2 节；部署见 [tools/deploy](../tools/deploy/README.md) |
+| MOD（源目录） | `D:\Users\Eric Liu\Documents\Paradox Interactive\Victoria 3\nesnd-source` | 定义见源目录 `AGENTS.md` 的项目约束；修改前独立备份。技能和脚本里的代号 MOD 都指这里 |
+| MOD 文件夹 | `D:\Users\Eric Liu\Documents\Paradox Interactive\Victoria 3\mod\Neo-Era Southern and Northern Dynasties` | 定义见源目录 `AGENTS.md` 的项目约束；部署见 [tools/deploy](../tools/deploy/README.md) |
 | GAME | `D:\Program Files (x86)\Steam\steamapps\common\Victoria 3\game` | 当前引擎自带脚本/注释/GUI/地图，只读 |
 | INSTALL | `D:\Program Files (x86)\Steam\steamapps\common\Victoria 3` | `launcher/launcher-settings.json` 查版本，`binaries/victoria3.exe` 启动验证；不得改本体文件 |
 | WORK | `D:\Users\Eric Liu\Documents\Paradox Interactive\Victoria 3\nesnd-workbench` | 本任务新建的工具、基线、编辑器工程、验证报告、独立备份；允许写 |
@@ -26,7 +26,7 @@
 
 ## 参考来源，不是可修改的第二工作区
 
-创意工坊 MOD 的使用规定见根目录 `SKILL.md` 第 2 节；设计与写法以 GAME 本体和作者原作为准。
+创意工坊 MOD 的使用规定见源目录 `AGENTS.md` 的项目约束；设计与写法以 GAME 本体和作者原作为准。
 
 - `WORKSHOP/3704408897`：East Asian Clothes: Redux 1.0.4。文件链见 [compatibility.md](../references/compatibility.md)。
 - `WORKSHOP/3385002128`：Community Mod Framework 1.65.0。UI 注入、共享组件、`data_binding`、`gui`、`input_profile`。先与 GAME 同路径文件比对，不把整套 GUI 移植进本 MOD。

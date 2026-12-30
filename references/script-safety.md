@@ -69,7 +69,7 @@ var:bolshevik_leader ?= { is_character_alive = yes }
   - history：是 effect 块，异名文件各自执行、效果叠加，没有同键替换。只新增的语句写进自有 `history/global` 文件的 `GLOBAL` 块；要删改原版语句才整文件覆盖。
   - gui：type/template 先加载的生效，不能只改其中一块。
   - on_actions：只能追加 `on_actions`、`events`、`random_events`，改它的 trigger/effect 只能整文件覆盖，所以新逻辑写成自有 on_action 挂进去。
-  - 本地化的位置见根目录 `SKILL.md` 第 2 节；defines 可只写单个键。
+  - 本地化的位置见源目录 `AGENTS.md` 的项目约束；defines 可只写单个键。
 不要用 `.bak` 作活动文件；备份在 WORK/backups 的独立目录。
 
 文本保持原换行/BOM风格，局部修改保留注释；本地化键 ` key:0 "文本"` 不能把双引号/反斜杠错误转义。不全局格式化或以字典去重引擎脚本。
