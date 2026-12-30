@@ -4,7 +4,7 @@
 
 **读表**　“作者”是 NESND 单项奖励的设计起点。“例”是原版在特定条件下给的数值，不能一律当作常用值。正例用原版完整键。下列原版路径从 `game/common` 起算，`events/` 从 `game` 起算。升级后重查 `modifier_type_definitions/`、实际调用和本机 `docs/modifiers.log`。导出表的 Mask 表示作用对象，发给谁还要看调用位置。
 
-**分期**　先读 [日志奖励按阶段定值](../references/numeric-scale-contract.md#日志奖励按阶段定值)。各类效果分别估值，攻防、击杀率、贷款利率等强修正单独核算。
+**分期**　先读 [日志奖励按阶段定值](../references/numeric-scale-contract.md#日志奖励按阶段定值)。定数时按日志槽位对照同槽位实例：[按槽位对照](modifier-values-by-slot.md)（作者 2026-12-30）。各类效果分别估值，攻防、击杀率、贷款利率等强修正单独核算。
 
 ## 贸易
 
