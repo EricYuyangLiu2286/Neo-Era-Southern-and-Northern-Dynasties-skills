@@ -26,12 +26,13 @@ when the condition is actually described in the UI.
            (engine: "Timed modifier X ... not found").
   barclamp a variable read by set_bar_progress changed without clamp_variable
   modicon  a static modifier with no icon line (engine draws the pink placeholder, logs nothing)
+  concept  a loc value calling [concept_x] that no game_concepts block defines
            (engine: "Trying to set a progress bar value higher than its max value").
 
 A check result only says the tested lines are free of that one fault. Author 2026-12-27:
 检查结果仅代表受测条目代码无误，实际检查时要根据设计意图进行判断，并非A必然等于B，也不能机械规制所有设计必须按照受测条目设计。
 
-    python tools/check/static_lints.py [--root DIR] [--checks bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards,args,province,rmmod,barclamp,modicon] [--out report.json]
+    python tools/check/static_lints.py [--root DIR] [--checks bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards,args,province,rmmod,barclamp,modicon,concept] [--out report.json]
 """
 import argparse
 import json
@@ -542,6 +543,29 @@ def check_modicon():
     return out
 
 
+def check_concept():
+    """Loc values that call a concept that no game_concepts file defines: [concept_x] or
+    [Concept('concept_x','word')]. The engine logs "Could not find data system function" and
+    shows the raw text (author 2026-12-31, concept_gdp_short in nesnd_gre_common_market_status).
+    A loc key such as concept_radicals is not a concept unless a block of that name exists."""
+    import glob as _g
+    from catalog import GAME
+    defined = set()
+    roots = [GAME / 'common' / 'game_concepts', MOD / 'common' / 'game_concepts']
+    for r in roots:
+        for q in _g.glob(str(r / '*.txt')):
+            defined |= set(re.findall(r'^(concept_[A-Za-z0-9_]+)\s*=\s*\{', text(Path(q)), re.M))
+    out = []
+    for q in sorted((MOD / 'localization').rglob('*.yml')):
+        t = text(q)
+        for m in re.finditer(r'^ ([A-Za-z0-9_.]+)(?::0|:) "(.*)"', t, re.M):
+            used = re.findall(r'\[(concept_[A-Za-z0-9_]+)\]', m.group(2)) + re.findall(r"\[Concept\('(concept_[A-Za-z0-9_]+)'", m.group(2))
+            for c in used:
+                if c not in defined:
+                    out.append({'file': q.relative_to(MOD).as_posix(), 'line': line_of(t, m.start()), 'key': m.group(1), 'concept': c})
+    return out
+
+
 def check_replace():
     return [{'file': rel, 'rule': '本地化 yml 必须放在 localization/<语言>/replace/ 下'} for rel in outside_replace(MOD)]
 
@@ -550,12 +574,12 @@ def main():
     global MOD
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--root', type=Path, help='MOD tree to scan (default: catalog.MOD, the source folder)')
-    ap.add_argument('--checks', default='bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards,args,province,rmmod,barclamp,modicon')
+    ap.add_argument('--checks', default='bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards,args,province,rmmod,barclamp,modicon,concept')
     ap.add_argument('--out', type=Path)
     a = ap.parse_args()
     if a.root:
         MOD = a.root.resolve()
-    fns = {'bom': check_bom, 'color': check_color, 'anyeq': check_anyeq, 'locsv': check_locsv, 'tipctx': check_tipctx, 'deadhook': check_deadhook, 'replace': check_replace, 'pulseguards': check_pulse_guards, 'args': check_args, 'province': check_province, 'rmmod': check_rmmod, 'barclamp': check_barclamp, 'modicon': check_modicon}
+    fns = {'bom': check_bom, 'color': check_color, 'anyeq': check_anyeq, 'locsv': check_locsv, 'tipctx': check_tipctx, 'deadhook': check_deadhook, 'replace': check_replace, 'pulseguards': check_pulse_guards, 'args': check_args, 'province': check_province, 'rmmod': check_rmmod, 'barclamp': check_barclamp, 'modicon': check_modicon, 'concept': check_concept}
     res = {c: fns[c]() for c in a.checks.split(',')}
     for c, items in res.items():
         print(f'{c}: {len(items)}')
