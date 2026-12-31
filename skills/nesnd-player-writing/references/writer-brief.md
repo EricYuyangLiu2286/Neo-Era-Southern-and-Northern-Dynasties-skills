@@ -28,7 +28,7 @@
 | 科技 | `[GetTechnology('railways').GetName]` | |
 | 机构 | `[GetInstitutionType('institution_schools').GetName]` | |
 | 州地区 | `[GetStateRegion('STATE_CRETE').GetName]` | `nesnd_gre_crete_reason` |
-| 利益集团（随国家变） | 本国 `[GetInterestGroupVariant('ig_landowners',GetPlayer).GetName]`，存过作用域 `[SCOPE.sCountry('x').GetInterestGroupOfType('ig_landowners').GetName]` | `nesnd_premier.1.f`：`[SCOPE.gsInterestGroup('nesnd_premier_pm_ig_scope').GetName]` |
+| 利益集团（随国家变） | 日志、按钮、事件文字里本国用 `[ROOT.GetCountry.GetInterestGroupOfType('ig_devout').GetName]`，存过作用域 `[SCOPE.sCountry('x').GetInterestGroupOfType('ig_landowners').GetName]`；不写 `$ig_x$`，也不写「教士」「小市民」这类通称 | `nesnd_gre_imperial_reform_effect_tt`、`nesnd_premier.1.f`：`[SCOPE.gsInterestGroup('nesnd_premier_pm_ig_scope').GetName]` |
 | 国家 | 本国 `[ROOT.GetCountry.GetName]`，存过作用域 `[SCOPE.sCountry('x').GetName]`，开局全局变量 `$nesnd_lobby_name_<tag>$`，尚未成立 `$TAG$` | `$ION$`（伊奥尼亚群岛）、`[ROOT.GetCountry.GetOverlord.GetName]` |
 | 人物 | `[SCOPE.sCharacter('x').GetFullName]` | `[SCOPE.sCharacter('nesnd_frm_bismarck').GetFullName]` |
 | 概念 | 同一个值里第一次 `[concept_overlord]`，词形不同用 `[Concept('concept_subject','附属国')]`，之后 `#bold 原词#!` | 概念键只用 `concepts_l_*.yml` 里有的 |
