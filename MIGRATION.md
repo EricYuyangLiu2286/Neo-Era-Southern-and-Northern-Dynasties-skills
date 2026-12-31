@@ -42,3 +42,11 @@
 - `SKILL.md`　共用授权、游戏启动、读写和提交边界归源目录 AGENTS.md。归档与脚本细则见 references/project-editing.md。索引改为 README.md。撤下固定派工、串读、返工话术和无条件更新所有状态的要求。 u:a141f196, u:b6209a18, u:f1881206, u:715766b4, u:098bbd18, u:8f9b12d9, u:dd255e8f, u:b5174d0a, u:02d47847, u:9d673fb3, u:1e5986dd, u:14749ff9, u:56d8906a, u:4d2ae382, u:92430830, u:a38255e2, u:a27bc999, u:8eb54c52, u:4641d984, u:0b7c501b, u:4fc267b1, u:6c8c191b, u:81571f95, u:15c821d8, u:483f1de9, u:d499569c, u:5421f5c6, u:6ebfa1f9, u:307a9d61, u:bf409dfc, u:df1e9825, u:822c0894
 - `tools/deploy/README.md`　命令按源目录 AGENTS.md 授权，撤下自动部署与重复确认。 u:5e1ffd2a, u:cff1ffea, u:9736f2a3, u:cf0952f7, u:ba129aeb
 - `tools/logs-saves/README.md`　命令按源目录 AGENTS.md 授权，撤下自动部署与重复确认。 u:7d89dabd
+
+## 2026-12-31 · 额外保障与遍历
+
+授权归源目录 AGENTS.md「玩法设计、派工与复核」第四条。保留技术示例，撤下可据此自行增加保障的写法。
+
+- `references/project-editing.md` 的实机出错例外撤下。`references/content-design.md` 将失效与 AI 方案限于已定设计。u:93532e3c, u:0a75d3d8
+- `references/script-safety.md` 和 `references/journal-state.md` 的战后周检、补漏回调及次日恢复只适用于相应设计。u:0bfa3828
+- `references/cohesion-journal.md` 只记录既有预告清理，不再要求新日志默认接入月检。u:59de124d, u:288d2378

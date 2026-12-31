@@ -15,7 +15,7 @@
 ## 常用判断
 
 1. **只做被要求的事。** 发现相关问题就列出来问，不顺手扩展成新系统、新事件、新修正或救档分支。
-2. **兜底用最小原生守卫：** `?=`、`exists`、`limit`、一个 `hidden invalid_outcome`、`can_revolution_inherit`、`transferable`。只有作者要求、或真实对局出过错的情形，才新增事件、修正或状态变量。对照表见 [content-design.md](content-design.md) §4。
+2. **额外保障与遍历**（作者 2026-12-31）。按源目录 AGENTS.md「玩法设计、派工与复核」第四条执行。实机错误是报告问题的依据，不授权补扫或自动修复。局部检查和已定结局的写法见 [content-design.md](content-design.md) §4。
 3. **逻辑写在用它的地方。** 只用一次的条件和效果写在日志、按钮或事件里。scripted trigger/effect/value 只在两处以上复用、或需要参数（如原版 `je_tsarpoints_add_partial = { PROGRESS_BAR = … }`）时提取。
 4. **引擎行为不确定时**，查 GAME 同类实例和 script_docs 导出（[verification.md](verification.md) §1）。仍无法确定，就写最简单的实现并在交付说明里标出，不为每种可能各搭一层保护。
 5. **失败是玩法。** 作者接受战败、失国、短缺和破产；判断的是事件顺序和胜负条件是否按设计发生，不替玩家保证成功。

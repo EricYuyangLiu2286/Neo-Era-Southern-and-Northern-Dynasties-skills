@@ -122,7 +122,7 @@
  <P>_next_none:0 "\n下次月结：不转化。"
 ```
 
-再加一条：日志关闭以外的退出路径（亡国、换 tag）由 `common/on_actions/nesnd_unity_policies.txt` 的 `nesnd_discard_retired_unity_forecast` 每月兜底清理，新日志在那里补一行。
+既有案例中，亡国、换 tag 等退出路径由 `common/on_actions/nesnd_unity_policies.txt` 的 `nesnd_discard_retired_unity_forecast` 每月清理。不得默认把新日志接入该回调。扩大清理范围须按源目录 AGENTS.md 第四条事先获准。
 
 ## 3. 避坑
 
@@ -135,7 +135,7 @@
 | 被 `common/social_classes` 的 `pop_criteria` 调用的 trigger 里写 `cu:` | `has_pop_culture = 键` | 见 lookup/engine-facts.md「加载期要求与说明的数据上下文」。改共用的 Pop trigger 前先查有没有被社会阶层引用 |
 | 状态正文用 `Country.GetCustom` 取国家 | `first_valid` 先判有无对象，文字从 `ROOT.GetCountry.MakeScope.Var(...)` 读 | 缺 Country 上下文报错 |
 | 预告抽一次、执行时再抽一次 | 预选存变量，执行只读变量；“本月不抽”也存 0 | 显示与实际不符；读档或刷新会重抽 |
-| 只在关闭结局里清预告变量 | 结局 + 每月 on_action 兜底 | 亡国、换政权后变量残留 |
+| 默认给每本日志添加月度清理 | 先查退出时是否会残留预告变量，必要时报告并等待作者批准 | 旧例处理过亡国、换政权，不代表新日志需要周期检查 |
 | 可见结局不写 `color` | 写 `color = "blue_negative"` 等原版色 | 加载时报 “outcome has no color” |
 | 结束条件里只写法律 | 结局里写永久标记，`possible` 和补加入口排除该标记 | 法律可以改回去，日志会重新激活 |
 | 删人口、造人口来模拟同化 | `change_pop_culture` | 作者要求，人口与州归属不变 |
