@@ -35,4 +35,5 @@
 | **英文对译与英文审校** | [fields.md](references/fields.md)（英文与拼写段）、[english-vanilla-benchmarks.md](lookup/english-vanilla-benchmarks.md)（叙事）或 [mode-4-ui-short-fields.md](lookup/mode-4-ui-short-fields.md)（短字段原版英文列） | [dynamic-loc.md](lookup/dynamic-loc.md) |
 | **动态国名、实时读数、概念、颜色** | [dynamic-loc.md](lookup/dynamic-loc.md) | 作用域与保存对象：资料库根目录的 `references/script-safety.md` |
 | **南北朝制度与称谓** | 资料库根目录的 `lookup/canon/north-south-institutions.md` | — |
+| **派给写手或执行代理** | [writer-brief.md](references/writer-brief.md)：任务书六节模板，文本函数规则与项目实例、体裁摘录、原版实例必须贴进任务书 | nesnd-game-concepts `references/naming.md` |
 | **找旧素材** | [退役本地化](resources/unused_localisations/README.md)：按逐键来源辨认作者、代理与原版文字，再核对现行设定和脚本 | — |
