@@ -25,12 +25,13 @@ when the condition is actually described in the UI.
   rmmod    remove_modifier = X with no enclosing if whose limit has has_modifier = X
            (engine: "Timed modifier X ... not found").
   barclamp a variable read by set_bar_progress changed without clamp_variable
+  modicon  a static modifier with no icon line (engine draws the pink placeholder, logs nothing)
            (engine: "Trying to set a progress bar value higher than its max value").
 
 A check result only says the tested lines are free of that one fault. Author 2026-12-27:
 检查结果仅代表受测条目代码无误，实际检查时要根据设计意图进行判断，并非A必然等于B，也不能机械规制所有设计必须按照受测条目设计。
 
-    python tools/check/static_lints.py [--root DIR] [--checks bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards,args,province,rmmod,barclamp] [--out report.json]
+    python tools/check/static_lints.py [--root DIR] [--checks bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards,args,province,rmmod,barclamp,modicon] [--out report.json]
 """
 import argparse
 import json
@@ -524,6 +525,23 @@ def check_barclamp():
     return out
 
 
+def check_modicon():
+    """common/static_modifiers: a modifier block with no icon line. The engine logs nothing and draws
+    the pink placeholder face in the modifier list (author 2026-12-31, 59 Greek modifiers shipped so).
+    Vanilla writes icon = "gfx/interface/icons/timed_modifier_icons/modifier_<theme>_<positive|negative>.dds"
+    on every modifier it shows to the player."""
+    out = []
+    for q in sorted((MOD / 'common' / 'static_modifiers').glob('*.txt')):
+        t = text(q)
+        for m in re.finditer(r'^(?:REPLACE:|INJECT:)?([A-Za-z0-9_]+)\s*=\s*\{', t, re.M):
+            s = m.end(); d = 1; i = s
+            while d and i < len(t):
+                d += (t[i] == '{') - (t[i] == '}'); i += 1
+            if not re.search(r'^\s*icon\s*=', t[s:i], re.M):
+                out.append({'file': q.relative_to(MOD).as_posix(), 'line': line_of(t, m.start()), 'modifier': m.group(1)})
+    return out
+
+
 def check_replace():
     return [{'file': rel, 'rule': '本地化 yml 必须放在 localization/<语言>/replace/ 下'} for rel in outside_replace(MOD)]
 
@@ -532,12 +550,12 @@ def main():
     global MOD
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--root', type=Path, help='MOD tree to scan (default: catalog.MOD, the source folder)')
-    ap.add_argument('--checks', default='bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards,args,province,rmmod,barclamp')
+    ap.add_argument('--checks', default='bom,color,anyeq,locsv,tipctx,deadhook,replace,pulseguards,args,province,rmmod,barclamp,modicon')
     ap.add_argument('--out', type=Path)
     a = ap.parse_args()
     if a.root:
         MOD = a.root.resolve()
-    fns = {'bom': check_bom, 'color': check_color, 'anyeq': check_anyeq, 'locsv': check_locsv, 'tipctx': check_tipctx, 'deadhook': check_deadhook, 'replace': check_replace, 'pulseguards': check_pulse_guards, 'args': check_args, 'province': check_province, 'rmmod': check_rmmod, 'barclamp': check_barclamp}
+    fns = {'bom': check_bom, 'color': check_color, 'anyeq': check_anyeq, 'locsv': check_locsv, 'tipctx': check_tipctx, 'deadhook': check_deadhook, 'replace': check_replace, 'pulseguards': check_pulse_guards, 'args': check_args, 'province': check_province, 'rmmod': check_rmmod, 'barclamp': check_barclamp, 'modicon': check_modicon}
     res = {c: fns[c]() for c in a.checks.split(',')}
     for c, items in res.items():
         print(f'{c}: {len(items)}')
