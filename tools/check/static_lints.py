@@ -25,7 +25,7 @@ when the condition is actually described in the UI.
   rmmod    remove_modifier = X with no enclosing if whose limit has has_modifier = X
            (engine: "Timed modifier X ... not found").
   barclamp a variable read by set_bar_progress changed without clamp_variable
-  modicon  a static modifier with no icon line (engine draws the pink placeholder, logs nothing)
+  modicon  a static modifier with no icon line, or an icon file that exists nowhere (pink placeholder, engine logs nothing)
   concept  a loc value calling [concept_x] that no game_concepts block defines
            (engine: "Trying to set a progress bar value higher than its max value").
 
@@ -530,7 +530,10 @@ def check_modicon():
     """common/static_modifiers: a modifier block with no icon line. The engine logs nothing and draws
     the pink placeholder face in the modifier list (author 2026-12-31, 59 Greek modifiers shipped so).
     Vanilla writes icon = "gfx/interface/icons/timed_modifier_icons/modifier_<theme>_<positive|negative>.dds"
-    on every modifier it shows to the player."""
+    on every modifier it shows to the player. An icon path that exists in neither the MOD nor the game
+    is reported too (2027-01-01: modifier_trade_positive.dds does not exist; vanilla has only coins,
+    documents, fire, fist, flag, gear, lightbulb, rifle, statue)."""
+    from catalog import GAME
     out = []
     for q in sorted((MOD / 'common' / 'static_modifiers').glob('*.txt')):
         t = text(q)
@@ -538,8 +541,12 @@ def check_modicon():
             s = m.end(); d = 1; i = s
             while d and i < len(t):
                 d += (t[i] == '{') - (t[i] == '}'); i += 1
-            if not re.search(r'^\s*icon\s*=', t[s:i], re.M):
+            ic = re.search(r'^\s*icon\s*=\s*"?([^"\s]+)"?', t[s:i], re.M)
+            if not ic:
                 out.append({'file': q.relative_to(MOD).as_posix(), 'line': line_of(t, m.start()), 'modifier': m.group(1)})
+            elif not ((MOD / ic.group(1)).exists() or (GAME / ic.group(1)).exists()):
+                out.append({'file': q.relative_to(MOD).as_posix(), 'line': line_of(t, m.start()), 'modifier': m.group(1),
+                            'missing_icon': ic.group(1)})
     return out
 
 
